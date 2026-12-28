@@ -1,4 +1,4 @@
-// setting 命令契约测试：setting set/get/list（s01-project-bootstrap 切片）。
+// setting 命令契约测试：setting set/get/list（项目引导）。
 //
 // 验证：
 // - setting set: 成功设置退出 0，世界未初始化退出 3
@@ -196,7 +196,7 @@ fn setting_list_human_readable() {
         .stdout(predicate::str::contains("key1"));
 }
 
-// ===== setting render --view 契约测试（setting-constraint-render 切片）=====
+// ===== setting render --view 契约测试（setting/constraint render）=====
 
 /// 准备一个含分类 setting 的世界，返回临时目录句柄。
 fn setup_render_world() -> tempfile::TempDir {
@@ -288,7 +288,7 @@ fn setting_render_full_returns_all() {
 
 #[test]
 fn setting_render_full_human_readable() {
-    // 对齐 spec scenario "渲染 full 视图（人读格式）"：无 --json 时输出多行文本含 view 名与设定项。
+    // 对齐契约场景 "渲染 full 视图（人读格式）"：无 --json 时输出多行文本含 view 名与设定项。
     let dir = setup_render_world();
     novel()
         .args(["setting", "render", "--view", "full", "--path"])

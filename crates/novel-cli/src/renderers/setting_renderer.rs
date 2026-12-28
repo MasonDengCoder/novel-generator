@@ -1,14 +1,14 @@
 // renderers/setting_renderer.rs
-// s01-project-bootstrap：setting 输出渲染器。
+// 项目引导：setting 输出渲染器。
 //
 // 职责（CLAUDE.md §6）：人读格式与 JSON 格式输出；JSON 输出包含 schemaVersion；
 // 不含 ANSI 颜色或解释性旁白。
 
 use serde::Serialize;
 
-// contract-governance-03-struct-schema-gen：JsonSchema derive 让本 renderer 的 Serialize
-// struct 成为 contracts/cli/json-schemas/*.json 的结构契约源，供 dev-only spec-gen 遍历派生
-// schema。struct 改 pub 仅为让 spec-gen 跨 crate 调用 schema_for!（与 02 切片 errors enum
+// JsonSchema derive 让本 renderer 的 Serialize struct 成为
+// contracts/cli/json-schemas/*.json 的结构契约源。
+// struct 改 pub 仅为让外部工具跨 crate 调用 schema_for!（与 02 命令 errors enum
 // pub 对称），不改变 `novel` CLI 对外稳定承诺（对外只承诺 bin + CLI Contract）。
 use schemars::JsonSchema;
 

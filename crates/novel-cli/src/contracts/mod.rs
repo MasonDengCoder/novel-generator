@@ -1,4 +1,4 @@
-//! 命令契约注册表（contract-registry-v2-03-command-contract-registry）。
+//! 命令契约注册表。
 //!
 //! 为全部 CLI 叶子命令建立唯一结构化 `CommandContract` 注册表，作为后续契约生成器
 //! （slice 04 full-contract-generation）的命令语义唯一输入。
@@ -8,14 +8,18 @@
 //! - clap 命令树（`crate::commands::build_cli()`）——语法唯一来源；
 //! - `ErrorCatalog`（`crate::errors::catalog`）——错误 ID 唯一来源。
 //!
-//! 设计决策（见 openspec/changes/contract-registry-v2-03-command-contract-registry/design.md）：
+//! 设计决策：
 //! - D1 静态 Rust 数据 + 顶层注册函数 `register_contracts()`，编译期可被构建期校验遍历。
 //! - D2 记录含 command_path / summary / inputs / outputs / errors / guard。
-//! - D3 交叉一致性校验核心为单一函数 `validate_registry()`，被单元测试与 spec-gen 复用。
-//! - D4 错误集合为显式声明 + 目录合法校验锚定（运行时完备断言归 05 治理）。
+//! - D3 交叉一致性校验核心为单一函数 `validate_registry()`，被单元测试复用。
+//! - D4 错误集合为显式声明 + 目录合法校验锚定（运行时完备断言归 契约治理）。
 //! - D5 输出定义引用 schema 名而非复制 JSON 结构。
 
 use crate::errors::ErrorCode;
+
+/// 契约文档生成器（slice 04 full-contract-generation）：
+/// 由注册表 + clap 语法树 + ErrorCatalog 生成机器可消费的契约清单与 Markdown 参考。
+pub mod generate;
 
 /// 机器可验证的输入语义槽位（非复制语法——语法由 clap 裁决）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -63,7 +67,7 @@ pub struct CommandContract {
 
 /// 顶层注册表：全部 46 个 clap 叶子命令各一条记录。
 ///
-/// TODO(05 治理)：逐命令运行时错误集完备性审计归 contract-v2-rollout-governance 强化。
+/// TODO(契约治理)：逐命令运行时错误集完备性审计归 契约治理 强化。
 pub const REGISTRY: &'static [CommandContract] = &[
     // ── init ────────────────────────────────────────────────
     CommandContract {
@@ -732,12 +736,12 @@ pub const REGISTRY: &'static [CommandContract] = &[
     },
 ];
 
-/// 注册表访问入口：返回全部命令契约记录的静态切片。
+/// 注册表访问入口：返回全部命令契约记录的静态命令。
 pub const fn register_contracts() -> &'static [CommandContract] {
     REGISTRY
 }
 
-/// 显式声明「不关联特定命令」的目录公开错误 ID（spec「目录公开错误可被追踪到命令」的
+/// 显式声明「不关联特定命令」的目录公开错误 ID（契约「目录公开错误可被追踪到命令」的
 /// 反向追踪豁免）。这些 ID 属目录登记的协议/前置条件类错误，当前无命令注册记录引用，
 /// 由契约维护者显式标注以免反向校验误报：
 /// - `external_modification`：V1 遗留通用完整性码，命令层实际经 `state_conflict`（Integrity）
@@ -755,7 +759,7 @@ pub const EXPLICIT_UNASSOCIATED_ERRORS: &[ErrorCode] = &[
 /// 单一校验核心：检查 clap 叶子命令、注册表与 ErrorCatalog 的交叉一致性。
 ///
 /// 返回不一致报告（每条为可打印的说明）；空 Vec 表示一致。被 `crates/novel-cli` 内
-/// `#[cfg(test)]` 单元测试与 dev-only 生成器 `spec-gen` 复用（design D3），MUST NOT
+/// `#[cfg(test)]` 单元测试复用（design D3），MUST NOT
 /// 存在第二份独立实现。
 pub fn validate_registry() -> Vec<String> {
     let mut issues = Vec::new();
@@ -832,8 +836,7 @@ pub fn validate_registry() -> Vec<String> {
     issues
 }
 
-/// 遍历 clap 命令树收集全部叶子命令路径（与 spec-gen `commands_source::collect_commands()`
-/// 同构；此处为校验核心内的复用实现，保持只读命令树）。
+/// 遍历 clap 命令树收集全部叶子命令路径（此处为校验核心内的复用实现，保持只读命令树）。
 fn collect_clap_leaf_paths() -> Vec<String> {
     let root = crate::commands::build_cli();
     let mut out = Vec::new();

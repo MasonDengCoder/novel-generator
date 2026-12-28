@@ -1,7 +1,7 @@
 # CLI Verdicts Contract
 
 > **本文件是 `novel` CLI 主线落地裁决数据结构与语义的唯一事实来源（SSOT）。** 记录裁决数据结构、hash 绑定语义、UPSERT 覆盖语义与 `approved` 后裁决不可改约束。
-> 裁决语义是稳定契约（来源：`CLAUDE.md` §7、§10，s04-state-machine-and-verdicts spec）。Spec 运行层只能通过 `novel verdict set-mainplot-landing <chapter-id> --node-id <id> --achieved <0|1> --json` 写入裁决并消费结果，不得直接读写裁决存储。
+> 裁决语义是稳定契约（来源：`CLAUDE.md` §7、§10）。外部消费者只能通过 `novel verdict set-mainplot-landing <chapter-id> --node-id <id> --achieved <0|1> --json` 写入裁决并消费结果，不得直接读写裁决存储。
 > 任何硬阻断 MUST 以非零退出码 + 结构化错误对象返回，不得静默降级。
 
 ## 裁决数据结构
@@ -11,13 +11,13 @@
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `chapterId` | string | 章节 ID（格式 `chapter-NNN`）。 |
-| `nodeId` | string | 主线节点 ID（文本，由 Spec/外部定义）。 |
+| `nodeId` | string | 主线节点 ID（文本，由外部定义）。 |
 | `achieved` | integer | `0`（未达成）或 `1`（已达成）。 |
 | `contentHash` | string | 裁决绑定的正文 SHA-256 hash（写入时刻的 `chapters.content_hash`）。 |
 | `createdAt` | string | ISO-8601 写入时间戳。 |
-| `verdictType` | string | 裁决类型。本切片仅 `mainplot-landing`，预留扩展。 |
+| `verdictType` | string | 裁决类型。当前实现仅 `mainplot-landing`，预留扩展。 |
 
-> `verdictType` 列与表结构预留以支持后续切片扩展裁决类型，但 CLI 命令本切片只暴露 `set-mainplot-landing`，不预留未实现命令入口。SQLite 表结构、迁移文件名均为非稳定实现细节（`CLAUDE.md` §9），不作为跨层契约。
+> `verdictType` 列与表结构预留以支持后续扩展裁决类型，但 CLI 命令当前实现只暴露 `set-mainplot-landing`，不预留未实现命令入口。SQLite 表结构、迁移文件名均为非稳定实现细节（`CLAUDE.md` §9），不作为跨层契约。
 
 ## hash 绑定语义
 

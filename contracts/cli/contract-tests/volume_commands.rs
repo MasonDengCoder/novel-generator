@@ -31,7 +31,7 @@ fn assert_decimal_schema_version(json: &Value) {
 }
 
 /// 轻量 schema 校验：校验 volume-seal-check.schema.json 声明的必填字段、类型与枚举。
-/// 遵循 info_json.rs 的字段级断言模式（本切片未引入完整 JSON Schema 引擎）。
+/// 遵循 info_json.rs 的字段级断言模式（当前实现未引入完整 JSON Schema 引擎）。
 fn assert_volume_seal_check_conforms_schema(v: &Value) {
     let obj = v.as_object().expect("seal check 顶层应为 JSON 对象");
     for key in ["schemaVersion", "volumeId", "dryRun", "canSeal", "checkResults"] {
@@ -487,7 +487,7 @@ fn test_e2e_volume_seal_dry_run_then_fix() {
         .success();
 }
 
-// s07：封卷真实检查 — 涌现未处置阻断（退出码 3）
+// 封卷真实检查 — 涌现未处置阻断（退出码 3）
 
 #[test]
 fn test_volume_seal_blocked_by_unhandled_emergence() {
@@ -519,7 +519,7 @@ fn test_volume_seal_blocked_by_unhandled_emergence() {
         .code(3);
 }
 
-// s07：封卷真实检查 — 必达目标未达成阻断（退出码 3）
+// 封卷真实检查 — 必达目标未达成阻断（退出码 3）
 
 #[test]
 fn test_volume_seal_blocked_by_unachieved_mandatory_goal() {
@@ -555,7 +555,7 @@ fn test_volume_seal_blocked_by_unachieved_mandatory_goal() {
         .code(3);
 }
 
-// s07：封卷全部通过推进到 sealing（退出码 0），并验证状态为 sealing 中间态
+// 封卷全部通过推进到 sealing（退出码 0），并验证状态为 sealing 中间态
 
 #[test]
 fn test_volume_seal_all_pass_advances_to_sealing() {
@@ -578,7 +578,7 @@ fn test_volume_seal_all_pass_advances_to_sealing() {
         .assert()
         .success();
 
-    // 验证卷状态为 sealing（s07 中间态，不再直推 sealed）
+    // 验证卷状态为 sealing（中间态，不再直推 sealed）
     let status: String = conn
         .query_row("SELECT status FROM volumes WHERE id = 1", [], |row| row.get(0))
         .unwrap();
@@ -604,7 +604,7 @@ fn test_volume_seal_all_pass_advances_to_sealing() {
     assert!(report.exists(), "监测报告文件应已生成：{}", report.display());
 }
 
-// s07：归档冻结 — 归档卷后 chapter update 被拒（退出码 3，volume_already_archived）
+// 归档冻结 — 归档卷后 chapter update 被拒（退出码 3，volume_already_archived）
 
 #[test]
 fn test_archived_volume_blocks_chapter_update() {
@@ -648,7 +648,7 @@ fn test_archived_volume_blocks_chapter_update() {
     assert_eq!(error["exitCode"], 3);
 }
 
-// s07：归档冻结 — 归档卷后 emergence rate 被拒（退出码 3，volume_already_archived）
+// 归档冻结 — 归档卷后 emergence rate 被拒（退出码 3，volume_already_archived）
 
 #[test]
 fn test_archived_volume_blocks_emergence_rate() {

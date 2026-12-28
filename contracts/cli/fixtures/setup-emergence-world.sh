@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Fixture: 涌现世界（自包含，pending 初始态）
 #
-# 用途：为 emergence 命令族的生成式契约测试（@codegen）提供生命周期起点。
+# 用途：为 emergence 命令族的生成式契约测试提供生命周期起点。
 # 预置 1 个 pending 涌现 em-1-1，供 create/get 的 JSON schema 断言、
 # decide 跳过评分阶段的 invalid_state_transition、以及 when 单一命令驱动的
 # rate / decide / execute / archive 正路径推进。
 #
-# 已知集合（供 @codegen 的 json_array_len 断言）：
+# 已知集合（供 json_array_len 断言）：
 #   emergence list 1 = 1 个涌现（em-1-1，status=pending）
 #
 # 自包含：在空目录上独立完成 init + 卷 + 章 + 涌现预置，不依赖其他 fixture。

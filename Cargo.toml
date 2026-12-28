@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/novel-cli", "crates/spec-gen"]
+members = ["crates/novel-cli"]
 resolver = "2"
 
 [workspace.package]

@@ -1,5 +1,5 @@
 // domain/mainplot_node.rs
-// s06-destiny-weaving：MainplotNode 实体。
+// 命运编织：MainplotNode 实体。
 //
 // MainplotNode 是卷内关键情节锚点，用于追踪主线推进。
 

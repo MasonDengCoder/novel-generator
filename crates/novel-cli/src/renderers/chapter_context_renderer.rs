@@ -1,5 +1,5 @@
 // renderers/chapter_context_renderer.rs
-// chapter-context-packet 切片：Chapter Context Packet 输出渲染器。
+// Chapter Context Packet：Chapter Context Packet 输出渲染器。
 //
 // 职责（CLAUDE.md §6）：JSON 与人读格式输出；JSON 输出顶层含 schemaVersion/
 // chapterId/view/budget/fragments/audit/overflow；人读输出 view/budget 摘要 +

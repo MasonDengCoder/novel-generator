@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://novel-generator/contracts/cli/json-schemas/verdict.schema.json",
   "title": "novel verdict set-mainplot-landing --json output",
-  "description": "Stable structured JSON output of `novel verdict set-mainplot-landing`. Source: s04-state-machine-and-verdicts design D8.",
+  "description": "Stable structured JSON output of `novel verdict set-mainplot-landing`. Source: 状态机与裁决 design D8.",
   "type": "object",
   "additionalProperties": false,
   "required": [

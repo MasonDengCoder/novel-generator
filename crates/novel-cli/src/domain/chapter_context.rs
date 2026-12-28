@@ -1,5 +1,5 @@
 // domain/chapter_context.rs
-// chapter-context-packet 切片：Chapter Context Packet 输出结构与受控 view 枚举。
+// Chapter Context Packet：Chapter Context Packet 输出结构与受控 view 枚举。
 //
 // 职责（CLAUDE.md §6）：定义 ChapterContextView 受控枚举（views-scopes.md §A 组 4）
 // 与 ContextPacket/Fragment/Audit/Overflow 输出结构（serde Serialize，sourceRefs 派生）。
@@ -8,9 +8,8 @@
 use std::fmt;
 use std::str::FromStr;
 
-// contract-governance-03-struct-schema-gen：JsonSchema derive 让 Serialize struct/enum
-// 成为 json-schemas 结构契约源，供 dev-only spec-gen 遍历派生 schema。ContextPriority
-// 枚举 serde rename_all="UPPERCASE" 与 schemars 交互经实测验证（design Risk）。
+// JsonSchema derive 让 Serialize struct/enum 成为 json-schemas 结构契约源。
+// ContextPriority 枚举 serde rename_all="UPPERCASE" 与 schemars 交互经实测验证（design Risk）。
 use schemars::JsonSchema;
 use serde::Serialize;
 

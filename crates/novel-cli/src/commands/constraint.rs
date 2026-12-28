@@ -1,5 +1,5 @@
 // commands/constraint.rs
-// s01-project-bootstrap：constraint 命令的参数解析与输出选择。
+// 项目引导：constraint 命令的参数解析与输出选择。
 //
 // 职责（CLAUDE.md §6）：参数解析、基础校验（参数缺失/枚举非法返回退出码 2）、
 // 调用 service 层用例、选择渲染器输出。不实现业务逻辑。
@@ -229,7 +229,7 @@ fn run_define(matches: &ArgMatches) -> Result<(), CliError> {
 /// - 受控批量形态：出现 `--view` → 需 `--view <llm|human>` + `--scope <world|volume|chapter>`，
 ///   与 `--type`/`--name` 互斥；`--scope chapter` 需 `--chapter-id`，`--scope volume` 需
 ///   `--volume-id` 或 `--chapter-id` 之一。
-/// - 单条精确形态（s01 行为不变）：无 `--view` → 需 `--type`/`--scope`/`--name` 三者。
+/// - 单条精确形态（原行为不变）：无 `--view` → 需 `--type`/`--scope`/`--name` 三者。
 fn run_render(matches: &ArgMatches) -> Result<(), CliError> {
     let view_str = matches.get_one::<String>("view");
     let type_str = matches.get_one::<String>("type");
@@ -295,7 +295,7 @@ fn run_render(matches: &ArgMatches) -> Result<(), CliError> {
         }
         Ok(())
     } else {
-        // ===== 单条精确形态分支（s01 行为不变）=====
+        // ===== 单条精确形态分支（原行为不变）=====
         let type_str = type_str.ok_or_else(|| CliError::usage("缺少参数: --type"))?;
         let scope = scope_str.ok_or_else(|| CliError::usage("缺少参数: --scope"))?;
         let name = name.ok_or_else(|| CliError::usage("缺少参数: --name"))?;

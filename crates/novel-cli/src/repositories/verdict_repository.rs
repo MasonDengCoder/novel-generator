@@ -1,12 +1,11 @@
-// verdict_repository 模块：封装主线落地裁决 CRUD 操作（s04-state-machine-and-verdicts）。
+// verdict_repository 模块：封装主线落地裁决 CRUD 操作（状态机与裁决）。
 //
 // 职责（CLAUDE.md §6、§7）：SQL 与裁决读写封装，不做业务判断。
 // 裁决绑定章节正文 hash，作为状态推进门禁的输入之一。
 
 use crate::errors::CliError;
 use rusqlite::{Connection, OptionalExtension, params};
-// contract-governance-03-struct-schema-gen：JsonSchema derive 让 Serialize struct 成为
-// json-schemas 结构契约源，供 dev-only spec-gen 遍历派生 schema。
+// JsonSchema derive 让 Serialize struct 成为 json-schemas 结构契约源。
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -31,7 +30,7 @@ pub struct Verdict {
 /// 参数：
 /// - conn: SQLite 连接（service 在事务内传入 tx，Transaction deref 到 Connection）。
 /// - chapter_id: 章节 ID。
-/// - verdict_type: 裁决类型（本切片仅 'mainplot-landing'）。
+/// - verdict_type: 裁决类型（当前实现仅 'mainplot-landing'）。
 /// - node_id: 主线节点 ID。
 /// - achieved: 是否达成。
 /// - content_hash: 当前正文 hash（版本锚点）。
@@ -96,7 +95,7 @@ pub fn get_verdict(
     Ok(row)
 }
 
-/// 列出指定章节的全部裁决（chapter-context-packet 切片：P0 装填用）。
+/// 列出指定章节的全部裁决（Chapter Context Packet：P0 装填用）。
 ///
 /// 返回该章节所有 verdict_type / node_id 的裁决，按 created_at 升序。service 层据
 /// verdict_type/achieved/content_hash 自行过滤。只读，不做业务判断。

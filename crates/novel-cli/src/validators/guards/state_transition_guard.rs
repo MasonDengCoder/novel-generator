@@ -1,8 +1,8 @@
-// state_transition_guard 模块：章节状态推进的硬阻断门禁（s04-state-machine-and-verdicts）。
+// state_transition_guard 模块：章节状态推进的硬阻断门禁（状态机与裁决）。
 //
 // 职责（CLAUDE.md §6、§10）：判定状态转换路径合法性（白名单）+ 对前向 review/approved
 // 跑全部门禁（正文已写入、无 hard 违规、裁决 achieved=1 且绑定当前 hash、stale 检测）。
-// 回退转换跳过门禁。门禁收集全部失败项一次性报告（复用 s05 SealCheckResult 模式），
+// 回退转换跳过门禁。门禁收集全部失败项一次性报告（复用 SealCheckResult 模式），
 // 不短路。外部修改检测由 service 层独立完成（退出码 21，优先于门禁），不混入 GuardCheckResult。
 
 use crate::errors::CliError;
@@ -20,7 +20,7 @@ pub const STATUS_APPROVED: &str = "approved";
 /// 主线落地裁决类型常量。
 pub const VERDICT_TYPE_MAINPLOT_LANDING: &str = "mainplot-landing";
 
-/// 门禁检查结果（复用 s05 SealCheckResult 形态）。
+/// 门禁检查结果（复用 SealCheckResult 形态）。
 #[derive(Debug, Clone)]
 pub struct GuardCheckResult {
     pub check_type: String,
@@ -63,7 +63,7 @@ pub fn can_transition(
         }]);
     }
 
-    // 2. 回退转换跳过门禁（D6、state-transition-guards spec）。
+    // 2. 回退转换跳过门禁（D6）。
     if is_backward_transition(from, target) {
         return Ok(Vec::new());
     }

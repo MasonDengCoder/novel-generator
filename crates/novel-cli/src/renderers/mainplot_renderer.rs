@@ -3,8 +3,7 @@
 use crate::domain::mainplot_node::MainplotNode;
 use crate::storage::connection::CURRENT_SCHEMA_VERSION;
 use comfy_table::{presets::UTF8_FULL, Table};
-// contract-governance-03-struct-schema-gen：JsonSchema derive 让 Serialize struct 成为
-// json-schemas 结构契约源，供 dev-only spec-gen 遍历派生 schema。
+// JsonSchema derive 让 Serialize struct 成为 json-schemas 结构契约源。
 use schemars::JsonSchema;
 use serde::Serialize;
 

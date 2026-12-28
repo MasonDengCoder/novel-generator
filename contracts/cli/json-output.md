@@ -1,6 +1,6 @@
 # CLI JSON Output Contract
 
-> 约定 `novel --json` 输出的纯净性、`schemaVersion` 规则与结构化错误对象字段。来源：`CLAUDE.md` §9、cli-contract spec。
+> 约定 `novel --json` 输出的纯净性、`schemaVersion` 规则与结构化错误对象字段。来源：`CLAUDE.md` §9。
 
 ## 1. JSON 输出纯净性
 
@@ -22,7 +22,7 @@
 - 所有面向机器消费的 `--json` 输出，顶层对象 MUST 包含 `schemaVersion` 字段。
 - `schemaVersion` 值为**非空字符串**（如 `"1"`）。
 - `schemaVersion` 与 SQLite 中记录的版本保持**单一数据源**一致：CLI 直接读 `PRAGMA user_version`，不得双轨维护。
-- Spec 层消费机器输出时 SHOULD 校验 `schemaVersion` 是否为其支持的版本。
+- 外部消费者层消费机器输出时 SHOULD 校验 `schemaVersion` 是否为其支持的版本。
 
 ### 2.2 版本号格式
 
@@ -47,21 +47,21 @@
 - 新增可选枚举值（消费方按"未知值当不认识"处理）。
 - 向后兼容的语义细化（字段语义在原域内扩展，不破坏旧消费方）。
 
-**bump 动作**：bump 时 `PRAGMA user_version` 递增 + `schemaVersion` 字符串随之递增（单一数据源保证二者一致）。bump 不跳号、不复用已废弃号。具体边界由各切片按上述原则判定，本节不枚举全量清单。
+**bump 动作**：bump 时 `PRAGMA user_version` 递增 + `schemaVersion` 字符串随之递增（单一数据源保证二者一致）。bump 不跳号、不复用已废弃号。具体边界由各命令按上述原则判定，本节不枚举全量清单。
 
 ### 2.4 旧版本消费方检测拒绝策略
 
-- Spec 层消费 `--json` 时 MUST 校验 `schemaVersion` 是否为其支持的版本集合（集合外的版本，无论高于上限或低于下限，均属不支持）。
+- 外部消费者层消费 `--json` 时 MUST 校验 `schemaVersion` 是否为其支持的版本集合（集合外的版本，无论高于上限或低于下限，均属不支持）。
 - 检测到不支持的版本时 MUST 停止后续流程推进，MUST NOT 静默降级、MUST NOT 猜测语义、MUST NOT 对旧版本输出做隐式字段补全。
 - CLI 自身 MUST NOT 对旧版本输出做向后兼容的隐式转换或伪造旧版本输出——`schemaVersion` 字段如实反映当前 `PRAGMA user_version`。
-- 边界：`schemaVersion` 不匹配在 CLI 侧不是错误（CLI 输出了正确版本），在 Spec 侧才是 hard 阻断。Spec 拒绝表现为 Spec 流程中断信号（非 CLI 退出码）——CLI 退出码管的是 CLI 自身命令的成功/失败，版本不匹配的处置由 Spec 侧拒绝承担，不由 CLI 侧降级承担。
-- 与 `CLAUDE.md` §8（Spec 不得忽略 CLI 非零退出码继续推进）、§10（任何 hard 阻断应通过非零退出码返回，不允许静默降级）一致：`schemaVersion` 不匹配属 hard 阻断。
+- 边界：`schemaVersion` 不匹配在 CLI 侧不是错误（CLI 输出了正确版本），在外部消费者侧才是 hard 阻断。外部消费者拒绝表现为外部消费者流程中断信号（非 CLI 退出码）——CLI 退出码管的是 CLI 自身命令的成功/失败，版本不匹配的处置由外部消费者侧拒绝承担，不由 CLI 侧降级承担。
+- 与 `CLAUDE.md` §8（外部消费者不得忽略 CLI 非零退出码继续推进）、§10（任何 hard 阻断应通过非零退出码返回，不允许静默降级）一致：`schemaVersion` 不匹配属 hard 阻断。
 
 ## 3. 结构化错误对象
 
 命令失败（非零退出码）时 SHALL 输出结构化错误对象。`--json` 时为 JSON 对象，否则人读。
 
-缺省错误协议为 **V2**（`contract-registry-v2-05` 默认化，`ErrorProtocolVersion::default()` 为 V2）：`--json` 默认输出 `V2ErrorEnvelope`，`exitCode` 由错误类别推导。V1 `ErrorObject` 为**弃用兼容路径**，仅在显式选择 `ErrorProtocolVersion::V1` 时输出且逐字保持 V1 回归基线。版本选择契约与字段/取值语义见 `error-protocol-v2` spec 与 `ErrorCatalog`（权威 SSOT），本文件不重复定义表。
+缺省错误协议为 **V2**（`ErrorProtocolVersion::default()` 为 V2）：`--json` 默认输出 `V2ErrorEnvelope`，`exitCode` 由错误类别推导。V1 `ErrorObject` 为**弃用兼容路径**，仅在显式选择 `ErrorProtocolVersion::V1` 时输出且逐字保持 V1 回归基线。版本选择契约与字段/取值语义见 `ErrorCatalog`（权威 SSOT），本文件不重复定义表。
 
 ### 错误对象字段
 
@@ -79,10 +79,10 @@
 - 错误对象不得混入非结构化提示或 ANSI。
 - 成功输出的 JSON 与错误对象的 JSON 字段集合不同，消费方据 `exitCode` 区分。
 - **输出流分配**：`--json` 模式下结构化错误对象输出到 **stdout**（与成功 JSON 同流，消费方据 `exitCode` 区分成功/失败）；无 `--json` 时人读错误输出到 **stderr**。诊断信息、进度提示一律进 stderr，不进 stdout JSON。
-- **`novel verify integrity` hard 违规的 `details` 承载**：完整性验证存在 hard 违规（hash 失配/正文缺失/悬空引用/状态不一致任一）时，错误对象 `details` 字段承载完整验证报告（与成功路径报告同构：`schemaVersion` / `verifiedAt` / `hashIntegrity` / `referenceIntegrity` / `stateConsistency`，结构定义见 `json-schemas/verify-integrity.schema.json`），让 Spec 经错误对象获取全部失败项而不依赖裸退出码、不需二次查询。hard 违规时 stdout 只输出结构化错误对象，不重复输出验证报告 JSON（报告失败详情由 `details` 承载）。`code` / `exitCode` 取值与退出码语义见 `exit-codes.md` / `error-codes.md` 的 `verify integrity` 段，本约定不改其取值或优先级。
-- **V2 失败响应（版本化信封，缺省）**：`--json` 缺省输出 V2 错误信封（`V2ErrorEnvelope`：`schemaVersion` / `status=failed` / `errorId` / `category` / `exitCode` / `message`，可选 `recovery` / `details`；`exitCode` 由错误类别推导）。**V1 `ErrorObject` 为弃用兼容路径**：显式选择 `ErrorProtocolVersion::V1` 时输出，其 `code`/`message`/`exitCode`/`suggestion` 逐字保持 V1 回归基线；未登记的 V2 错误 ID 退化输出 V1 对象（不损坏机器契约）。字段语义、类别与退出码映射以 `error-protocol-v2` spec 与 `ErrorCatalog` 为权威源，本文件不重复定义。
+- **`novel verify integrity` hard 违规的 `details` 承载**：完整性验证存在 hard 违规（hash 失配/正文缺失/悬空引用/状态不一致任一）时，错误对象 `details` 字段承载完整验证报告（与成功路径报告同构：`schemaVersion` / `verifiedAt` / `hashIntegrity` / `referenceIntegrity` / `stateConsistency`，结构定义见 `json-schemas/verify-integrity.schema.json`），让外部消费者经错误对象获取全部失败项而不依赖裸退出码、不需二次查询。hard 违规时 stdout 只输出结构化错误对象，不重复输出验证报告 JSON（报告失败详情由 `details` 承载）。`code` / `exitCode` 取值与退出码语义见 `exit-codes.md` / `error-codes.md` 的 `verify integrity` 段，本约定不改其取值或优先级。
+- **V2 失败响应（版本化信封，缺省）**：`--json` 缺省输出 V2 错误信封（`V2ErrorEnvelope`：`schemaVersion` / `status=failed` / `errorId` / `category` / `exitCode` / `message`，可选 `recovery` / `details`；`exitCode` 由错误类别推导）。**V1 `ErrorObject` 为弃用兼容路径**：显式选择 `ErrorProtocolVersion::V1` 时输出，其 `code`/`message`/`exitCode`/`suggestion` 逐字保持 V1 回归基线；未登记的 V2 错误 ID 退化输出 V1 对象（不损坏机器契约）。字段语义、类别与退出码映射以 `ErrorCatalog` 为权威源，本文件不重复定义。
 
-## 4. 本切片已固化的 JSON Schema 与 golden
+## 4. 当前实现已固化的 JSON Schema 与 golden
 
 | 路径 | 说明 |
 |---|---|
@@ -241,9 +241,9 @@ Schema: `json-schemas/constraint-check-list.schema.json`
 
 ### 5.7 `novel init --json`
 
-`novel init` 的成功输出非 Spec 机器消费面（Spec 通过 `novel info` 探测世界，不依赖 init 的成功输出），不为其固化独立 JSON schema；仅固化冲突错误对象 golden（`examples/init-conflict.error.golden.json`）。`novel init --json` 成功输出字段（`schemaVersion`、`projectName`、`dbPath`、`createdAt`、`worldRoot`）记录于 `commands.md`，但不作为机器可验证契约面。
+`novel init` 的成功输出非外部消费者机器消费面（外部消费者通过 `novel info` 探测世界，不依赖 init 的成功输出），不为其固化独立 JSON schema；仅固化冲突错误对象 golden（`examples/init-conflict.error.golden.json`）。`novel init --json` 成功输出字段（`schemaVersion`、`projectName`、`dbPath`、`createdAt`、`worldRoot`）记录于 `commands.md`，但不作为机器可验证契约面。
 
-> **契约边界（既定设计）**：Spec 层 MUST 通过 `novel info --json` 探测世界状态，MUST NOT 依赖 `novel init --json` 的成功输出形态作为机器消费依据。`init` 成功无独立 JSON schema 是既定契约设计（非缺失），本节显性化确认该边界；仅 `init` 冲突 error golden 被契约化。
+> **契约边界（既定设计）**：外部消费者层 MUST 通过 `novel info --json` 探测世界状态，MUST NOT 依赖 `novel init --json` 的成功输出形态作为机器消费依据。`init` 成功无独立 JSON schema 是既定契约设计（非缺失），本节显性化确认该边界；仅 `init` 冲突 error golden 被契约化。
 
 ## 6. Volume Management JSON Output
 
@@ -334,7 +334,7 @@ Schema: `json-schemas/volume-goals.schema.json`
 - `volumeId`：卷 ID。
 - `goals`：目标数组，按 `id` 升序排序。
   - `id`：目标 ID（自增主键）。
-  - `mainplotNodeId`：主线节点 ID（引用 s06 主线节点表）。
+  - `mainplotNodeId`：主线节点 ID（引用 主线节点表）。
   - `description`：目标描述（可选）。
   - `isMandatory`：是否必达目标（`true` 必达，`false` 可选）。
   - `createdAt`：创建时间戳（ISO 8601 格式）。

@@ -1,4 +1,4 @@
-// export_repository 模块：导出所需的只读组合查询（s07-archive-and-export）。
+// export_repository 模块：导出所需的只读组合查询（归档与导出）。
 //
 // 职责（CLAUDE.md §6）：封装导出所需的 SQL 组合查询，不做业务判断。
 // 导出为只读操作：不修改 SQLite、不改正文、不更新 updated_at。

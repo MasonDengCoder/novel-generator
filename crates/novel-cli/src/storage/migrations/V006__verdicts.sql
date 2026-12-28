@@ -1,5 +1,5 @@
 -- V006__verdicts.sql
--- s04-state-machine-and-verdicts：主线落地裁决表，支持 hash 绑定与 UPSERT 覆盖语义。
+-- 状态机与裁决：主线落地裁决表，支持 hash 绑定与 UPSERT 覆盖语义。
 --
 -- 注意（CLAUDE.md §9）：SQLite schema、迁移文件名均为非稳定实现细节，不作为跨层契约。
 -- 稳定的 CLI Contract 位于 contracts/cli/commands.md、verdicts.md 与 json-schemas/verdict.schema.json。
@@ -8,7 +8,7 @@
 CREATE TABLE IF NOT EXISTS verdicts (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     chapter_id    TEXT NOT NULL,
-    verdict_type  TEXT NOT NULL,            -- 裁决类型，本切片仅 'mainplot-landing'，预留扩展
+    verdict_type  TEXT NOT NULL,            -- 裁决类型，当前实现仅 'mainplot-landing'，预留扩展
     node_id       TEXT NOT NULL,            -- 主线节点 ID
     achieved      INTEGER NOT NULL CHECK(achieved IN (0, 1)),
     content_hash  TEXT NOT NULL,            -- 绑定写入时的正文 hash

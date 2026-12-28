@@ -1,5 +1,5 @@
 // services/setting_service.rs
-// s01-project-bootstrap：setting 相关业务用例。
+// 项目引导：setting 相关业务用例。
 //
 // 职责（CLAUDE.md §6、§10）：执行状态机、权限矩阵、前置条件校验（如世界已初始化）；
 // 编排 storage 层调用；hard 阻断返回非零退出码，不静默降级。
@@ -89,7 +89,7 @@ pub fn list_settings(target: &Path) -> Result<(Vec<Setting>, String), CliError> 
 /// 引用 contracts/cli/views-scopes.md §A 组 1 冻结枚举。只读：不写 SQLite、
 /// 不改正文文件、不更新 updated_at、不推进状态机。`llm` 为预算内固定组合
 /// （intro∪four-poles∪world∪style），不引入 `--budget`（预算化属
-/// chapter-context-packet 切片）。
+/// Chapter Context Packet）。
 ///
 /// 前置条件：世界已初始化。
 pub fn render_view(target: &Path, view: SettingView) -> Result<(Vec<Setting>, String), CliError> {
@@ -112,7 +112,7 @@ pub fn render_view(target: &Path, view: SettingView) -> Result<(Vec<Setting>, St
 /// - `full`：全部 settings。
 /// - `intro`/`four-poles`/`world`/`style`：按 name 关键字归类，含该类关键字的 setting 入视图。
 /// - `summary`：兜底视图——优先返回归类为 intro 的项；若无则返回全部（保证非空兜底）。
-/// - `llm`：预算内固定组合 = intro∪four-poles∪world∪style 的并集（Spec 写前默认入口所需最小设定子集）。
+/// - `llm`：预算内固定组合 = intro∪four-poles∪world∪style 的并集（外部消费者写前默认入口所需最小设定子集）。
 ///
 /// 任何 setting 若都不匹配，归入 `full` 与 `summary` 兜底，不归入细分 view。
 fn select_for_view(all: &[Setting], view: SettingView) -> Vec<Setting> {
@@ -125,7 +125,7 @@ fn select_for_view(all: &[Setting], view: SettingView) -> Vec<Setting> {
                 .cloned()
                 .collect();
             if intros.is_empty() {
-                // 兜底：无 intro 类时返回全部，保证 Spec 不拿到空注入
+                // 兜底：无 intro 类时返回全部，保证外部消费者不拿到空注入
                 all.to_vec()
             } else {
                 intros

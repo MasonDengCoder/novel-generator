@@ -1,5 +1,5 @@
 // domain/thread.rs
-// s06-destiny-weaving：Thread 和 ThreadBinding 实体。
+// 命运编织：Thread 和 ThreadBinding 实体。
 //
 // Thread 是跨章节的情节线，ThreadBinding 是线索与章节的绑定关系。
 

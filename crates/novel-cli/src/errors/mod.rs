@@ -7,22 +7,22 @@
 // 退出码类别（contracts/cli/exit-codes.md）：0 成功 / 2 用法 / 3 前置条件阻断 /
 // 4 资源冲突 / 5 外部修改检测 / 70 内部存储错误。
 //
-// V2 错误协议地基（contract-registry-v2-01-error-protocol-foundation）：`catalog` 子模块
+// V2 错误协议地基：`catalog` 子模块
 // 定义 V2 错误类别/类型化错误目录（ErrorCatalog）/版本化 JSON 信封（V2ErrorEnvelope），
-// 与本节既有 V1 `CliError`/`ErrorObject`/`ExitCode`/`ErrorCode` 隔离。本切片只建立类型地基，
-// 不改动既有 V1 映射；命令接线与迁移归 02。
+// 与本节既有 V1 `CliError`/`ErrorObject`/`ExitCode`/`ErrorCode` 隔离。当前实现只建立类型地基，
+// 不改动既有 V1 映射；命令接线与迁移归契约治理。
 
 use serde::Serialize;
-// contract-governance-03-struct-schema-gen：JsonSchema derive 让 ErrorObject/BudgetDetail
+// JsonSchema derive 让 ErrorObject/BudgetDetail
 // 成为 json-schemas 结构契约源。partial_packet/details 为 serde_json::Value 字段，schemars
 // 派生为任意 JSON（已知简化，design Risk 记录）。
 use schemars::JsonSchema;
 use thiserror::Error;
 
-/// V2 错误协议地基（contract-registry-v2-01）。见 [`crate::errors::catalog`]。
+/// V2 错误协议地基。见 [`crate::errors::catalog`]。
 pub mod catalog;
 
-// V2 错误协议类型 re-export（crategisters/模块对齐清单 §12 错误协议方向）：
+// V2 错误协议类型 re-export（契约注册表/模块对齐清单 §12 错误协议方向）：
 // - ErrorCategory：七类固定错误类别，退出码是类别的纯函数。
 // - ErrorCatalog：类型化错误目录（错误 ID ↔ 类别 ↔ 退出码 ↔ 恢复/详情契约）。
 // - ErrorEntry/DetailSpec：目录条目与结构化详情契约。
@@ -34,9 +34,9 @@ pub use catalog::{
 
 /// 进程退出码类别。
 ///
-/// 退出码数值的唯一类型化权威源（contract-governance-02-error-enum-gen）：
-/// 变体显式判别式（`= 0/2/3/…/70`）即退出码数值，spec-gen 遍历 `ExitCode::iter()` 取
-/// `*variant as i32` 生成 `contracts/cli/exit-codes.md` §A 退出码数值列。退出码无字符串契约
+/// 退出码数值的唯一类型化权威源：
+/// 变体显式判别式（`= 0/2/3/…/70`）即退出码数值，对应 `contracts/cli/exit-codes.md`
+/// §A 退出码数值列。退出码无字符串契约
 /// （`exit-codes.md` §A 用数值 + 中文类别，非 snake_case 串），故本 enum 不加 strum serialize 注解。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, strum::EnumIter)]
 pub enum ExitCode {
@@ -67,10 +67,10 @@ impl From<ExitCode> for i32 {
 
 /// 稳定结构化错误码字符串。
 ///
-/// 错误码字符串的唯一类型化权威源（contract-governance-02-error-enum-gen）：
+/// 错误码字符串的唯一类型化权威源：
 /// `#[strum(serialize = "...")]` 注解的 snake_case 字面量即错误码字符串契约，逐字对应原手写
-/// `as_str()` 返回值（契约字符串零漂移）。spec-gen 遍历 `ErrorCode::iter()` 经 `IntoStaticStr`
-/// 取序列化名生成 `contracts/cli/error-codes.md` §A 错误码字符串列。
+/// `as_str()` 返回值（契约字符串零漂移），对应 `contracts/cli/error-codes.md`
+/// §A 错误码字符串列。
 /// `as_str()` 退为 strum 生成（`IntoStaticStr` 的 `From<ErrorCode> for &'static str`）薄封装。
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, strum::EnumIter, strum_macros::IntoStaticStr)]
 pub enum ErrorCode {
@@ -139,8 +139,8 @@ pub enum ErrorCode {
     #[strum(serialize = "context_budget_exceeded")]
     ContextBudgetExceeded,
     /// 状态冲突（退出码 5）：状态不一致或版本冲突。
-    /// 对齐 `error-codes.md` §A 与 `spec-gen/ssot.rs`（s03-rule-checking-engine 固化），
-    /// 修复 s03 遗留的 enum 缺失不一致；不新增退出码，映射既有 `ExitCode::ExternalModification`=5。
+    /// 对齐 `error-codes.md` §A（规则检查固化），
+    /// 修复 规则检查遗留的 enum 缺失不一致；不新增退出码，映射既有 `ExitCode::ExternalModification`=5。
     #[strum(serialize = "state_conflict")]
     StateConflict,
 }
@@ -157,7 +157,7 @@ impl ErrorCode {
 
     /// 经 `ErrorCatalog` 解析该错误 ID 绑定的 V2 错误类别（唯一绑定）。
     ///
-    /// V2 目录化迁移（contract-registry-v2-02）：错误 ID 与类别的唯一关系以 `ErrorCatalog`
+    /// V2 目录化迁移：错误 ID 与类别的唯一关系以 `ErrorCatalog`
     /// 为权威源，此处经 `ErrorCatalog::get(self.as_str())` 解析，而非在调用点手写归属。
     /// 目录未登记该 ID 时返回 `None`（契约不一致，测试锁定全量覆盖）。
     pub fn category(&self) -> Option<ErrorCategory> {
@@ -225,7 +225,7 @@ pub enum CliError {
     #[error("{message}")]
     EmergenceArchived { message: String, suggestion: Option<String> },
 
-    /// 上下文预算超限（chapter-context-packet）：P0/P1_min 装填超预算，可恢复前置阻断。
+    /// 上下文预算超限（Chapter Context Packet）：P0/P1_min 装填超预算，可恢复前置阻断。
     /// 退出码 3（前置条件阻断类别），错误码 `context_budget_exceeded`（细分码）。
     /// 携带部分 packet（已装填的 fragments + audit.failures）作为 `partial_packet`
     /// （序列化为 serde_json::Value，避免 errors 层依赖 domain 结构）。
@@ -246,7 +246,7 @@ pub enum CliError {
     /// 独立承载 `exit_code` 与 `code`，因 verify 的退出码↔错误码组合不来自同一默认变体
     /// （悬空引用需 exit 70 + code `not_found`，而 `NotFound` 默认映射 exit 6）。
     /// `details` 承载完整 `IntegrityReport` 序列化（三分项失败项），结构同
-    /// `verify-integrity.schema.json`，让 Spec 经错误对象获取失败项，不依赖裸退出码。
+    /// `verify-integrity.schema.json`，让外部消费者经错误对象获取失败项，不依赖裸退出码。
     #[error("{message}")]
     VerifyIntegrity {
         message: String,
@@ -464,8 +464,8 @@ impl CliError {
         }
     }
 
-    /// 上下文预算超限（chapter-context-packet）。退出码 3，错误码 `context_budget_exceeded`。
-    /// 携带部分 packet + budget + failures，让 Spec 看到已装填内容与超限详情。
+    /// 上下文预算超限（Chapter Context Packet）。退出码 3，错误码 `context_budget_exceeded`。
+    /// 携带部分 packet + budget + failures，让外部消费者看到已装填内容与超限详情。
     pub fn context_budget_exceeded(
         msg: impl Into<String>,
         suggestion: Option<String>,
@@ -512,7 +512,7 @@ impl CliError {
         }
     }
 
-    /// 稳定错误 ID（`ErrorCode` 契约串）。目录化迁移（contract-registry-v2-02）后
+    /// 稳定错误 ID（`ErrorCode` 契约串）。目录化迁移后
     /// 错误 ID 是唯一机器标识，类别与退出码是其派生值；`ErrorCode::category()` 经
     /// `ErrorCatalog` 解析绑定类别。
     pub fn error_id(&self) -> ErrorCode {
@@ -617,7 +617,7 @@ pub struct ErrorObject {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub failures: Option<Vec<crate::domain::BudgetFailure>>,
     /// chapter-context 预算超限时的部分 packet（已装填 fragments + audit.failures）。
-    /// 仅 ContextBudgetExceeded 时出现，让 Spec 看到已装填内容。
+    /// 仅 ContextBudgetExceeded 时出现，让外部消费者看到已装填内容。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub partial_packet: Option<serde_json::Value>,
     /// 通用结构化附加信息（design D4）。
@@ -643,7 +643,7 @@ impl ErrorObject {
         let exit_code: i32 = e.exit_code().into();
         let suggestion = e.suggestion().map(|s| s.to_string());
 
-        // chapter-context 预算超限：附带 budget/failures/partialPacket，让 Spec 看到已装填内容。
+        // chapter-context 预算超限：附带 budget/failures/partialPacket，让外部消费者看到已装填内容。
         if let CliError::ContextBudgetExceeded {
             partial_packet,
             budget_limit,
@@ -699,7 +699,7 @@ mod tests {
     use super::*;
     use strum::IntoEnumIterator;
 
-    /// V2 目录化迁移（contract-registry-v2-02）D1：全部公开错误 ID 必须登记进
+    /// V2 目录化迁移 D1：全部公开错误 ID 必须登记进
     /// `ErrorCatalog` 真目录，且每个 ID 唯一绑定一个类别。遍历 `ErrorCode` 全变体
     /// 断言目录覆盖（防止新增错误遗漏登记）、类别可解析、退出码可派生。
     #[test]

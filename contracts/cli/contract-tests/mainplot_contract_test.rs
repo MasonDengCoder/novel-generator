@@ -1,4 +1,4 @@
-// mainplot 命令契约测试（s06-destiny-weaving）。
+// mainplot 命令契约测试（命运编织）。
 //
 // 验证：
 // - mainplot node create --json 输出符合 mainplot-node.schema.json（字段集合与值）
@@ -188,15 +188,15 @@ fn get_node_not_found_error_object_matches_contract() {
     assert!(err["message"].as_str().unwrap().len() > 0);
 }
 
-// ===== T-01：mainplot node update 契约测试（s05-contract-test-coverage）=====
+// ===== T-01：mainplot node update 契约测试（契约测试覆盖）=====
 //
 // update 为 no-JSON 命令（commands.md `## novel mainplot node update` 条目无 --json 选项）。
 // 按 json-output.md §79：no-JSON 成功输出人读到 stdout，no-JSON 错误输出人读到 stderr（非 stdout 结构化错误对象）。
 // 故 update 契约测试覆盖：人读成功输出（stdout）、退出码、跨命令 get --json 反向校验落库值、stderr 错误。
 //
 // 注：commands.md 条目声明成功文案 `✓ 主线节点状态已更新`，但实现（renderers/mainplot_renderer.rs
-// ::render_node_update_success）输出 `主线节点 <id> 达成状态已更新。`——SSOT 与实现不一致，归 s01/簇1，
-// 本 slice 不修契约文档/实现，测试按实现当前行为断言并标注偏差；待 s01 对齐后同步更新断言。
+// ::render_node_update_success）输出 `主线节点 <id> 达成状态已更新。`——SSOT 与实现不一致，归 项目引导，
+// 本测试 不修契约文档/实现，测试按实现当前行为断言并标注偏差；待 项目引导 对齐后同步更新断言。
 
 #[test]
 fn update_node_success_human_readable_output() {
@@ -224,7 +224,7 @@ fn update_node_success_human_readable_output() {
     .current_dir(dir.path());
     let out = cmd.assert().success().get_output().clone();
     let stdout = String::from_utf8_lossy(&out.stdout);
-    // 成功文案：按实现当前行为断言（SSOT 偏差见文件头注释，归 s01/簇1）
+    // 成功文案：按实现当前行为断言（SSOT 偏差见文件头注释，归 项目引导）
     assert!(stdout.contains("主线节点"), "成功输出应含「主线节点」: {}", stdout);
     assert!(stdout.contains("达成状态已更新"), "成功输出应含「达成状态已更新」: {}", stdout);
 

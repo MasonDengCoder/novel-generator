@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Fixture: 多 scope 多 severity 约束世界（自包含）
 #
-# 用途：为 constraint 命令族的生成式契约测试（@codegen）提供可读回的世界。
+# 用途：为 constraint 命令族的生成式契约测试提供可读回的世界。
 # 预置 5 条已知约束（world×3 + volume:1×1 + chapter:chapter-001×1，
 # severity 覆盖 info/warning/hard 三档；含同名不同 scope 共存与空内容约束）。
 #
-# 已知集合（供 @codegen 的 json_array_len 断言）：
+# 已知集合（供 json_array_len 断言）：
 #   list 全量 = 5；--scope volume: 前缀过滤 = 1；--severity hard 过滤 = 2
 #   render --view llm --scope world = 3（world 层）
 #   render --view llm --scope volume --volume-id 1 = 4（world + volume:1 两层叠加）

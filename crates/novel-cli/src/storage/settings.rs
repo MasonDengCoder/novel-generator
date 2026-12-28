@@ -1,5 +1,5 @@
 // storage/settings.rs
-// s01-project-bootstrap：settings 表的数据访问层。
+// 项目引导：settings 表的数据访问层。
 //
 // 职责：封装 settings 表的 SQL 读写，支持 UPSERT、查询、列表。
 // 不做业务判断（如世界未初始化检查），业务规则由 service 层负责。

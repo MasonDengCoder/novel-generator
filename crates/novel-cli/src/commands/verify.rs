@@ -1,4 +1,4 @@
-// `novel verify` 命令：完整性验证（s07-archive-and-export / s04-error-render-unification）。
+// `novel verify` 命令：完整性验证（归档与导出 / 错误渲染统一）。
 //
 // 职责（CLAUDE.md §6、design D5）：参数解析 + 输出选择，调用 verify_service，渲染分层报告。
 // hard 违规经 `lib::run()`→`renderers::render_error` 统一输出结构化错误对象（其 `details`
@@ -72,7 +72,7 @@ fn handle_integrity(matches: &ArgMatches) -> Result<(), CliError> {
     // hard 违规（design D5 步骤 4）：不打印报告，构造 `VerifyIntegrity` 错误返回 Err，
     // 由 `lib::run()`→`render_error` 统一输出结构化错误对象（--json stdout 错误对象，
     // 非 JSON stderr 人读错误）。错误对象 `details` 承载完整报告（同成功路径结构，含
-    // schemaVersion/三分项），让 Spec 经错误对象获取失败项，不依赖裸退出码、不二次输出。
+    // schemaVersion/三分项），让外部消费者经错误对象获取失败项，不依赖裸退出码、不二次输出。
     // details 复用 renderer 的成功路径 JSON 结构（VerifyReportJson），保证与成功路径同构。
     let report_json = verify_renderer::render_verify_integrity_json(&report)
         .map_err(|e| CliError::storage(format!("JSON 序列化失败：{}", e)))?;
@@ -89,7 +89,7 @@ fn handle_integrity(matches: &ArgMatches) -> Result<(), CliError> {
         "运行 `novel chapter reimport <id>` 重新导入被外部修改的正文，或检查世界数据库的引用与状态一致性。".to_string(),
     );
 
-    // 05 治理默认化（V2 默认）：退出码由错误类别派生（`verify_exit_code_v2`），
+    // 契约治理默认化（V2 默认）：退出码由错误类别派生（`verify_exit_code_v2`），
     // 与 `lib.rs` 的类别派生进程退出码一致。V1 per-entity 退出码由 `verify_exit_mapping`
     // 保留为弃用兼容路径的单一映射源（`code` 仍取自该映射，决定目录错误 ID 与类别）。
     let v2_exit_code = verify_service::verify_exit_code_v2(&report);

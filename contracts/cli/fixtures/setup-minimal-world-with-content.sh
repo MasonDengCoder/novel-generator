@@ -2,7 +2,7 @@
 # Fixture: 带正文的最小世界（init + 1 卷 + 1 章 + 写真实 sha256 正文）
 #
 # 用途：为 novel chapter context 命令的契约测试提供最小可渲染世界。
-# spec 的 WHEN 以 chapter-001 为被测章节，故本章即 chapter-001。
+# 契约场景的 WHEN 以 chapter-001 为被测章节，故本章即 chapter-001。
 #
 # 用法：
 #   ./setup-minimal-world-with-content.sh <目标目录>

@@ -32,7 +32,6 @@ def main():
 
     # fixture 目录例外：测试 fixture 允许包含 .novel/、章节正文、.db 等
     FIXTURE_PREFIXES = (
-        "spec/fixtures/",
         "contracts/cli/fixtures/",
         "tests/fixtures/",
         "test_data/",
@@ -58,16 +57,15 @@ def main():
                 "原因：CLAUDE.md 规定 novel-generator 是生成器仓库，不应保存具体小说项目的 .novel/ 数据。\n\n"
                 "如何继续：\n"
                 "1. 在目标小说项目目录中创建 .novel/ 文件\n"
-                "2. 或者创建测试 fixture（应保存在 spec/fixtures/ 或 contracts/cli/fixtures/）",
+                "2. 或者创建测试 fixture（应保存在 contracts/cli/fixtures/）",
                 file=sys.stderr
             )
             sys.exit(2)
 
         # 拦截章节正文相关路径
         if re.search(r"(chapters?|content)/.*\.md$", file_path, re.IGNORECASE):
-            # 例外：docs/、openspec/、examples/、tests/ 和 reference/ 下的 md 文件允许
+            # 例外：docs/、examples/、tests/ 和 reference/ 下的 md 文件允许
             if not (file_path.startswith("docs/") or
-                    file_path.startswith("openspec/") or
                     file_path.startswith("examples/") or
                     file_path.startswith("tests/") or
                     file_path.startswith("reference/")):
@@ -76,7 +74,7 @@ def main():
                     "检测到路径包含 'chapter' 或 'content' 且为 .md 文件。\n\n"
                     "如果这是：\n"
                     "- 具体小说章节正文 → 应写入目标小说项目的 .novel/content/chapters/\n"
-                    "- 测试 fixture → 应写入 spec/fixtures/ 或 contracts/cli/fixtures/\n"
+                    "- 测试 fixture → 应写入 contracts/cli/fixtures/\n"
                     "- 文档或示例 → 应写入 docs/ 或 README\n\n"
                     "如果确认这是合法文件，请在 .claude/hooks/project-boundary-guard.py 中添加例外。",
                     file=sys.stderr
@@ -111,7 +109,7 @@ def main():
                 "novel-generator 仓库不应直接创建或修改 novel.db。\n\n"
                 "如果这是：\n"
                 "- 创建世界状态数据库 → 应在目标小说项目中通过 `novel init` 命令创建\n"
-                "- 测试 fixture → 应在 spec/fixtures/ 或 contracts/cli/fixtures/ 中创建",
+                "- 测试 fixture → 应在 contracts/cli/fixtures/ 中创建",
                 file=sys.stderr
             )
             sys.exit(2)

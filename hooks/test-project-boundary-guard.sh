@@ -25,7 +25,7 @@ else
     echo "✅ Test 2 passed: blocked mkdir .novel"
 fi
 
-# Test 3: 应该拦截章节正文写入（非 docs/openspec）
+# Test 3: 应该拦截章节正文写入（非 docs）
 echo '{"tool_name": "Write", "tool_input": {"file_path": "chapters/chapter-001.md"}}' | python3 "$GUARD_SCRIPT" 2>/dev/null
 if [ $? -ne 2 ]; then
     echo "❌ Test 3 failed: should DENY writing chapter files"
@@ -52,31 +52,13 @@ else
     echo "✅ Test 5 passed: allowed docs/ file"
 fi
 
-# Test 6: 应该放行 openspec/ 下的文件
-echo '{"tool_name": "Write", "tool_input": {"file_path": "openspec/config.yaml"}}' | python3 "$GUARD_SCRIPT" 2>/dev/null
-if [ $? -ne 0 ]; then
-    echo "❌ Test 6 failed: should ALLOW openspec/ files"
-    fail=1
-else
-    echo "✅ Test 6 passed: allowed openspec/ file"
-fi
-
-# Test 7: 应该放行 spec/fixtures/ 下的测试文件
-echo '{"tool_name": "Write", "tool_input": {"file_path": "spec/fixtures/test-world/.novel/novel.db"}}' | python3 "$GUARD_SCRIPT" 2>/dev/null
-if [ $? -ne 0 ]; then
-    echo "❌ Test 7 failed: should ALLOW fixture files"
-    fail=1
-else
-    echo "✅ Test 7 passed: allowed fixture file"
-fi
-
-# Test 8: 应该放行 crates/ 下的 Rust 代码
+# Test 6: 应该放行 crates/ 下的 Rust 代码
 echo '{"tool_name": "Write", "tool_input": {"file_path": "crates/novel-cli/src/main.rs"}}' | python3 "$GUARD_SCRIPT" 2>/dev/null
 if [ $? -ne 0 ]; then
-    echo "❌ Test 8 failed: should ALLOW Rust source files"
+    echo "❌ Test 6 failed: should ALLOW Rust source files"
     fail=1
 else
-    echo "✅ Test 8 passed: allowed Rust file"
+    echo "✅ Test 6 passed: allowed Rust file"
 fi
 
 if [ $fail -eq 0 ]; then

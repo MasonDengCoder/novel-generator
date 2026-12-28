@@ -1,5 +1,5 @@
 // services/constraint_service.rs
-// s01-project-bootstrap + s03-rule-checking-engine：constraint 相关业务用例。
+// 项目引导 + 规则检查：constraint 相关业务用例。
 //
 // 职责（CLAUDE.md §6、§10）：执行状态机、权限矩阵、前置条件校验（如世界已初始化）；
 // 编排 storage 层调用；hard 阻断返回非零退出码，不静默降级。

@@ -1,7 +1,7 @@
 # CLI State Machine Contract
 
 > **本文件是 `novel` CLI 章节状态机的唯一事实来源（SSOT）。** 记录合法状态值、合法转换路径、终态约束与进入 `review`/`approved` 的门禁清单。
-> 状态机语义是稳定契约（来源：`CLAUDE.md` §10，s04-state-machine-and-verdicts spec）。Spec 运行层只能通过 `novel chapter status <id> <target-status> --json` 推进状态并消费结果，不得自行判断状态可推进性。
+> 状态机语义是稳定契约（来源：`CLAUDE.md` §10）。外部消费者只能通过 `novel chapter status <id> <target-status> --json` 推进状态并消费结果，不得自行判断状态可推进性。
 > 任何状态机硬阻断 MUST 以非零退出码（`3` 前置条件阻断）+ 结构化错误对象返回，不得静默降级。
 
 ## 合法状态值
@@ -77,7 +77,7 @@
 
 ## 卷状态机
 
-> 卷状态机语义是稳定契约（来源：`CLAUDE.md` §10，volume-sealing / volume-lifecycle spec）。Spec 运行层只能通过 `novel volume seal` / `novel volume archive` 推进卷状态并消费结果，不得自行判断卷可否封卷或归档。
+> 卷状态机语义是稳定契约（来源：`CLAUDE.md` §10）。外部消费者只能通过 `novel volume seal` / `novel volume archive` 推进卷状态并消费结果，不得自行判断卷可否封卷或归档。
 > 退出码与错误码语义以 `error-codes.md` §A、`exit-codes.md` §A 为准，本节不重复定义。
 
 ### 合法状态值
@@ -95,7 +95,7 @@
 
 | 转换 | 触发命令 | 前置检查 |
 |---|---|---|
-| `active → sealing` | `novel volume seal <id>` | 全部封卷前置检查（章节状态、涌现处置、卷目标达成），见 `volume-sealing` spec 与下方门禁清单 |
+| `active → sealing` | `novel volume seal <id>` | 全部封卷前置检查（章节状态、涌现处置、卷目标达成），见下方门禁清单 |
 | `sealing → sealed` | `novel volume archive <id>`（推进过程中先生成监测报告再推进至 `sealed`，随后推进至 `archived`） | 卷末监测报告已生成并写入；归档推进由同一命令在事务内完成 `sealing → sealed → archived` 的连续推进 |
 | `sealed → archived` | `novel volume archive <id>` | 见上行；`archive` 命令从 `sealing` 或 `sealed` 推进至 `archived`，过程中生成/复用监测报告 |
 

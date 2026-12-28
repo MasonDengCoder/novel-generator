@@ -1,4 +1,4 @@
-// state_transition 契约测试：novel chapter status（s04-state-machine-and-verdicts 切片）。
+// state_transition 契约测试：novel chapter status（状态机与裁决）。
 //
 // 验证：
 // - 前向推进成功：outline→drafting→review→approved（门禁满足）

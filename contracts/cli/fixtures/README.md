@@ -1,6 +1,6 @@
 # CLI Fixture Worlds
 
-本目录存放**可执行的 setup 脚本**，用于生成可复用的 fixture 世界，供 Spec 运行层与契约测试端到端断言消费。
+本目录存放**可执行的 setup 脚本**，用于生成可复用的 fixture 世界，供外部消费者与契约测试端到端断言消费。
 
 ## 为什么是脚本而非静态 .db
 
@@ -53,7 +53,7 @@
 | `setup-emergence-states.sh <DIR>` | **自包含**：init + 卷 1 + chapter-001 + 七条涌现经完整 CLI 生命周期预驱动到五态（pending×1 / rated×1 / decided×3 accept+defer+reject / executed×1 / archived×1）；供涌现状态机跳过阶段、后退与已归档修改断言 | novel |
 | `setup-minimal-world-with-volume-and-node.sh <DIR>` | **自包含**：init + active 卷 1 + 主线节点 mp-1-001/mp-1-002；供卷目标设置场景引用真实主线节点 | novel |
 
-> 「自包含」= 在空目录上独立完成 `init` + 前置状态，不依赖其他脚本先运行（spec-gen 的 `setup_fixture` 对单脚本单 tempdir 运行一次）；`setup-constraint-three-tier.sh` 则依赖「先 minimal」的链式用法，二者不要混用。
+> 「自包含」= 在空目录上独立完成 `init` + 前置状态，不依赖其他脚本先运行（单脚本单 tempdir 运行一次）；`setup-constraint-three-tier.sh` 则依赖「先 minimal」的链式用法，二者不要混用。
 
 ## 用法
 
@@ -76,4 +76,4 @@ novel info --json --path "$DIR"   # schemaVersion 应为当前版本
 
 ## 重新生成
 
-fixture 世界是临时的（基于 `mktemp` 或测试 tempdir）。如需固定 fixture 快照，建议在 Spec 测试 setup 阶段调用本脚本而非提交静态 `.novel/`。`contracts/cli/fixtures/` 路径已被 `.claude/hooks/project-boundary-guard.py` 放行，允许包含 `.novel/`、正文、`.db` 等。
+fixture 世界是临时的（基于 `mktemp` 或测试 tempdir）。如需固定 fixture 快照，建议在外部消费者测试 setup 阶段调用本脚本而非提交静态 `.novel/`。`contracts/cli/fixtures/` 路径已被 `.claude/hooks/project-boundary-guard.py` 放行，允许包含 `.novel/`、正文、`.db` 等。

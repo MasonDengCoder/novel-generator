@@ -1,17 +1,17 @@
-// V2 错误协议地基（contract-registry-v2-01-error-protocol-foundation）。
+// V2 错误协议地基。
 //
 // 本模块定义 V2 错误类别、类型化错误目录（ErrorCatalog）与版本化 JSON 错误信封，
 // 与既有 V1 `CliError`/`ErrorObject`/`ExitCode`/`ErrorCode`（本文件 errors/mod.rs）隔离。
-// 05 治理切片已把 V2 设为缺省协议（`ErrorProtocolVersion::default() == V2`）；V1 转为
+// 契约治理已把 V2 设为缺省协议（`ErrorProtocolVersion::default() == V2`）；V1 转为
 // 弃用兼容路径，仅在显式选择时生效且逐字保持 V1 回归基线。
 //
-// 设计决策（见 openspec/changes/contract-registry-v2-01-error-protocol-foundation/design.md）：
+// 设计决策：
 // - D2 `ErrorCategory::exit_code()` 是退出码的唯一派生落点，ErrorEntry 不持有独立退出码，
 //   结构性禁止调用点任意组合错误 ID/类别/退出码。
 // - D3 ErrorCatalog 以 const 表登记错误，单元测试断言 ID 与 details.schema_name 唯一。
 // - D4 V2ErrorEnvelope 为版本化信封，字段命名刻意区别于 V1 ErrorObject。
-// - D5 版本选择语义经 05 治理切片更新为「缺省 V2、V1 弃用兼容须显式选择」。
-// 后续切片：V1 物理移除将由独立变更执行，须满足 contract-v2-governance 三条件齐备准则。
+// - D5 版本选择语义经 契约治理更新为「缺省 V2、V1 弃用兼容须显式选择」。
+// 后续：V1 物理移除将由独立变更执行，须满足 契约治理 三条件齐备准则。
 
 use schemars::JsonSchema;
 use serde::Serialize;
@@ -463,7 +463,7 @@ impl ErrorCatalog {
 
     /// 经 ID 查询面向恢复元数据（是否可重试）；未登记返回 `None`。
     ///
-    /// V2 目录化迁移（contract-registry-v2-02）D3/4.2：恢复元数据由目录条目声明，
+    /// V2 目录化迁移 D3/4.2：恢复元数据由目录条目声明，
     /// 调用点不得临时指定。恢复建议文本由调用点按条目语义给出，但"是否可重试"取自目录。
     pub fn retryable(id: &str) -> Option<bool> {
         Self::get(id).map(|e| e.retryable)
@@ -521,7 +521,7 @@ impl V2ErrorEnvelope {
         }
     }
 
-    /// 目录化构造（contract-registry-v2-02 D3）：经目录错误 ID 构造信封，类别与退出码
+    /// 目录化构造（D3）：经目录错误 ID 构造信封，类别与退出码
     /// 由目录条目派生，恢复元数据（是否可重试）取自目录，`details` 字段集经
     /// `DetailSpec.fields` 校验——调用点不得用任意 JSON 替代目录声明的字段集，也不得
     /// 为条目临时指定退出码或恢复语义。
@@ -555,10 +555,10 @@ impl V2ErrorEnvelope {
 
 /// V1/V2 错误协议版本选择契约。
 ///
-/// 默认语义（05 治理切片）：缺省为 **V2**——默认路径接收 V2 信封与类别推导退出码。
+/// 默认语义（契约治理）：缺省为 **V2**——默认路径接收 V2 信封与类别推导退出码。
 /// V1 为**弃用兼容路径**：仅在显式选择 V1 时生效，其 `ErrorObject` 与 per-entity 退出码
 /// 逐字保持 V1 回归基线（兼容范围与迁移入口见 `contracts/cli/` SSOT 弃用标注）。
-/// V1 物理移除由独立变更执行，须满足 `contract-v2-governance` 的三条件齐备准则。
+/// V1 物理移除由独立变更执行，须满足 `契约治理` 的三条件齐备准则。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ErrorProtocolVersion {
     /// V1：沿用既有 `ErrorObject`/`ExitCode` 语义（弃用兼容路径，须显式选择）。

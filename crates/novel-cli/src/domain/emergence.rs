@@ -1,5 +1,5 @@
 // domain/emergence.rs
-// s06-destiny-weaving：Emergence 实体与状态机。
+// 命运编织：Emergence 实体与状态机。
 //
 // Emergence 是卷内出现的非规划内容机会，需评分、决策、执行并归档。
 

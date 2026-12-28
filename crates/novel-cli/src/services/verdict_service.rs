@@ -1,4 +1,4 @@
-// verdict_service 模块：主线落地裁决写入用例（s04-state-machine-and-verdicts）。
+// verdict_service 模块：主线落地裁决写入用例（状态机与裁决）。
 //
 // 职责（CLAUDE.md §6、§7、§10）：编排写锁/事务/外部修改检测/裁决 UPSERT，
 // 组装错误。approved 章节拒绝写入（CLAUDE.md §7）。hard 阻断非零退出码，不静默降级。
@@ -36,13 +36,13 @@ pub fn set_mainplot_landing(
 ) -> Result<VerdictWritten, CliError> {
     let novel_dir = target_dir.join(".novel");
 
-    // 1. 获取写锁（复用 s02 ProjectWriteLock）。
+    // 1. 获取写锁（复用 ProjectWriteLock）。
     let _lock = ProjectWriteLock::acquire(&novel_dir)?;
 
     // 2. 打开数据库（自动检查 world_not_initialized）。
     let mut conn = connection::open_existing_at(target_dir)?;
 
-    // 2.5 s07 归档冻结门禁：章节所属卷 archived 时拒绝写入裁决。
+    // 2.5 归档冻结门禁：章节所属卷 archived 时拒绝写入裁决。
     crate::validators::guards::volume_freeze_guard::ensure_chapter_volume_not_archived(
         &conn, chapter_id,
     )?;

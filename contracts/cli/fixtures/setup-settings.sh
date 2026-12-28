@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Fixture: 预置已知配置项的世界（自包含）
 #
-# 用途：为 setting 命令族的生成式契约测试（@codegen）提供可读回的世界。
+# 用途：为 setting 命令族的生成式契约测试提供可读回的世界。
 # 预置 2 个已知键：world-style（含一次 UPSERT 覆盖，最终值"奇幻史诗"）与 pov。
 #
 # 自包含：在空目录上独立完成 init + 预置，不依赖其他 fixture 先运行
-# （spec-gen 的 setup_fixture 对单脚本单 tempdir 运行一次）。
+# （setup_fixture 对单脚本单 tempdir 运行一次）。
 #
 # 用法：
 #   ./setup-settings.sh <目标目录（须为空目录）>

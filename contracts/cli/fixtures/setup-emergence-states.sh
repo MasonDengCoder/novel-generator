@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Fixture: 涌现五态组合世界（自包含）
 #
-# 用途：为 emergence 状态机的生成式契约测试（@codegen）提供各状态起点。
-# 因 spec-gen 的 setup_fixture 对单脚本单 tempdir 运行一次、@codegen 的 when 为单一命令，
+# 用途：为 emergence 状态机的生成式契约测试提供各状态起点。
+# 因 setup_fixture 对单脚本单 tempdir 运行一次、when 为单一命令，
 # 「跳过阶段 / 后退 / 已归档修改」等需要特定前置状态的场景必须由本 fixture 预驱动。
 #
-# 已知集合（供 @codegen 的 json_array_len / --status 过滤断言）：
+# 已知集合（供 json_array_len / --status 过滤断言）：
 #   em-1-1：pending（未评分）
 #   em-1-2：rated（已评分未决策）
 #   em-1-3：decided + accept（可 execute 的正路径）

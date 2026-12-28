@@ -1,4 +1,4 @@
-// `novel export` 命令：导出世界状态快照（s07-archive-and-export）。
+// `novel export` 命令：导出世界状态快照（归档与导出）。
 //
 // 职责（CLAUDE.md §6）：参数解析 + 输出选择，调用 export_service，渲染 JSON。
 // 导出为只读操作。export chapter hash 失配返回 21；export full hash 失配列入 warnings（退出码 0）。

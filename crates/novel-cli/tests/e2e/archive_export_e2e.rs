@@ -1,4 +1,4 @@
-// s07 端到端测试：init → volume create → chapter (approved) → volume seal（真实检查）→
+// 端到端测试：init → volume create → chapter (approved) → volume seal（真实检查）→
 // 监测报告 → volume archive → export volume → verify integrity，断言各步退出码与 JSON 结构。
 //
 // 覆盖任务 9.3。

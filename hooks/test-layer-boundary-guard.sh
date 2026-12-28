@@ -65,15 +65,6 @@ else
     echo "✅ Test 6 passed: allowed cargo build"
 fi
 
-# Test 7: 应该放行 Spec 层的代码
-echo '{"tool_name": "Bash", "tool_input": {"command": "cd spec/runtime && cargo add anthropic"}}' | python3 "$GUARD_SCRIPT" 2>/dev/null
-if [ $? -ne 0 ]; then
-    echo "❌ Test 7 failed: should ALLOW LLM in Spec layer"
-    fail=1
-else
-    echo "✅ Test 7 passed: allowed LLM in Spec layer"
-fi
-
 if [ $fail -eq 0 ]; then
     echo ""
     echo "✅ All layer-boundary-guard tests passed!"

@@ -4,7 +4,7 @@
 // 状态机校验、权限矩阵、前置条件、跨实体一致性集中在 service/guard；service 编排
 // repository 与 storage transaction；hard 阻断一律非零退出码，不静默降级。
 //
-// 本切片：init（创建世界）、info（查询概况）两个用例。
+// 当前实现：init（创建世界）、info（查询概况）两个用例。
 
 pub mod chapter_service;
 pub mod chapter_context_service;

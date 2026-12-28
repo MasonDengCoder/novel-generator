@@ -1,5 +1,5 @@
 // Contract test: novel constraint check 命令
-// 验证 s03-rule-checking-engine 的核心功能
+// 验证 规则检查 的核心功能
 
 use assert_cmd::Command;
 use novel_cli::storage::connection::CURRENT_SCHEMA_VERSION;

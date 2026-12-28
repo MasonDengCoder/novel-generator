@@ -1,5 +1,5 @@
 -- V008__volume_monitoring_report.sql
--- s07-archive-and-export：卷末监测报告路径引用列。
+-- 归档与导出：卷末监测报告路径引用列。
 --
 -- 卷末监测报告写为正文文件（.novel/content/reports/volume-<id>.md，人读 Markdown），
 -- SQLite volumes 表记录报告路径引用，与章节正文"文件 + 元数据索引"策略一致（CLAUDE.md §4/§7，design D8）。

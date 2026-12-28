@@ -1,5 +1,5 @@
 -- V004__rule_checks.sql
--- s03-rule-checking-engine：规则检查结果表，支持版本绑定与 stale 检测。
+-- 规则检查：规则检查结果表，支持版本绑定与 stale 检测。
 --
 -- 注意（CLAUDE.md §9）：SQLite schema、迁移文件名均为非稳定实现细节，不作为跨层契约。
 -- 稳定的 CLI Contract 位于 contracts/cli/commands.md 与 json-schemas/。

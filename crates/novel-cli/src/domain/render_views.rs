@@ -1,5 +1,5 @@
 // domain/render_views.rs
-// setting-constraint-render 切片：受控 view/scope 名枚举。
+// setting/constraint render：受控 view/scope 名枚举。
 //
 // 受控名引用 contracts/cli/views-scopes.md §A 冻结枚举：
 // - SettingView（组 1，7 个）：intro|four-poles|world|style|summary|full|llm
@@ -26,7 +26,7 @@ pub enum SettingView {
     Summary,
     /// 完整设定视图，人读审查、导出或离线核对。
     Full,
-    /// 面向当前任务的预算内组合视图，Spec 默认写前入口。
+    /// 面向当前任务的预算内组合视图，外部消费者默认写前入口。
     Llm,
 }
 

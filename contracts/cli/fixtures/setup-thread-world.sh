@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Fixture: 线索与绑定世界（自包含）
 #
-# 用途：为 thread 命令族的生成式契约测试（@codegen）提供可读回的世界。
+# 用途：为 thread 命令族的生成式契约测试提供可读回的世界。
 # 供 list/query 的 round-trip、bind/update 的退出码断言与
 # thread_name_conflict / binding_already_exists / thread_not_found 场景。
 #
-# 已知集合（供 @codegen 的 json_array_len 断言）：
+# 已知集合（供 json_array_len 断言）：
 #   thread list 1 = 2 条线索（th-1-001 复仇线、th-1-002 备用线）
 #   thread query --chapter chapter-001 = 1 条绑定（th-1-001 → chapter-001，默认 type mention）
 #   thread query --chapter chapter-002 = 0 条绑定（无绑定章节）

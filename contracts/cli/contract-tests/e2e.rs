@@ -290,10 +290,10 @@ fn e2e_setting_constraint_render_readonly_chain() {
     assert_eq!(chapter["status"].as_str().unwrap(), "outline", "render 不应推进章节状态");
 }
 
-/// chapter-context-packet 切片 e2e：初始化世界→建卷/章节/约束/裁决/检查/线索/主线/卷目标
+/// Chapter Context Packet e2e：初始化世界→建卷/章节/约束/裁决/检查/线索/主线/卷目标
 /// → chapter context 三 view→只读不推进状态机全链路。
 ///
-/// 章卷绑定通过 `chapter create --volume 1` 完成（chapter-create-volume change 后
+/// 章卷绑定通过 `chapter create --volume 1` 完成（chapter create --volume change 后
 /// CLI 原生支持章卷绑定，无需 rusqlite seed）。绑定后可验证 P1 装填
 /// （mainplot/volume_goal/previous-residue 三层）。
 #[test]

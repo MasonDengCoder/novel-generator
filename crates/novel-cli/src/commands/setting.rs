@@ -1,5 +1,5 @@
 // commands/setting.rs
-// s01-project-bootstrap：setting 命令的参数解析与输出选择。
+// 项目引导：setting 命令的参数解析与输出选择。
 //
 // 职责（CLAUDE.md §6）：参数解析、基础校验（参数缺失/非法返回退出码 2）、
 // 调用 service 层用例、选择渲染器输出。不实现业务逻辑。

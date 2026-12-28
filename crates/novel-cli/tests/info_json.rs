@@ -19,7 +19,7 @@ fn init_world(dir: &std::path::Path) {
 }
 
 /// 轻量 schema 校验：校验 info.schema.json 中声明的必填字段、类型与枚举。
-/// 本切片未引入完整 JSON Schema 引擎（design 假设：machine-verifiable 校验为可选验收），
+/// 当前实现未引入完整 JSON Schema 引擎（design 假设：machine-verifiable 校验为可选验收），
 /// 此函数以字段级断言兑现"输出符合 schema"。
 fn assert_conforms_schema(v: &Value) {
     let obj = v.as_object().expect("顶层应为 JSON 对象");

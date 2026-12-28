@@ -1,5 +1,5 @@
 // 集成测试公共辅助：用 assert_cmd 跑真实 CLI 子进程，初始化世界并创建卷。
-// 被 s06 集成测试复用。
+// 被 集成测试复用。
 
 use assert_cmd::Command;
 use tempfile::TempDir;

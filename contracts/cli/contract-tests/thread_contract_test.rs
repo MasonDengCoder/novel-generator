@@ -1,4 +1,4 @@
-// thread 命令契约测试（s06-destiny-weaving）。
+// thread 命令契约测试（命运编织）。
 //
 // 验证：
 // - thread create --json 输出符合 thread.schema.json

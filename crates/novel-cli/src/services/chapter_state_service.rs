@@ -1,4 +1,4 @@
-// chapter_state_service 模块：章节状态推进用例（s04-state-machine-and-verdicts）。
+// chapter_state_service 模块：章节状态推进用例（状态机与裁决）。
 //
 // 职责（CLAUDE.md §6、§7、§10）：编排写锁/事务/外部修改检测/门禁/状态更新，
 // 组装错误。门禁未全过则 precondition_blocked（聚合全部失败项 details）。
@@ -40,7 +40,7 @@ pub fn transition_status(
     // 2. 打开数据库（自动检查 world_not_initialized）。
     let mut conn = connection::open_existing_at(target_dir)?;
 
-    // 2.5 s07 归档冻结门禁：章节所属卷 archived 时拒绝推进状态。
+    // 2.5 归档冻结门禁：章节所属卷 archived 时拒绝推进状态。
     crate::validators::guards::volume_freeze_guard::ensure_chapter_volume_not_archived(
         &conn, chapter_id,
     )?;

@@ -29,7 +29,7 @@ pub fn create_chapter(target_dir: &Path, title: &str, volume_id: Option<i64>) ->
 
     // 卷归属校验：--volume 传入时校验卷存在且状态==active
     if let Some(vid) = volume_id {
-        // get_volume_by_id 卷不存在时返回通用 not_found，转成语义化 volume_not_found（对齐 spec）
+        // get_volume_by_id 卷不存在时返回通用 not_found，转成语义化 volume_not_found（对齐契约）
         let volume = volume_repository::get_volume_by_id(&conn, vid).map_err(|e| match e {
             CliError::NotFound { message, .. } => CliError::volume_not_found(message),
             other => other,
@@ -81,7 +81,7 @@ pub fn update_chapter_content(
     // 打开数据库
     let mut conn = connection::open_existing_at(target_dir)?;
 
-    // s07 归档冻结门禁：章节所属卷 archived 时拒绝修改正文。
+    // 归档冻结门禁：章节所属卷 archived 时拒绝修改正文。
     crate::validators::guards::volume_freeze_guard::ensure_chapter_volume_not_archived(
         &conn, chapter_id,
     )?;

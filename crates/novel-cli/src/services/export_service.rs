@@ -1,4 +1,4 @@
-// export_service 模块：导出世界状态快照（s07-archive-and-export）。
+// export_service 模块：导出世界状态快照（归档与导出）。
 //
 // 职责（CLAUDE.md §6、design D4）：组合卷与下属实体为只读 JSON 快照，正文以字段嵌入。
 // 导出为只读操作：不修改 SQLite、不改正文、不更新 updated_at，不推进状态机。
@@ -9,8 +9,7 @@ use crate::repositories::{emergence_repository, export_repository, mainplot_repo
 use crate::storage::connection;
 use crate::validators::chapter_validator;
 use rusqlite::Connection;
-// contract-governance-03-struct-schema-gen：JsonSchema derive 让 Serialize struct 成为
-// json-schemas 结构契约源，供 dev-only spec-gen 遍历派生 schema。
+// JsonSchema derive 让 Serialize struct 成为 json-schemas 结构契约源。
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::path::Path;

@@ -1,5 +1,5 @@
 -- V003__chapters_table.sql
--- s02-chapter-content-core：章节元数据表与内容完整性索引。
+-- 章节内容：章节元数据表与内容完整性索引。
 --
 -- 注意（CLAUDE.md §9）：SQLite schema、迁移文件名均为非稳定实现细节，不作为跨层契约。
 -- 稳定的 CLI Contract 位于 contracts/cli/commands.md 与 json-schemas/chapter.schema.json。

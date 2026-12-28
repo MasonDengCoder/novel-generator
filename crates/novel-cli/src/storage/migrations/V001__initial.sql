@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
     applied_at TEXT    NOT NULL
 );
 
--- 项目级元数据表。本切片仅存一行（单世界单行）。
+-- 项目级元数据表。当前实现仅存一行（单世界单行）。
 CREATE TABLE IF NOT EXISTS project_meta (
     id           INTEGER PRIMARY KEY CHECK (id = 1),
     project_name TEXT    NOT NULL,

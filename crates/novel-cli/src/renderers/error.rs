@@ -20,7 +20,7 @@ fn is_json(matches: &ArgMatches) -> bool {
     false
 }
 
-/// 渲染错误。缺省协议版本为 **V2**（`ErrorProtocolVersion::default()`，05 治理切片设为
+/// 渲染错误。缺省协议版本为 **V2**（`ErrorProtocolVersion::default()`，契约治理设为
 /// 默认）——未显式选择 V1 的命令走 V2 `V2ErrorEnvelope`（类别推导退出码，字段经目录校验）。
 pub fn render_error(e: &CliError, matches: &ArgMatches) {
     render_error_inner(e, matches, ErrorProtocolVersion::default())
@@ -96,7 +96,7 @@ fn render_error_inner(e: &CliError, matches: &ArgMatches, version: ErrorProtocol
 
 /// V2 信封的 `details`：把 V1 `ErrorObject` 承载的结构化详情等价映射到 envelope，使 V2 默认
 /// 不丢失机器可读信息。目前两类错误携带结构详情：
-/// - `ContextBudgetExceeded`：`budget`/`failures`/`partialPacket`（Spec 需看到已装填内容）；
+/// - `ContextBudgetExceeded`：`budget`/`failures`/`partialPacket`（外部消费者需看到已装填内容）；
 /// - `VerifyIntegrity`：`details` 承载完整 `IntegrityReport`（与成功路径同构）。
 /// 其余错误无结构详情，返回 `None`（envelope 省略 `details`）。
 fn v2_details(e: &CliError) -> Option<serde_json::Value> {

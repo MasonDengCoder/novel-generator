@@ -1,11 +1,10 @@
-// verify_renderer 模块：完整性验证 JSON 渲染（s07-archive-and-export）。
+// verify_renderer 模块：完整性验证 JSON 渲染（归档与导出）。
 //
 // 职责（CLAUDE.md §6）：格式化验证报告为单一 JSON 对象（含 schemaVersion/verifiedAt），
 // 三分项结构。只做格式化，不决定业务规则。schemaVersion 来自 PRAGMA user_version。
 
 use crate::services::verify_service::IntegrityReport;
-// contract-governance-03-struct-schema-gen：JsonSchema derive 让 Serialize struct 成为
-// json-schemas 结构契约源，供 dev-only spec-gen 遍历派生 schema。
+// JsonSchema derive 让 Serialize struct 成为 json-schemas 结构契约源。
 use schemars::JsonSchema;
 use serde::Serialize;
 

@@ -28,11 +28,11 @@ pub fn can_seal(conn: &Connection, volume_id: i64) -> Result<Vec<SealCheckResult
     let chapter_check = check_chapters_approved(conn, volume_id)?;
     results.push(chapter_check);
 
-    // 检查 2: 涌现处置状态（真实检查，s07 升级）
+    // 检查 2: 涌现处置状态（真实检查，升级）
     let emergence_check = check_emergences_handled(conn, volume_id)?;
     results.push(emergence_check);
 
-    // 检查 3: 卷目标达成（真实检查，s07 升级）
+    // 检查 3: 卷目标达成（真实检查，升级）
     let goal_check = check_goals_achieved(conn, volume_id)?;
     results.push(goal_check);
 
@@ -53,7 +53,7 @@ fn check_chapters_approved(conn: &Connection, volume_id: i64) -> Result<SealChec
     if !table_exists {
         // 章节表不存在：返回错误（无法验证章节状态）
         return Err(CliError::storage(
-            "章节表不存在，无法验证章节状态。请确保 s02-chapter-content-core 切片已实现。".to_string(),
+            "章节表不存在，无法验证章节状态。请确保 章节内容已实现。".to_string(),
         ));
     }
 
@@ -104,13 +104,13 @@ fn check_chapters_approved(conn: &Connection, volume_id: i64) -> Result<SealChec
     }
 }
 
-/// 检查涌现处置状态（真实检查，s07 升级）。
+/// 检查涌现处置状态（真实检查，升级）。
 ///
 /// 查询 `emergences` 表，卷内涌现状态须为 `executed` 或 `archived`（已处置）；
 /// `pending`/`rated`/`decided` 为未处置终态前的中间状态，必须阻断封卷。
 /// 表查询异常返回 70（内部错误），**不**降级为 warn 通过（CLAUDE.md §10 hard 阻断原则）。
 fn check_emergences_handled(conn: &Connection, volume_id: i64) -> Result<SealCheckResult, CliError> {
-    // 查询卷内所有涌现的状态。s06 已创建 emergences 表，表缺失属迁移异常 → hard 70。
+    // 查询卷内所有涌现的状态。已创建 emergences 表，表缺失属迁移异常 → hard 70。
     let mut stmt = conn
         .prepare("SELECT id, status FROM emergences WHERE volume_id = ?1")
         .map_err(|e| CliError::storage(format!("涌现表查询失败，无法验证涌现处置状态：{}", e)))?;
@@ -156,7 +156,7 @@ fn check_emergences_handled(conn: &Connection, volume_id: i64) -> Result<SealChe
     }
 }
 
-/// 检查卷目标达成状态（真实检查，s07 升级）。
+/// 检查卷目标达成状态（真实检查，升级）。
 ///
 /// 查询 `mainplot_nodes` 表的 `achieved` 字段，必达目标对应主线节点须 `achieved=1`；
 /// 可选目标未达成仅提示不阻断。表查询异常返回 70（内部错误），**不**降级为 warn 通过。
@@ -181,7 +181,7 @@ fn check_goals_achieved(conn: &Connection, volume_id: i64) -> Result<SealCheckRe
     }
 
     // 对每个必达目标，查询对应主线节点的 achieved 字段。
-    // mainplot_nodes 表由 s06 创建，表缺失属迁移异常 → hard 70。
+    // mainplot_nodes 表由 创建，表缺失属迁移异常 → hard 70。
     let mut unachieved_mandatory = Vec::new();
     for goal in &mandatory_goals {
         let achieved: i64 = conn
@@ -255,7 +255,7 @@ fn collect_unachieved_optional(conn: &Connection, goals: &[volume_repository::Vo
     Ok(unachieved)
 }
 
-/// 检查卷是否可以归档（s07：接受 sealing 或 sealed 状态）。
+/// 检查卷是否可以归档（接受 sealing 或 sealed 状态）。
 ///
 /// 已归档的卷阻断（`volume_already_archived`）；非 sealing/sealed 阻断（`volume_not_sealed`）。
 pub fn can_archive(conn: &Connection, volume_id: i64) -> Result<(), CliError> {
@@ -328,7 +328,7 @@ mod tests {
 
     #[test]
     fn test_check_goals_achieved_mandatory_node_missing_fails_hard() {
-        // s07 真实检查：必达目标引用的 mainplot_node 不存在 → 缺陷修复后返回
+        // 真实检查：必达目标引用的 mainplot_node 不存在 → 缺陷修复后返回
         // mainplot_node_not_found（退出码 43，属引用/前置问题），不再以 storage(70) 崩溃。
         // 正常流程中该悬空引用已被 goal set 的前置校验挡住，此处仅验证封卷时的清晰错误类别。
         let (conn, _dir) = setup();
@@ -344,7 +344,7 @@ mod tests {
 
     #[test]
     fn test_check_goals_achieved_mandatory_node_achieved_passes() {
-        // s07 真实检查：必达目标引用的节点 achieved=1 → 通过。
+        // 真实检查：必达目标引用的节点 achieved=1 → 通过。
         let (conn, _dir) = setup();
 
         let volume_id = volume_repository::create_volume(&conn, "第一卷", None, 1).unwrap();
@@ -363,7 +363,7 @@ mod tests {
 
     #[test]
     fn test_check_goals_achieved_mandatory_node_unachieved_blocks() {
-        // s07 真实检查：必达目标引用的节点 achieved=0 → 阻断（passed=false）。
+        // 真实检查：必达目标引用的节点 achieved=0 → 阻断（passed=false）。
         let (conn, _dir) = setup();
 
         let volume_id = volume_repository::create_volume(&conn, "第一卷", None, 1).unwrap();

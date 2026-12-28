@@ -1,4 +1,4 @@
-// export_renderer 模块：导出 JSON 渲染（s07-archive-and-export）。
+// export_renderer 模块：导出 JSON 渲染（归档与导出）。
 //
 // 职责（CLAUDE.md §6）：格式化导出为单一 JSON 对象（含 schemaVersion/scope/exportedAt），
 // 正文以字段嵌入。只做格式化，不决定业务规则。schemaVersion 由 export_service 从
@@ -9,10 +9,9 @@ use crate::repositories::{rule_check_repository, verdict_repository};
 use crate::services::export_service::{
     ChapterExportData, ExportChapterBody, FullExportData, HashWarning, VolumeExportData, VolumeExportSummary,
 };
-// contract-governance-03-struct-schema-gen：JsonSchema derive 让 Serialize struct 成为
-// json-schemas 结构契约源，供 dev-only spec-gen 遍历派生 schema。export 的 3 个 Out
-// struct 从函数内嵌提升为模块级 pub，供 spec-gen 跨 crate 派生 schema（对应
-// export-volume/export-chapter/export-full 三份 schema）。
+// JsonSchema derive 让 Serialize struct 成为 json-schemas 结构契约源。
+// export 的 3 个 Out struct 从函数内嵌提升为模块级 pub，供外部工具跨 crate 派生
+// schema（对应 export-volume/export-chapter/export-full 三份 schema）。
 use schemars::JsonSchema;
 use serde::Serialize;
 

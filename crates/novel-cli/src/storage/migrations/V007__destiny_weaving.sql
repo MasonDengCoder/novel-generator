@@ -1,5 +1,5 @@
 -- V007__destiny_weaving.sql
--- s06-destiny-weaving：主线节点、线索、线索绑定、涌现四张表，支持命运编织能力。
+-- 命运编织：主线节点、线索、线索绑定、涌现四张表，支持命运编织能力。
 --
 -- 注意（CLAUDE.md §9）：SQLite schema、迁移文件名均为非稳定实现细节，不作为跨层契约。
 -- 稳定的 CLI Contract 位于 contracts/cli/commands.md 与 json-schemas/*.schema.json。

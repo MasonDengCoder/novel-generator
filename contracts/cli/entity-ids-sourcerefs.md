@@ -1,16 +1,16 @@
 # CLI Entity IDs & sourceRefs Format Contract
 
 > **本文件是 `novel` CLI sourceRefs 字符串格式与实体 ID 前缀表的唯一事实来源（SSOT）。** 仓库内其余文档（含 `docs/` 与 `reference/`）不得重复定义 sourceRefs 字符串格式契约或实体类型前缀表，只能引用本文件。
-> sourceRefs 字符串格式是稳定契约（Spec 消费链最底层引用契约）。来源：`CLAUDE.md` §9"实体 ID 与引用规则属稳定契约"，cli-contract spec。
+> sourceRefs 字符串格式是稳定契约（外部消费者消费链最底层引用契约）。来源：`CLAUDE.md` §9"实体 ID 与引用规则属稳定契约"。
 > 每个 fragment 的 `sourceRefs` 字段必须指向 CLI 稳定实体 ID，而不是内部文件路径。
 
-sourceRefs 格式分两层：**§A 生效格式契约**（字符串格式与实体类型前缀表，从 docs JSON 示例推断已稳定，Spec 可依赖）与 **§B 留实现**（实体 ID 生成规则，属 domain 层实体 ID 策略，依附存储实现，对应切片实现并通过测试前不固化，Spec 不得依赖）。
+sourceRefs 格式分两层：**§A 生效格式契约**（字符串格式与实体类型前缀表，从 docs JSON 示例推断已稳定，外部消费者可依赖）与 **§B 留实现**（实体 ID 生成规则，属 domain 层实体 ID 策略，依附存储实现，对应命令实现并通过测试前不固化，外部消费者不得依赖）。
 
 > 本文件与 `contracts/cli/exit-codes.md`、`contracts/cli/error-codes.md` 并列对称：三者都是把散落在 docs / 实现的契约抽到 `contracts/cli/` 固化的 SSOT。本文件管 sourceRefs 引用字符串格式与前缀表，不重复定义退出码或错误码语义。
 
 ## §A 生效格式契约
 
-> 以下格式与六类前缀从 `docs/CLI架构设计.md` §9 的多个 JSON 示例（章契约示例、context packet audit/overflow 示例）反复出现且跨示例一致推断已稳定，Spec 可依赖其形状与前缀。格式契约先于实现固化：sourceRefs 相关命令尚未实现，无法靠实现反推，但格式在 docs 示例已稳定，先行冻结是防止切片各自发明的唯一方式。
+> 以下格式与六类前缀从 `docs/CLI架构设计.md` §9 的多个 JSON 示例（章契约示例、context packet audit/overflow 示例）反复出现且跨示例一致推断已稳定，外部消费者可依赖其形状与前缀。格式契约先于实现固化：sourceRefs 相关命令尚未实现，无法靠实现反推，但格式在 docs 示例已稳定，先行冻结是防止命令各自发明的唯一方式。
 
 ### sourceRefs 字符串格式
 
@@ -26,7 +26,7 @@ sourceRefs 字段中的每个元素是一个实体引用字符串，格式冻结
 
 ### 实体类型与前缀表
 
-> 登记命令参数 ID 与 sourceRefs 共用的实体类型与前缀。前缀须与 commands.md 及实现中实际使用的 ID 前缀一致（命令参数 ID 形如 `<prefix>-<number>`，sourceRefs 形如 `<entityType>:<prefix>-<number>`）。后续切片实现新实体时同步把类型与前缀登记进本表。
+> 登记命令参数 ID 与 sourceRefs 共用的实体类型与前缀。前缀须与 commands.md 及实现中实际使用的 ID 前缀一致（命令参数 ID 形如 `<prefix>-<number>`，sourceRefs 形如 `<entityType>:<prefix>-<number>`）。后续实现新实体时同步把类型与前缀登记进本表。
 
 | 实体类型 (`entityType`) | 前缀 (`prefix`) | 示例（命令参数 ID） | 示例（sourceRefs） |
 |---|---|---|---|
@@ -51,7 +51,7 @@ sourceRefs 字段中的每个元素是一个实体引用字符串，格式冻结
 | `verdict` | `verdict:<chapter-id>:<node-id>` | `verdict:chapter-001:mp-1-001` | `novel chapter context --view` |
 | `volume_goal` | `volume_goal:<volume-id>:<goal-id>` | `volume_goal:1:3` | `novel chapter context --view` |
 
-> `verdict:<chapter-id>:<node-id>` 中 `chapter-id` 与 `node-id` 是裁决的复合定位键（`verdicts` 表 `(chapter_id, verdict_type, node_id)` 复合主键的一部分，`verdict_type` 当前固定 `mainplot-landing`，引用时省略 type 段以 `chapter-id:node-id` 定位，Spec 可据 chapter-id 与 node-id 解析）。`volume_goal:<volume-id>:<goal-id>` 中 `volume-id` 为卷整数 ID，`goal-id` 为卷目标整数 ID。两者均不含 rowid 与内部路径。
+> `verdict:<chapter-id>:<node-id>` 中 `chapter-id` 与 `node-id` 是裁决的复合定位键（`verdicts` 表 `(chapter_id, verdict_type, node_id)` 复合主键的一部分，`verdict_type` 当前固定 `mainplot-landing`，引用时省略 type 段以 `chapter-id:node-id` 定位，外部消费者可据 chapter-id 与 node-id 解析）。`volume_goal:<volume-id>:<goal-id>` 中 `volume-id` 为卷整数 ID，`goal-id` 为卷目标整数 ID。两者均不含 rowid 与内部路径。
 >
 > `chapter context --view` 的其他 sourceRefs 复用既有 §A 形态：`chapter:<chapter-id>`、`thread:<thread-id>`、`mainplot:<node-id>`（均为 `<prefix>-<number>` 数字 ID 形态，已在前缀表登记）；`constraint:<type>:<scope>:<name>` 复用上方复合键形态。
 
@@ -59,16 +59,16 @@ sourceRefs 字段中的每个元素是一个实体引用字符串，格式冻结
 
 ## §B 留实现
 
-> 以下实体 ID 生成规则属 domain 层实体 ID 策略，依附存储实现，**对应切片实现并通过测试前不固化**，Spec MUST NOT 依赖具体生成算法。生成规则不是当前生效契约。
+> 以下实体 ID 生成规则属 domain 层实体 ID 策略，依附存储实现，**对应命令实现并通过测试前不固化**，外部消费者 MUST NOT 依赖具体生成算法。生成规则不是当前生效契约。
 
 实体 ID 生成规则包括但不限于：
 
 - 数字部分的位数与取值域（如是否三位零填充、是否自增序号、是否 UUID 段）。
-- 生成策略（自增序号 / UUID / 确定性派生），依附存储实现（实体 ID 生成策略属实现层未完成项，进度以 `repository/dev-progress.md` 为准）。
-- §A 格式契约只规定 `<prefix>-<number>` 形状，number 的位数、是否零填充、取值域属 §B 不属 §A。Spec 消费 sourceRefs 时只需识别 `<entityType>:<prefix>-<number>` 形状与前缀，不需知道数字算法，故 §B 留实现不阻塞 Spec 消费格式契约。
+- 生成策略（自增序号 / UUID / 确定性派生），依附存储实现。
+- §A 格式契约只规定 `<prefix>-<number>` 形状，number 的位数、是否零填充、取值域属 §B 不属 §A。外部消费者消费 sourceRefs 时只需识别 `<entityType>:<prefix>-<number>` 形状与前缀，不需知道数字算法，故 §B 留实现不阻塞外部消费者消费格式契约。
 
 ### 升格路径
 
-某对应切片实现 domain 层实体 ID 生成策略并通过契约测试后，在归档该切片时可把该生成规则从 §B 移至 §A 标注生效（升格的是生成算法不是格式形状——`<entityType>:<prefix>-<number>` 与前缀表本身是更底层契约，不随生成规则升格而变）。升格后 Spec 方可依赖该生成规则。
+某对应命令实现 domain 层实体 ID 生成策略并通过契约测试后，在归档时时可把该生成规则从 §B 移至 §A 标注生效（升格的是生成算法不是格式形状——`<entityType>:<prefix>-<number>` 与前缀表本身是更底层契约，不随生成规则升格而变）。升格后外部消费者方可依赖该生成规则。
 
-> 升格时须在该切片同步补充实现、golden example 与契约测试，方可视为生效。新增实体类型前缀（如 `character`、`volume`）由对应切片实现并通过测试时同步登记进 §A 前缀表，登记遵循本表现有 `<entityType>:<prefix>` 约定；登记前 Spec MUST NOT 依赖未登记的前缀。
+> 升格时须在对应实现同步补充实现、golden example 与契约测试，方可视为生效。新增实体类型前缀（如 `character`、`volume`）由对应命令实现并通过测试时同步登记进 §A 前缀表，登记遵循本表现有 `<entityType>:<prefix>` 约定；登记前外部消费者 MUST NOT 依赖未登记的前缀。

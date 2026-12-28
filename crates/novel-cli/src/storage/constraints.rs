@@ -1,5 +1,5 @@
 // storage/constraints.rs
-// s01-project-bootstrap：constraints 表的数据访问层。
+// 项目引导：constraints 表的数据访问层。
 //
 // 职责：封装 constraints 表的 SQL 读写，支持插入（检查复合主键冲突）、查询、列表（支持 scope 前缀与 severity 过滤）。
 // 不做业务判断，业务规则由 service 层负责。
@@ -49,7 +49,7 @@ pub fn insert_constraint(
 /// 按一组精确 scope 值查询 constraints（受控 `constraint render --scope` 范围查询用）。
 ///
 /// 与 `list_constraints` 的 scope 前缀过滤（LIKE）不同，本函数按 scope 值**精确匹配**
-/// 集合中的任意一个。受控 scope 范围解析约定（setting-constraint-render design D2）：
+/// 集合中的任意一个。受控 scope 范围解析约定（setting/constraint render design D2）：
 /// - `world` scope 值匹配 `scope = "world"`
 /// - 卷级匹配 `scope = "volume:<整数id>"`
 /// - 章级匹配 `scope = "chapter:<chapter-id字符串>"`

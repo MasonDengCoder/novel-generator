@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS volumes (
 CREATE TABLE IF NOT EXISTS volume_goals (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     volume_id INTEGER NOT NULL,
-    mainplot_node_id TEXT NOT NULL,  -- 引用主线节点 ID（s06 提供）
+    mainplot_node_id TEXT NOT NULL,  -- 引用主线节点 ID（提供）
     description TEXT,                 -- 人读描述
     is_mandatory BOOLEAN NOT NULL DEFAULT 1,  -- 是否必达
     created_at TEXT NOT NULL,

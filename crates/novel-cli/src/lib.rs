@@ -17,7 +17,7 @@ pub mod services;
 pub mod storage;
 pub mod validators;
 
-// 命令契约注册表（contract-registry-v2-03）：供 spec-gen 等 dev-only 消费方
+// 命令契约注册表：供 dev-only 消费方
 // 以 lib 形式读取全命令结构化契约与交叉一致性校验入口。
 pub use contracts::{register_contracts, CommandContract};
 
@@ -39,7 +39,7 @@ pub fn run() -> i32 {
         Err(e) => {
             // 渲染错误（人读或结构化 JSON）并返回对应退出码。
             renderers::render_error(&e, &matches);
-            // 05 治理默认化（V2 默认）：进程退出码由错误类别派生，与 `--json` 信封
+            // 契约治理默认化（V2 默认）：进程退出码由错误类别派生，与 `--json` 信封
             // `exitCode` 及人读退出码行一致（json-output.md「exitCode 与进程退出码一致」）。
             // 未登记错误 ID 时回退 V1 per-entity 码（不伪造类别）。V1 弃用兼容路径退出码
             // 仍由 `verify_exit_mapping` / `CliError::exit_code()` 表达（`render_error_v1`）。

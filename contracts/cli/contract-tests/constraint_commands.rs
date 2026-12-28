@@ -1,4 +1,4 @@
-// constraint 命令契约测试：constraint define/render/list（s01-project-bootstrap 切片）。
+// constraint 命令契约测试：constraint define/render/list（项目引导）。
 //
 // 验证：
 // - constraint define: 成功定义退出 0，重复定义退出 4 且错误码 "constraint_already_exists"
@@ -465,7 +465,7 @@ fn constraint_list_human_readable() {
         .stdout(predicate::str::contains("world"));
 }
 
-// ===== constraint render 受控形态契约测试（setting-constraint-render 切片）=====
+// ===== constraint render 受控形态契约测试（setting/constraint render）=====
 
 /// 建世界 + 卷1 + chapter-001（不关联卷）+ 三层约束（world / volume:1 / chapter:chapter-001）。
 fn setup_constraint_scope_world() -> tempfile::TempDir {

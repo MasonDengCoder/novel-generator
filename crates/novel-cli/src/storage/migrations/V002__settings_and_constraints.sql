@@ -1,5 +1,5 @@
 -- V002__settings_and_constraints.sql
--- s01-project-bootstrap：项目配置与约束定义表。
+-- 项目引导：项目配置与约束定义表。
 --
 -- 注意（CLAUDE.md §9）：SQLite schema、迁移文件名均为非稳定实现细节，不作为跨层契约。
 -- 稳定的 CLI Contract 位于 contracts/cli/commands.md 与 json-schemas/。

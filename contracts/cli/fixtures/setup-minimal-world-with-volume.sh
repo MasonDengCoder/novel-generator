@@ -2,7 +2,7 @@
 # Fixture: 带 active 卷的最小世界（init + 1 个 active 卷，卷 ID=1）
 #
 # 用途：为 novel chapter create --volume 命令的契约测试提供最小世界。
-# 第一个卷的 ID 为 1（autoincrement 自增），供 spec 的 WHEN 用 --volume 1 断言归属。
+# 第一个卷的 ID 为 1（autoincrement 自增），供契约场景的 WHEN 用 --volume 1 断言归属。
 # 本 fixture 只建卷、不建章节——章节由被测命令 chapter create 自行创建。
 #
 # 用法：

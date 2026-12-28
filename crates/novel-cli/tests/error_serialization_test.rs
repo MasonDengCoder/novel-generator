@@ -123,7 +123,7 @@ fn all_seven_new_error_codes_form_complete_set() {
 }
 
 // ────────────────────────────────────────────────────────────────
-// V2 目录化迁移（contract-registry-v2-02）task 6.5：
+// V2 目录化迁移：
 // V2 路径输出目录化信封，退出码由错误类别推导；V1 基线（上方每实体
 // 41-47 断言）保持不变，二者并存。
 // ────────────────────────────────────────────────────────────────
@@ -154,7 +154,7 @@ fn v2_envelope_uses_category_derived_exit_code() {
     assert_eq!(v["exitCode"], 3);
 }
 
-/// 05 治理默认化：缺省协议为 V2，退出码经目录类别派生；显式选择 V1 的兼容期路径
+/// 契约治理默认化：缺省协议为 V2，退出码经目录类别派生；显式选择 V1 的兼容期路径
 /// 维持 per-entity 退出码 41（V1 回归基线逐字不变）。
 #[test]
 fn v2_is_default_while_explicit_v1_keeps_per_entity_exit_code() {

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Fixture: 主线节点世界（自包含）
 #
-# 用途：为 mainplot node 命令族的生成式契约测试（@codegen）提供可读回的世界。
+# 用途：为 mainplot node 命令族的生成式契约测试提供可读回的世界。
 # 供 list/get 的 round-trip、update 的落库效果读回与 not-found 错误对象。
 #
-# 已知集合（供 @codegen 的 json_array_len / json_num_field / every_nodes_has 断言）：
+# 已知集合（供 json_array_len / json_num_field / every_nodes_has 断言）：
 #   node list 1 全量 = 2 个节点
 #     mp-1-001：achieved=0，targetChapters=[chapter-001]
 #     mp-1-002：achieved=1，targetChapters=[chapter-001]（fixture 内经 CLI 推进）

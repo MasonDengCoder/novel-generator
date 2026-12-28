@@ -1,7 +1,7 @@
 // 测试公共辅助：建立已迁移的临时数据库与测试卷、章节。
-// 被 s06 service / validator 集成测试复用。
+// 被 service / validator 集成测试复用。
 //
-// service 层（s03 后）持有 DB-open：公开函数收 `target: &Path`，内部 `open_existing_at(target)`
+// service 层（规则检查后）持有 DB-open：公开函数收 `target: &Path`，内部 `open_existing_at(target)`
 // 解析到 `target/.novel/novel.db`。故 helper 在 `<tmp>/.novel/novel.db` 建库，并返回 `target: PathBuf`
 //（世界目录）；保留 `conn` 供测试直接操作 DB / validator（不走 service 入口时）。
 // tempdir 被泄漏（std::mem::forget）以保证测试期间文件存活。

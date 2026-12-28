@@ -1,5 +1,5 @@
 // domain/constraint.rs
-// s01-project-bootstrap：Constraint 实体与枚举。
+// 项目引导：Constraint 实体与枚举。
 //
 // Constraint 是创作约束规则，包含类型、作用域、名称、内容和严重等级。
 // 复合主键 (constraint_type, scope, name)，支持层级作用域（world / volume:v1 / chapter:c1）。

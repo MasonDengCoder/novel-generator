@@ -1,5 +1,5 @@
 // services/chapter_context_service.rs
-// chapter-context-packet 切片：聚合编排 Chapter Context Packet 的装填、预算压缩、
+// Chapter Context Packet：聚合编排 Chapter Context Packet 的装填、预算压缩、
 // audit/overflow 记录。
 //
 // 职责（CLAUDE.md §6、§10）：service 层执行前置条件（世界初始化、章节存在、正文 hash
@@ -252,7 +252,7 @@ fn read_and_verify_content_hash(
 
 /// P0-a：装填 hard 约束（章级三层叠加，severity=hard 子集）。
 ///
-/// 复用 constraint_service::render_view（setting-constraint-render 切片实现的章级三层叠加）。
+/// 复用 constraint_service::render_view（setting/constraint render实现的章级三层叠加）。
 fn fill_hard_constraints(target: &Path, chapter_id: &str) -> Result<Fragment, CliError> {
     let t = ConstraintViewTarget {
         view: ConstraintView::Llm,
@@ -617,7 +617,7 @@ fn assemble_partial_packet(
 /// - verifier：偏验证前——保留 P0 全量 + P1 的主线/卷目标（线索/残余降级仍保留，差异靠排序）。
 /// - repair：偏修复前——保留检查结果中的失败项 + 章节状态 + hard 约束；线索/主线/卷目标保留。
 ///
-/// 在 P0/P1 子集层面差异化有限（无章契约数据），spec 不承诺强差异，只承诺 view 字段正确 + 过滤方向。
+/// 在 P0/P1 子集层面差异化有限（无章契约数据），契约不承诺强差异，只承诺 view 字段正确 + 过滤方向。
 fn filter_by_view(fragments: Vec<Fragment>, view: ChapterContextView) -> Vec<Fragment> {
     match view {
         ChapterContextView::Writer => fragments,

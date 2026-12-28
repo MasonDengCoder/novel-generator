@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fixture: 最小世界（init + 1 卷 + 1 草稿章节）
 #
-# 用途：为 Spec 端到端测试提供最小可消费世界。生成的世界 schemaVersion
+# 用途：为外部消费者端到端测试提供最小可消费世界。生成的世界 schemaVersion
 # 与当前 CLI 一致（见 novel info --json）。
 #
 # 用法：

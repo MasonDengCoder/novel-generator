@@ -1,4 +1,4 @@
-// verify_service 模块：完整性验证（s07-archive-and-export）。
+// verify_service 模块：完整性验证（归档与导出）。
 //
 // 职责（CLAUDE.md §6、§10、design D2/D4/D5）：对世界状态做 hash 校验、引用完整性、状态一致性三层
 // 只读验证，输出可机读分项报告，hard 违规非零退出（取最严重的一项为进程退出码）。
@@ -9,8 +9,7 @@ use crate::repositories::export_repository;
 use crate::storage::connection;
 use crate::validators::chapter_validator;
 use rusqlite::Connection;
-// contract-governance-03-struct-schema-gen：JsonSchema derive 让 Serialize struct 成为
-// json-schemas 结构契约源，供 dev-only spec-gen 遍历派生 schema。IntegrityReport 的
+// JsonSchema derive 让 Serialize struct 成为 json-schemas 结构契约源。IntegrityReport 的
 // schema_version 字段 #[serde(skip)] 序列化时跳过，schemars 默认也 skip 该字段 schema
 // 生成（该字段不进 JSON，不出现在生成 schema 是正确行为）。
 use schemars::JsonSchema;

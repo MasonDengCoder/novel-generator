@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://novel-generator/contracts/cli/json-schemas/chapter.schema.json",
   "title": "novel chapter --json outputs",
-  "description": "Stable structured JSON outputs of `novel chapter` commands. Source: s02-chapter-content-core design D5.",
+  "description": "Stable structured JSON outputs of `novel chapter` commands. Source: 章节内容 design D5.",
   "definitions": {
     "chapterCreate": {
       "type": "object",

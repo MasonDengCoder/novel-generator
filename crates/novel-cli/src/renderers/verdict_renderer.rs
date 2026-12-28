@@ -1,4 +1,4 @@
-// verdict_renderer 模块：主线落地裁决的人读与 JSON 输出（s04-state-machine-and-verdicts）。
+// verdict_renderer 模块：主线落地裁决的人读与 JSON 输出（状态机与裁决）。
 //
 // 职责（CLAUDE.md §6）：renderer 只做格式化，不决定业务规则。
 // --json 输出结构稳定、含 schemaVersion、不含 ANSI/旁白（contracts/cli/json-schemas/verdict.schema.json）。

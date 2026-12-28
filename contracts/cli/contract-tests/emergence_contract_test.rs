@@ -1,4 +1,4 @@
-// emergence 命令契约测试（s06-destiny-weaving）。
+// emergence 命令契约测试（命运编织）。
 //
 // 验证：
 // - emergence create --json 输出符合 emergence.schema.json
@@ -274,7 +274,7 @@ fn full_lifecycle_json_fields_evolve() {
     assert!(actual["archivedAt"].as_str().is_some());
 }
 
-// ===== T-02：emergence get 成功路径契约测试（s05-contract-test-coverage）=====
+// ===== T-02：emergence get 成功路径契约测试（契约测试覆盖）=====
 //
 // 验证 `novel emergence get <id> --json` 成功输出匹配 contracts/cli/json-schemas/emergence.schema.json。
 // get 为 --json 命令（commands.md `## novel emergence get` 条目），其契约面即 JSON 输出 schema。

@@ -3,9 +3,9 @@
 Layer Boundary Guard - 防止违反软硬层边界
 
 拦截目标：
-1. Spec/Skill/Subagent 直接访问 SQLite 或 .novel/content
+1. 外部 Agent/Skill/Subagent 直接访问 SQLite 或 .novel/content
 2. 提供绕过 CLI 的 SDK/API
-3. CLI 调度 LLM 或读取 Spec 运行时缓存
+3. CLI 调度 LLM 或读取外部消费者运行时缓存
 
 来源：CLAUDE.md 第 3、5、13 节
 """
@@ -48,7 +48,7 @@ def main():
                 "如何继续：\n"
                 "1. 使用 `novel ... --json` 命令查询数据\n"
                 "2. 不要直接运行 `sqlite3 .novel/novel.db`\n"
-                "3. CLI Contract 是软硬层唯一稳定边界",
+                "3. CLI Contract 是唯一稳定边界",
                 file=sys.stderr
             )
             sys.exit(2)
@@ -58,7 +58,7 @@ def main():
         if not is_novel_cli(command):
             print(
                 "❌ 危险操作被拦截：直接访问 .novel/content 文件\n\n"
-                "原因：CLAUDE.md 规定 Spec 不得直接读取或修改 .novel/content 文件作为状态来源。\n\n"
+                "原因：CLAUDE.md 规定外部消费者不得直接读取或修改 .novel/content 文件作为状态来源。\n\n"
                 "如何继续：\n"
                 "1. 使用 `novel chapter get <id> --json` 读取章节内容\n"
                 "2. 使用 `novel chapter update <id> --content <file>` 写入章节内容\n"
@@ -73,9 +73,9 @@ def main():
         print(
             "⚠️  检测到 CLI 代码可能调用 LLM\n\n"
             "CLAUDE.md 规定：\n"
-            "「CLI 不调度 LLM、不决定 prompt 形态、不保存 Spec 运行时上下文」\n\n"
+            "「CLI 不调度 LLM、不决定 prompt 形态、不保存外部消费者运行时上下文」\n\n"
             "如果这是：\n"
-            "- CLI 内部调用 LLM → 违反架构边界，应移到 Spec 运行层\n"
+            "- CLI 内部调用 LLM → 违反架构边界，应移到外部消费者（软层）\n"
             "- 安装 anthropic crate 作为依赖 → 确认是否符合分层约束\n"
             "- 注释或文档提及 → 可以继续\n\n"
             "如确认合法，请在 .claude/hooks/layer-boundary-guard.py 中添加例外。",

@@ -1,5 +1,5 @@
 // domain/setting.rs
-// s01-project-bootstrap：Setting 实体。
+// 项目引导：Setting 实体。
 //
 // Setting 是项目级配置键值对，存储世界观设定、创作风格、技术约束等。
 // 采用 UPSERT 语义，覆盖更新，不保留历史版本。

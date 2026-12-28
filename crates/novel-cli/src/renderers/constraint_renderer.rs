@@ -1,13 +1,12 @@
 // renderers/constraint_renderer.rs
-// s01-project-bootstrap：constraint 输出渲染器。
+// 项目引导：constraint 输出渲染器。
 //
 // 职责（CLAUDE.md §6）：人读格式与 JSON 格式输出；JSON 输出包含 schemaVersion；
 // 不含 ANSI 颜色或解释性旁白。
 
 use serde::Serialize;
-// contract-governance-03-struct-schema-gen：JsonSchema derive 让本 renderer 的 Serialize
-// struct 成为 json-schemas 结构契约源，供 dev-only spec-gen 遍历派生 schema。
-// struct 改 pub + 内嵌 struct 提升为模块级，仅为让 spec-gen 跨 crate 调 schema_for!。
+// JsonSchema derive 让本 renderer 的 Serialize struct 成为 json-schemas 结构契约源。
+// struct 改 pub + 内嵌 struct 提升为模块级，仅为让外部工具跨 crate 调 schema_for!。
 use schemars::JsonSchema;
 
 use crate::domain::Constraint;
@@ -76,8 +75,7 @@ pub struct ConstraintViewItemJson {
 
 /// JSON 输出结构（单条规则检查结果）。
 ///
-/// contract-governance-03-struct-schema-gen：从 render_check_results_json 函数内嵌提升为
-/// 模块级 pub struct，供 spec-gen 跨 crate 派生 schema。
+/// 从 render_check_results_json 函数内嵌提升为模块级 pub struct，供外部工具跨 crate 派生 schema。
 #[derive(Debug, Serialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct CheckResultJson {
@@ -248,7 +246,7 @@ pub fn render_constraint_view(result: &ConstraintViewResult) {
     }
 }
 
-/// render_check_results：渲染规则检查结果（s03-rule-checking-engine）。
+/// render_check_results：渲染规则检查结果（规则检查）。
 ///
 /// 参数：
 /// - checks: 检查结果数组
@@ -346,7 +344,7 @@ fn render_check_results_human(
     }
 }
 
-/// render_check_success：渲染批量写入成功消息（s03-rule-checking-engine）。
+/// render_check_success：渲染批量写入成功消息（规则检查）。
 ///
 /// 参数：
 /// - json_mode: 是否 JSON 格式输出

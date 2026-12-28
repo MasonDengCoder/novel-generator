@@ -67,7 +67,7 @@ pub fn rate(
 ) -> Result<Emergence, CliError> {
     let conn = open_existing_at(target)?;
 
-    // s07 归档冻结门禁：涌现所属卷 archived 时拒绝修改。
+    // 归档冻结门禁：涌现所属卷 archived 时拒绝修改。
     crate::validators::guards::volume_freeze_guard::ensure_emergence_volume_not_archived(
         &conn, emergence_id,
     )?;
@@ -103,7 +103,7 @@ pub fn decide(
 ) -> Result<Emergence, CliError> {
     let conn = open_existing_at(target)?;
 
-    // s07 归档冻结门禁：涌现所属卷 archived 时拒绝修改。
+    // 归档冻结门禁：涌现所属卷 archived 时拒绝修改。
     crate::validators::guards::volume_freeze_guard::ensure_emergence_volume_not_archived(
         &conn, emergence_id,
     )?;
@@ -144,7 +144,7 @@ pub fn execute(
 ) -> Result<Emergence, CliError> {
     let conn = open_existing_at(target)?;
 
-    // s07 归档冻结门禁：涌现所属卷 archived 时拒绝修改。
+    // 归档冻结门禁：涌现所属卷 archived 时拒绝修改。
     crate::validators::guards::volume_freeze_guard::ensure_emergence_volume_not_archived(
         &conn, emergence_id,
     )?;

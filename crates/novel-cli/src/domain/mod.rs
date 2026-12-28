@@ -4,7 +4,7 @@
 // Verdict、Emergent 等稳定实体类型与状态枚举；定义 schemaVersion、Context Priority、
 // CompressionLevel、EmergentScoreDimension 等。不包含存储路径公开约定，不直接读写 storage。
 //
-// 本切片为占位：仅定义 init/info 用到的最小领域类型，其余实体随各自切片补入。
+// 当前实现为占位：仅定义 init/info 用到的最小领域类型，其余实体随各自命令补入。
 
 pub mod chapter_context;
 pub mod constraint;

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Fixture: 预置规则检查结果的世界（自包含，终态为 stale）
 #
-# 用途：为 rule-checking spec 的生成式契约测试（@codegen）提供可读回的世界。
+# 用途：为 规则检查的契约测试提供可读回的世界。
 # 流程：init + 卷 + 两章 → chapter-001 写真实正文 → 计算真实 sha256 →
 #   构造含匹配 contentHash 的 --input JSON → 执行 constraint check 批量写入
 #   （REPLACE 场景对同复合主键写两次，行数不变）→ 再改 chapter-001 正文
 #   使已写检查结果变 stale（供 --verify-hash 读侧断言退出码 5）。
 #
-# 已知集合（供 @codegen 断言）：
+# 已知集合（供断言）：
 #   check --list --chapter chapter-001 --json → checks 长度 2（REPLACE 后行数不变）
 #   check --list --chapter chapter-002 --json → checks 为空（第二章无检查结果）
 #   check --list --chapter chapter-001 --verify-hash --json → 退出码 5（stale）

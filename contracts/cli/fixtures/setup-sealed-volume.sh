@@ -2,7 +2,7 @@
 # Fixture: 含 sealed 卷的世界（init + 卷1 active + 卷2 sealed）
 #
 # 用途：为 novel chapter create --volume 的"卷非 active 态拒绝加章"契约测试提供 fixture。
-# 卷 1 保持 active，卷 2 置为 sealed 状态（volume_id=2），供 spec 的 WHEN 用 --volume 2
+# 卷 1 保持 active，卷 2 置为 sealed 状态（volume_id=2），供契约场景的 WHEN 用 --volume 2
 # 断言 volume_already_sealed（退出码 3）。
 #
 # 注意（重要）：

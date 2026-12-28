@@ -1,6 +1,6 @@
-// chapter context 命令契约测试：chapter-context-packet 切片。
+// chapter context 命令契约测试：Chapter Context Packet。
 //
-// 验证（黑盒 CLI，对齐 spec scenario）：
+// 验证（黑盒 CLI，对齐契约场景）：
 // - 三 view（writer/verifier/repair）渲染退出 0，JSON 顶层含 schemaVersion/
 //   chapterId/view/budget/fragments/audit/overflow，每个 fragment 含 sourceRefs，
 //   无数据层 omitted 记录存在（reason="no_data_backing_table"）。

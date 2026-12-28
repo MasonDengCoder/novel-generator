@@ -1,7 +1,7 @@
-// 契约测试：验证 `novel verify integrity` 命令输出符合 CLI Contract（s07-archive-and-export）。
+// 契约测试：验证 `novel verify integrity` 命令输出符合 CLI Contract（归档与导出）。
 //
 // 覆盖任务：
-// - 6.1-6.5（s04-error-render-unification）：全通过（0）、hash 失配（21）、悬空引用（70）、
+// - 6.1-6.5（错误渲染统一）：全通过（0）、hash 失配（21）、悬空引用（70）、
 //   stale 裁决（5）、未初始化（3）、多失败项取最严重退出码且 details 承载全部失败项。
 //
 // hard 违规路径（hash 失配/悬空/stale/未初始化）断言 stdout 为**结构化错误对象**（code/exitCode/
@@ -57,7 +57,7 @@ fn test_verify_integrity_all_pass() {
     assert_eq!(json["stateConsistency"]["inconsistencies"].as_array().unwrap().len(), 0);
 }
 
-// hash 失配（退出码 21）——错误对象形态（s04）。
+// hash 失配（退出码 21）——错误对象形态（状态机与裁决）。
 #[test]
 fn test_verify_integrity_hash_mismatch() {
     let dir = tempdir().unwrap();
@@ -102,7 +102,7 @@ fn test_verify_integrity_hash_mismatch() {
     assert_eq!(err["schemaVersion"], "error-protocol/v2");
 }
 
-// 悬空引用（退出码 70）——错误对象形态（s04）。
+// 悬空引用（退出码 70）——错误对象形态（状态机与裁决）。
 #[test]
 fn test_verify_integrity_dangling_reference() {
     let dir = tempdir().unwrap();
@@ -142,7 +142,7 @@ fn test_verify_integrity_dangling_reference() {
     assert_eq!(dangling[0]["referencedEntityType"], "volume");
 }
 
-// stale 裁决（退出码 5）——错误对象形态（s04）。
+// stale 裁决（退出码 5）——错误对象形态（状态机与裁决）。
 #[test]
 fn test_verify_integrity_stale_verdict() {
     let dir = tempdir().unwrap();
@@ -186,7 +186,7 @@ fn test_verify_integrity_stale_verdict() {
     assert_eq!(inc[0]["chapterId"], "chapter-001");
 }
 
-// 未初始化（退出码 3）——错误对象形态（s04，未初始化路径已走 render_error，补断言错误对象）。
+// 未初始化（退出码 3）——错误对象形态（状态机与裁决，未初始化路径已走 render_error，补断言错误对象）。
 #[test]
 fn test_verify_integrity_uninitialized() {
     let dir = tempdir().unwrap();
@@ -230,7 +230,7 @@ fn test_verify_integrity_human_readable() {
     assert!(s.contains("状态一致性"));
 }
 
-// 多失败项：details 承载全部失败项（s04 specs ADDED 多失败项 scenario）。
+// 多失败项：details 承载全部失败项（多失败项 scenario）。
 // 同时存在 hash 失配与悬空引用：verify_exit_mapping 先判 hash 分项，故 hash 失配(21) 为退出码；
 // details 同时承载 hashIntegrity 与 referenceIntegrity 失败项（不止最严重项）。
 #[test]

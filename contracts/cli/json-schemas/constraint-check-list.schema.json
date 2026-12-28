@@ -4,7 +4,7 @@
   "definitions": {
     "CheckResultJson": {
       "additionalProperties": false,
-      "description": "JSON 输出结构（单条规则检查结果）。\n\ncontract-governance-03-struct-schema-gen：从 render_check_results_json 函数内嵌提升为 模块级 pub struct，供 spec-gen 跨 crate 派生 schema。",
+      "description": "JSON 输出结构（单条规则检查结果）。",
       "properties": {
         "checkedAt": {
           "type": "string"

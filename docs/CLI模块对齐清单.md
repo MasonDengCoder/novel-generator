@@ -2,7 +2,7 @@
 
 > 来源：基于 `docs/CLI架构设计.md` 抽取，用于 CLI 开发时统一模块边界、调用方向、输出契约、错误处理与硬阻断责任归属。
 >
-> **维护说明**：本文件原 checkbox 跟踪已由 `repository/dev-progress.md`（实现进度：命令矩阵 + 未实现实体清单）与 `contracts/cli/` 各 SSOT（契约）取代。模块职责的稳定定义以 `repository/cli-modules.md` 为 SSOT，本文件只保留 docs 侧的"常见错位检查"与"一句话原则"作为开发期速查，不再重复模块职责全文与勾选状态。
+> **维护说明**：本文件原 checkbox 跟踪已由 `contracts/cli/` 各 SSOT（契约）取代。模块职责的稳定定义以 `repository/cli-modules.md` 为 SSOT，本文件只保留 docs 侧的"常见错位检查"与"一句话原则"作为开发期速查，不再重复模块职责全文与勾选状态。
 
 ---
 
@@ -23,7 +23,7 @@
 | 错误码字符串与错误对象字段 | `contracts/cli/error-codes.md`、`contracts/cli/json-output.md` |
 | 受控 view/scope 名称 | `contracts/cli/views-scopes.md` |
 | 实体 ID 与 sourceRefs 格式 | `contracts/cli/entity-ids-sourcerefs.md` |
-| 实现进度（已实现/未实现实体清单） | `repository/dev-progress.md` §7 |
+| 已实现命令清单 | `contracts/cli/commands.md` |
 
 ---
 
@@ -59,5 +59,5 @@
 - `repository/cli-modules.md`：模块职责稳定知识库（本文件为其 docs 侧速查补充，不重复其全文）。
 - `docs/CLI架构设计.md`：CLI 硬层架构设计（含权衡理由、`.novel/` 布局、正文写入流程的设计说明）。
 - `contracts/cli/`：CLI 契约 SSOT（命令、退出码、错误码、view/scope、状态机、JSON schema）。
-- `repository/dev-progress.md`：实现进度（命令矩阵 + 未实现实体清单）。
+- `contracts/cli/commands.md`：已实现命令清单。
 - `repository/storage-model.md`：存储模型与一致性保障细节。

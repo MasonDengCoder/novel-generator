@@ -2,7 +2,7 @@
 
 ## 定义
 
-**CLI Contract** 是软硬层（Spec 运行层与 CLI 硬层）之间的唯一稳定边界。
+**CLI Contract** 是 CLI 硬层与外部消费者之间的唯一稳定边界。
 
 位置：`contracts/cli/`
 
@@ -31,7 +31,7 @@
 
 ## 稳定承诺
 
-### 稳定边界（Spec 可依赖）
+### 稳定边界（外部消费者可依赖）
 
 ✅ `novel` 命令名称与参数语义
 ✅ `--json` 输出结构（包含 `schemaVersion`）
@@ -43,24 +43,23 @@
 ✅ 受控 view/scope 名称及其机器语义
 ✅ 状态机状态枚举与转换约束
 
-### 非稳定实现细节（Spec 不得依赖）
+### 非稳定实现细节（外部消费者不得依赖）
 
 ❌ SQLite schema（表名、列名、索引）
 ❌ `.novel` 内部路径（除契约明确承诺的顶层路径，见下）
 ❌ 正文文件命名格式（CLI 承诺稳定引用接口，不承诺路径格式）
 
-> **`.novel` 路径分层**：`novel init` 承诺创建的顶层结构（`.novel/novel.db`、`.novel/content/chapters/`、`.novel/content/residues/`、`.novel/content/reports/`、`.novel/tmp/`、`.novel/locks/`）属稳定契约行为，Spec 可依赖其存在。但 `commands.md` 中出现的 SQLite 表名（`chapters`/`volumes`/`settings`/`constraints` 等）与列名（`content_hash`/`content_path`/`word_count` 等）属**说明性描述**，用于解释命令实现机制，**非 Spec 可依赖的契约**——Spec 只应消费 `--json` 输出的稳定字段名（如 `contentHash`、`storedHash`），不得直接依赖表名/列名。
+> **`.novel` 路径分层**：`novel init` 承诺创建的顶层结构（`.novel/novel.db`、`.novel/content/chapters/`、`.novel/content/residues/`、`.novel/content/reports/`、`.novel/tmp/`、`.novel/locks/`）属稳定契约行为，外部消费者可依赖其存在。但 `commands.md` 中出现的 SQLite 表名（`chapters`/`volumes`/`settings`/`constraints` 等）与列名（`content_hash`/`content_path`/`word_count` 等）属**说明性描述**，用于解释命令实现机制，**非外部消费者可依赖的契约**——外部消费者只应消费 `--json` 输出的稳定字段名（如 `contentHash`、`storedHash`），不得直接依赖表名/列名。
 ❌ Rust module 名称（`commands::`, `services::`, etc.）
 ❌ repository/storage 实现细节
 ❌ migration 具体文件名或顺序
-❌ Spec prompt 形态或 LLM 调用策略
 
 ## Schema 演进策略
 
 ### `schemaVersion` 字段
 - 所有 `--json` 输出必须包含顶层 `schemaVersion` 字段
 - 格式：十进制整数字符串（如 `"8"`），禁止带前缀或多段形态（`"v1"`、`"1.0"`、`"1.0.0"` 均非法）
-- Spec 消费 JSON 输出时必须检查 `schemaVersion`
+- 外部消费者消费 JSON 输出时必须检查 `schemaVersion`
 - 详细格式与 bump 条件见 `contracts/cli/json-output.md` §2.2–2.3（SSOT）
 
 ### 向后兼容原则
@@ -72,7 +71,7 @@
 2. 更新 `contracts/cli/json-schemas/` 与 golden examples
 3. 更新契约测试
 4. 文档中标注废弃字段与迁移路径
-5. Spec 运行层必须适配新版本或明确拒绝不支持的 schemaVersion
+5. 外部消费者必须适配新版本或明确拒绝不支持的 schemaVersion
 
 ## 契约测试
 
@@ -106,7 +105,7 @@
 新增或修改 CLI 命令时：
 1. 更新 `contracts/cli/commands.md`
 2. 如涉及新 JSON 输出，更新 `json-schemas/` 和 golden examples
-3. 如涉及新退出码/错误码，经 `ErrorCatalog` / 命令契约注册表声明，再运行 `cargo run -p spec-gen -- generate` 重生成 `exit-codes.md` 和 `error-codes.md`（生产物，勿手改；`scripts/check-generated-drift.sh` 锁漂移）
+3. 如涉及新退出码/错误码，经 `ErrorCatalog` / 命令契约注册表声明，同步更新 `exit-codes.md` 和 `error-codes.md`
 4. 如涉及新状态或转换，更新 `state-machine.md`
 5. 添加或更新契约测试
 6. 运行 `cargo test -p novel-cli` 确保契约测试通过
@@ -117,7 +116,7 @@
 - 每个状态转换必须有前置条件与失败退出码
 - 契约文档必须机器可验证（通过 contract tests）
 
-## Spec 运行层消费契约的最佳实践
+## 外部消费者消费契约的最佳实践
 
 ### 命令调用
 ```bash

@@ -9,13 +9,13 @@
 `novel` CLI 是世界状态日志的唯一入口和硬层内核。CLI 必须做到：
 
 1. **唯一入口**：所有世界状态读写必须通过 `novel` 命令完成。
-2. **内部封闭**：不暴露外部 SDK/API，不允许 Spec import/link 内部模块。
+2. **内部封闭**：不暴露外部 SDK/API，不允许外部消费者 import/link 内部模块。
 3. **硬阻断**：状态机、权限矩阵、前置条件、封卷门禁由 CLI service/guard 强制执行。
 4. **一致性**：SQLite 元数据、正文文件、hash、状态推进在同一用例中处理。
 5. **可审计**：所有机器输出包含稳定 schema、实体 ID、sourceRefs、错误码和建议动作。
 6. **可替换内部实现**：SQLite schema、`.novel/` 布局、Rust 模块名都不作为公开契约。
 
-CLI 不做：生成章节正文；调度 LLM/writer/verifier/repair agent；决定 prompt 形态；保存 Spec 运行时上下文；让 Web/view/serve 绕过 service/use-case 与 guard。
+CLI 不做：生成章节正文；调度 LLM/writer/verifier/repair agent；决定 prompt 形态；保存外部消费者运行时上下文；让 Web/view/serve 绕过 service/use-case 与 guard。
 
 ---
 
@@ -23,11 +23,11 @@ CLI 不做：生成章节正文；调度 LLM/writer/verifier/repair agent；决�
 
 ### 2.1 需要下沉到 CLI 的问题
 
-以下问题不能依赖 LLM 或 Spec 自觉完成，应由 CLI 用确定性代码、事务、锁和错误码处理：章节状态是否能从 `drafting` 进入 `review`；`approved` 或已归档章节是否被修改；主线裁决是否存在且 `achieved=1`；hard 级规则是否有违规；卷目标是否达成；涌现是否完成评分/决策/执行/留痕；正文文件是否被绕过 CLI 修改；命令失败后是否留下半写入状态。
+以下问题不能依赖 LLM 或外部消费者自觉完成，应由 CLI 用确定性代码、事务、锁和错误码处理：章节状态是否能从 `drafting` 进入 `review`；`approved` 或已归档章节是否被修改；主线裁决是否存在且 `achieved=1`；hard 级规则是否有违规；卷目标是否达成；涌现是否完成评分/决策/执行/留痕；正文文件是否被绕过 CLI 修改；命令失败后是否留下半写入状态。
 
 ### 2.2 为什么通过命令而不是 SDK
 
-CLI Contract 稳定的是：命令名称与参数语义、`--json` 输出结构、`schemaVersion`、结构化错误对象/错误码/退出码、实体 ID 与引用规则。不稳定的是：SQLite schema、`.novel/` 内部路径、正文文件布局、Rust module 名称、repository/storage 实现、migration 文件名。如果提供 SDK 或允许 import 内部模块，Spec 会自然依赖实现细节，CLI 就失去作为硬边界的价值。因此外部系统只能通过子进程调用 `novel`。
+CLI Contract 稳定的是：命令名称与参数语义、`--json` 输出结构、`schemaVersion`、结构化错误对象/错误码/退出码、实体 ID 与引用规则。不稳定的是：SQLite schema、`.novel/` 内部路径、正文文件布局、Rust module 名称、repository/storage 实现、migration 文件名。如果提供 SDK 或允许 import 内部模块，外部消费者会自然依赖实现细节，CLI 就失去作为硬边界的价值。因此外部系统只能通过子进程调用 `novel`。
 
 ### 2.3 为什么正文用文件 + SQLite 索引
 
@@ -136,7 +136,7 @@ CLI 对外命令统一以 `novel` 为入口。**命令语法、参数、退出�
 
 ### 6.2 三组承载命令
 
-`setting render --view`、`constraint render --view/--scope`、`chapter context --view` 三组受控 view/scope 承载命令。受控 view/scope 名及其机器语义见 `contracts/cli/views-scopes.md` §A（SSOT）；三组命令的实现状态见 `repository/dev-progress.md` §4。
+`setting render --view`、`constraint render --view/--scope`、`chapter context --view` 三组受控 view/scope 承载命令。受控 view/scope 名及其机器语义见 `contracts/cli/views-scopes.md` §A（SSOT）。
 
 ### 6.3 设计语义（已抽离）
 
@@ -154,7 +154,7 @@ CLI 对外命令统一以 `novel` 为入口。**命令语法、参数、退出�
 
 需求说明书与早期设计文档列出的部分创作对象、生命周期命令与适配命令（事件、小节、残余命令、四相日志、角色、支线、伏笔、爽点、承诺、creation-cycle、great-cycle、archive 独立命令、verdict get、setting/constraint import、view summary/entity/graph、serve 等）当前为规划态。
 
-> 完整未实现实体清单（含前缀登记/spec 状态/设计来源）见 `repository/dev-progress.md` §7.2，设计覆盖面反推对照见同文件 §7.0。Spec 运行层搭建时不得假设这些实体可用。
+> 完整未实现实体清单见 `docs/CLI架构设计.md`。外部消费者搭建时不得假设这些实体可用。
 
 ---
 
@@ -182,7 +182,7 @@ CLI 对外命令统一以 `novel` 为入口。**命令语法、参数、退出�
 
 `creation-cycle complexity` 的设计（scope 维度、复杂度等级、blocking 阻断）依赖 `creation-cycle` 命令族。"硬阻断"与 complexity 的 `blocking` 关系统一：复杂度评估达到 blocking 且影响当前推进时，CLI 仍通过统一错误对象和非零退出码硬阻断。
 
-> `creation-cycle` 命令族与 complexity 相关实体的规划态清单见 `repository/dev-progress.md` §7.2。
+> `creation-cycle` 命令族与 complexity 相关实体当前为规划态。
 
 ---
 
@@ -196,7 +196,7 @@ CLI 对外命令统一以 `novel` 为入口。**命令语法、参数、退出�
 
 **默认（V2）**：JSON 模式下 `--json` 失败输出为 V2 错误信封 `V2ErrorEnvelope`，结构字段：`schemaVersion`（`error-protocol/v2`）、`status`、`errorId`（结构化错误 ID，稳定字符串）、`category`（错误类别）、`exitCode`（类别派生退出码）、`message`（人读说明），可选 `details`（结构化附加）。`exitCode` 取值与语义以 `contracts/cli/exit-codes.md` 为唯一权威，错误 ID 以 `contracts/cli/error-codes.md` 为唯一权威。
 
-> **V1 弃用兼容路径**：V1 `ErrorObject`（`code`/`message`/`exitCode`/`suggestion`，不携带 `schemaVersion`）仅在显式选择 V1 时输出，逐字保持 V1 回归基线。默认化、兼容期与 V1 移除准则见 `repository/dev-progress.md` §7.2 与 `docs/契约治理-生成式契约源迁移.md` §6.5，本文件不复制错误对象字段表。
+> **V1 弃用兼容路径**：V1 `ErrorObject`（`code`/`message`/`exitCode`/`suggestion`，不携带 `schemaVersion`）仅在显式选择 V1 时输出，逐字保持 V1 回归基线。默认化、兼容期与 V1 移除准则见 `repository/decisions.md`，本文件不复制错误对象字段表。
 
 ### 11.3 退出码
 
@@ -210,16 +210,15 @@ CLI 对外命令统一以 `novel` 为入口。**命令语法、参数、退出�
 
 - **CLI 集成测试**：初始化世界；创建设定/约束/主线/卷/章节；正常状态流转；裁决缺失/hard 违规时进入 review 被拒绝；approved 章节修改被拒绝；hash 不一致时读取/推进/归档被拒绝；涌现跳步被拒绝；卷目标未达成时封卷被拒绝；涌现未处置时封卷被拒绝；非封典阶段终检被拒绝。
 - **数据一致性测试**：命令失败后数据库和正文文件不被污染；临时文件失败清理；并发写入不产生脏数据；导出数据可审计；目标状态变化后旧评估不得继续作为推进依据。
-- **契约与封装测试**：面向 Spec 的 JSON 输出符合 schema；golden examples 稳定；Spec mock 能消费 CLI 输出并捕获非零退出码中断；外部代码无法通过公开包入口调用内部模块；CLI 内部存储变更不影响 CLI Contract。
+- **契约与封装测试**：面向外部消费者的 JSON 输出符合 schema；golden examples 稳定；消费者 mock 能消费 CLI 输出并捕获非零退出码中断；外部代码无法通过公开包入口调用内部模块；CLI 内部存储变更不影响 CLI Contract。
 
-> 契约测试位置与覆盖见 `contracts/cli/contract-tests/`；生成式测试见 `crates/spec-gen` 与 `contracts/cli/generated/`。
+> 契约测试位置与覆盖见 `contracts/cli/contract-tests/`。
 
 ---
 
 ## 13. 与其他文档的关系
 
 - `docs/项目整体架构.md`：项目级分层、优缺点、技术选型、能力边界和功能边界。
-- `docs/Spec架构设计.md`：Spec 数据流转与 LLM 切入点。
 - `docs/设计亮点-*.md`：五份设计语义独立文件（状态机、章契约、涌现、写作流水线、设定分层）。
 - `docs/CLI模块对齐清单.md`：模块职责说明（docs 侧补充）。
 - `docs/需求说明书.md`：系统需求与验收边界。

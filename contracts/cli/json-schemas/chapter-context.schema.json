@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://novel-generator/contracts/cli/json-schemas/chapter-context.schema.json",
   "title": "novel chapter context <chapter-id> --view <view> --budget <n> --json output",
-  "description": "Stable structured JSON output of `novel chapter context <chapter-id> --view <view> --budget <n> --json`. Renders CLI canonical Chapter Context Packet (P0/P1 subset with data backing + audit + overflow). Source: chapter-context spec, design D1-D7. Controlled view names reference contracts/cli/views-scopes.md §A group 4. Budget is token estimate (character approximation, no tokenizer dependency).",
+  "description": "Stable structured JSON output of `novel chapter context <chapter-id> --view <view> --budget <n> --json`. Renders CLI canonical Chapter Context Packet (P0/P1 subset with data backing + audit + overflow). Source: design D1-D7. Controlled view names reference contracts/cli/views-scopes.md §A group 4. Budget is token estimate (character approximation, no tokenizer dependency).",
   "type": "object",
   "additionalProperties": false,
   "required": [

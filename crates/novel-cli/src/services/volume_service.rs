@@ -88,7 +88,7 @@ pub fn seal_volume(
         )));
     }
 
-    // 更新卷状态到 sealing（中间态，s07 修正 s05 直推 sealed）
+    // 更新卷状态到 sealing（中间态，修正直推 sealed）
     volume_repository::update_volume_status(&conn, volume_id, "sealing")?;
 
     // 记录封卷时间

@@ -3,8 +3,8 @@
 // 职责（CLAUDE.md §6、CLI模块对齐清单 §7）：参数校验、引用完整性校验、状态机校验、
 // 权限矩阵校验。领域校验由 service/use-case 调用，不只挂在 command 层。
 //
-// 本切片为占位：仅提供 init/info 用到的参数级校验（name 非空/无路径分隔符、path 存在），
-// 状态机/引用完整性校验随各自切片补入。
+// 当前实现为占位：仅提供 init/info 用到的参数级校验（name 非空/无路径分隔符、path 存在），
+// 状态机/引用完整性校验随各自命令补入。
 
 pub mod chapter_validator;
 pub mod emergence_state_validator;

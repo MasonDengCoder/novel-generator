@@ -1,4 +1,4 @@
-// verdict 命令契约测试：novel verdict set-mainplot-landing（s04-state-machine-and-verdicts 切片）。
+// verdict 命令契约测试：novel verdict set-mainplot-landing（状态机与裁决）。
 //
 // 验证：
 // - 写入成功：退出 0，--json 含正确 contentHash、achieved、schemaVersion
@@ -162,7 +162,7 @@ fn verdict_set_overwrite_same_node() {
 #[test]
 fn verdict_set_rebinds_hash_after_content_update() {
     // 场景：正文修改后重写裁决，新裁决的 contentHash SHALL 绑定为更新后的正文 hash，
-    // 而非旧 hash（specs/verdict-management/spec.md:34-36）。
+    // 而非旧 hash。
     let dir = tempdir().unwrap();
     let (chapter_id, old_hash) = setup_chapter_with_content(&dir);
 

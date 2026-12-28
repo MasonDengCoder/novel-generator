@@ -1,4 +1,4 @@
-// 契约测试：验证 `novel export` 命令输出符合 CLI Contract（s07-archive-and-export）。
+// 契约测试：验证 `novel export` 命令输出符合 CLI Contract（归档与导出）。
 //
 // 覆盖任务：
 // - 6.6: export volume 归档卷成功（0）、导出未封卷卷含 warning（0）、卷不存在（6）、

@@ -3,8 +3,7 @@
 use crate::repositories::volume_repository::{Volume, VolumeGoal};
 use crate::storage::connection::CURRENT_SCHEMA_VERSION;
 use crate::validators::volume_seal_validator::SealCheckResult;
-// contract-governance-03-struct-schema-gen：JsonSchema derive 让 Serialize struct 成为
-// json-schemas 结构契约源，供 dev-only spec-gen 遍历派生 schema。
+// JsonSchema derive 让 Serialize struct 成为 json-schemas 结构契约源。
 use schemars::JsonSchema;
 use serde::Serialize;
 

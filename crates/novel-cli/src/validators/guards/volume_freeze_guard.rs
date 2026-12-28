@@ -1,4 +1,4 @@
-// volume_freeze_guard 模块：归档卷跨实体冻结门禁（s07-archive-and-export）。
+// volume_freeze_guard 模块：归档卷跨实体冻结门禁（归档与导出）。
 //
 // 职责（CLAUDE.md §6、§10、design D3）：卷状态为 archived 时，拒绝修改其下属实体
 // （章节正文、裁决、涌现、thread binding、卷目标等）。冻结判定属业务规则，集中在 service
