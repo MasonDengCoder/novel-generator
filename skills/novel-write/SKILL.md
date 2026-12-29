@@ -37,11 +37,12 @@ writer 角色的唯一职责是产出章节正文：建章、取写作上下文�
 
 1. **建章**：`novel chapter create <title> [--volume <id>] --json`，记录返回的 `id`。
 2. **取上下文**：`novel chapter context <id> --view writer --budget <n> --json`。消费返回的 `fragments`（P0 权威/门禁 + P1 章契约最小集），尊重 `audit`（压缩项）与 `overflow`（省略项）。预算不足（`context_budget_exceeded`，退出码类别 `3`）时调高 `--budget` 或拆章，不得自行补全省略片段。
-3. **撰写正文**：把草稿写到本地临时文件（Markdown，UTF-8）。此步不触碰世界状态。
+3. **撰写正文**：把草稿写到本地临时文件（Markdown，UTF-8）。此步不触碰世界状态。单章正文默认约 3000 字（以 `wordCount` 为准，中文按字、去 Markdown 标记），明显短于此应在写入前补足。
 4. **写入正文**：`novel chapter update <id> --content <file> --json`。成功后取回 `contentHash` 与 `wordCount`；该 hash 是后续验证/裁决的绑定锚点。
 
 ## 硬规则
 
+- **字数基准**：每章正文默认约 3000 字（按 `wordCount` 计，中文按字、去 Markdown 标记）。写完以 `chapter update` 返回的 `wordCount` 核对，明显低于目标时补足场景、铺垫与过程，不用单场景短章充数；用户另有要求时以用户为准。
 - **不自评**：不写 `verdict set-mainplot-landing`，不写 `constraint check`——交给 `novel-verify`。
 - **只经 CLI 写正文**：不直接编辑 `.novel/content/chapters/*.md`；绕过 CLI 的编辑会在下次 `chapter update`/`get`/`status` 被 hash 检测拦截（`content_modified_externally`）。
 - **已冻结不写**：章节 `approved` 或所属卷 `archived` 时 `chapter update` 会被 CLI 拒绝；不得绕过。

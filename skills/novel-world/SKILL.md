@@ -38,6 +38,9 @@ description: 当需要初始化一个 novel 世界、写入世界观/风格设�
 
 运行 `novel <cmd> --help` 查看完整参数。
 
+> **视图归类依赖 setting 名字关键字（实现细节，非契约）**：`setting render` 按 `name` 关键字把 setting 归入视图——含 `intro/summary/简介/摘要` → `intro`；含 `pole/四极/边界/limit/constraint` → `four-poles`；含 `style/风格/文风/叙事/tone` → `style`；含 `world/世界/设定/setting`（且不含 style 类关键字）→ `world`。`llm` = intro∪four-poles∪world∪style 并集；`full` 返回全部；`summary` 为兜底（无 intro 类时返回全部）。
+> 名字不含任何关键字的 setting（如 `genre`）不会进入 `llm` 等细分视图，只在 `full` 出现。若写前依赖 `--view llm`，setting 名需含对应关键字；否则用 `--view full` 取全量。
+
 ## 工作流
 
 1. **初始化**：在目标目录执行 `novel init <name>`（目录已存在 `.novel/` 会冲突退出，需换目录或先确认）。之后用 `novel info --json` 确认 `schemaVersion` 与 `counts`。
@@ -56,6 +59,7 @@ description: 当需要初始化一个 novel 世界、写入世界观/风格设�
 - 用临时 JSON 文件存设定当正式存储 → 用 `novel setting set` 写入 SQLite。
 - 在 `init` 之前调用其它命令 → 先 `novel info` 探测 `world_not_initialized`。
 - 混淆 `setting render --view world` 与 `constraint render --scope world`（同名异义，按「命令 × 参数」消歧）。
+- 写了 `genre` 之类无名关键字的 setting，却在 `--view llm` 里找不到 → 不是丢失，是没归入细分视图；用 `--view full` 或给名字加关键字（如 `world-魔法体系`）。
 
 ## 参考
 
