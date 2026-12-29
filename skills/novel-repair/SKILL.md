@@ -27,8 +27,8 @@ description: 当章节验证失败、需要最小化修复正文时使用——�
 |---|---|
 | 取修复上下文 | `novel chapter context <id> --view repair --budget <n> [--json]` |
 | 重写正文 | `novel chapter update <id> --content <file> [--json]` |
-| 回退到 drafting | `novel chapter status <id> drafting [--json]` |
-| 回退到 outline | `novel chapter status <id> outline [--json]` |
+| 回退到 drafting（仅从 review 态） | `novel chapter status <id> drafting [--json]` |
+| 回退到 outline（仅从 review 态） | `novel chapter status <id> outline [--json]` |
 
 运行 `novel chapter --help` 查看完整参数。
 
@@ -40,10 +40,12 @@ description: 当章节验证失败、需要最小化修复正文时使用——�
 4. **重写正文**：`novel chapter update <id> --content <file> --json`，拿到新 `contentHash`（旧裁决/旧检查结果随之 stale）。
 5. **重新验证**：回到 `novel-verify` 重检重裁，再试 `chapter status <id> review`。
 
-## 回退路径
+## 回退路径（仅从 `review` 态发起）
 
-- 正文需最小修复 → `novel chapter status <id> drafting`（保留章契约与绑定）。
-- 章契约/目标需重做 → `novel chapter status <id> outline`（回退后重做规划）。
+- 章正文需改且已在 `review` → `novel chapter status <id> drafting`（保留章契约与绑定）。
+- 章契约/目标需重做且已在 `review` → `novel chapter status <id> outline`（回退后重做规划）。
+- `drafting` 态的最小修复不回退：直接 `novel chapter update` 重写正文 → 重走 `novel-verify` → 重推 `review`。
+- 合法回退仅 `review→drafting` / `review→outline`；`drafting→outline`、同态转换、`approved→任意` 均非法（退出码 `3` + `precondition_blocked`）。
 - 回退不要求门禁（本就是打回重做），但重推 `review` 时门禁会重新校验。
 
 ## 硬规则
