@@ -261,6 +261,36 @@ impl ErrorCatalog {
             },
         },
         ErrorEntry {
+            id: "event_follow_up_required",
+            category: ErrorCategory::Precondition,
+            message_hint: "事件收束为 deferred/converted 时必须绑定后续去向。",
+            retryable: false,
+            details: &DetailSpec {
+                schema_name: "error-details-precondition",
+                fields: &["required_state", "actual_state"],
+            },
+        },
+        ErrorEntry {
+            id: "event_not_found",
+            category: ErrorCategory::NotFound,
+            message_hint: "事件不存在。",
+            retryable: false,
+            details: &DetailSpec {
+                schema_name: "error-details-not-found",
+                fields: &["entity_type", "entity_id"],
+            },
+        },
+        ErrorEntry {
+            id: "section_not_found",
+            category: ErrorCategory::NotFound,
+            message_hint: "小节不存在。",
+            retryable: false,
+            details: &DetailSpec {
+                schema_name: "error-details-not-found",
+                fields: &["entity_type", "entity_id"],
+            },
+        },
+        ErrorEntry {
             id: "context_budget_exceeded",
             category: ErrorCategory::Precondition,
             message_hint: "上下文预算超限，操作被阻断。",

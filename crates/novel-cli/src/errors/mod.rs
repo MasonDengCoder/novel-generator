@@ -140,6 +140,12 @@ pub enum ErrorCode {
     EmergenceRatingIncomplete,
     #[strum(serialize = "residue_not_found")]
     ResidueNotFound,
+    #[strum(serialize = "event_not_found")]
+    EventNotFound,
+    #[strum(serialize = "section_not_found")]
+    SectionNotFound,
+    #[strum(serialize = "event_follow_up_required")]
+    EventFollowUpRequired,
     #[strum(serialize = "context_budget_exceeded")]
     ContextBudgetExceeded,
     /// 状态冲突（退出码 5）：状态不一致或版本冲突。
@@ -483,6 +489,30 @@ impl CliError {
             message: msg.into(),
             suggestion: Some("使用 `novel residue write <chapter-id>` 写入残余，或 `novel residue write <chapter-id> --empty` 显式标记为空。".to_string()),
             code: ErrorCode::ResidueNotFound,
+        }
+    }
+
+    pub fn event_not_found(msg: impl Into<String>) -> Self {
+        Self::NotFound {
+            message: msg.into(),
+            suggestion: Some("使用 `novel event list <volume-id>` 查看所有事件。".to_string()),
+            code: ErrorCode::EventNotFound,
+        }
+    }
+
+    pub fn section_not_found(msg: impl Into<String>) -> Self {
+        Self::NotFound {
+            message: msg.into(),
+            suggestion: Some("使用 `novel section list` 查看所有小节。".to_string()),
+            code: ErrorCode::SectionNotFound,
+        }
+    }
+
+    pub fn event_follow_up_required(msg: impl Into<String>) -> Self {
+        Self::PreconditionBlocked {
+            message: msg.into(),
+            suggestion: Some("事件收束为 deferred/converted 时必须绑定后续去向（--follow-up）。".to_string()),
+            code: ErrorCode::EventFollowUpRequired,
         }
     }
 

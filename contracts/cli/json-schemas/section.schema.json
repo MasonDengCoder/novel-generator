@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "小节 JSON 输出结构。",
+  "properties": {
+    "createdAt": {
+      "type": "string"
+    },
+    "eventId": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "mainplotBeat": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "map": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "phase": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sceneIntent": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schemaVersion": {
+      "type": "string"
+    },
+    "time": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "updatedAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "createdAt",
+    "eventId",
+    "id",
+    "schemaVersion",
+    "title",
+    "updatedAt"
+  ],
+  "title": "SectionJson",
+  "type": "object"
+}

@@ -9,9 +9,11 @@
 pub mod chapter_context;
 pub mod constraint;
 pub mod emergence;
+pub mod event;
 pub mod info;
 pub mod mainplot_node;
 pub mod render_views;
+pub mod section;
 pub mod setting;
 pub mod thread;
 
@@ -21,8 +23,10 @@ pub use chapter_context::{
 };
 pub use constraint::{Constraint, ConstraintSeverity, ConstraintType};
 pub use emergence::{Decision, Emergence, EmergenceStatus};
+pub use event::{Event, EventStatus};
 pub use info::WorldInfo;
 pub use mainplot_node::MainplotNode;
 pub use render_views::{ConstraintScope, ConstraintView, SettingView};
+pub use section::Section;
 pub use setting::Setting;
 pub use thread::{BindingType, Thread, ThreadBinding, ThreadStatus};

@@ -12,7 +12,7 @@ use rusqlite::Connection;
 use crate::errors::CliError;
 
 /// 当前世界状态 schema 版本（与 migration 数量一致）。每加一个 migration 文件递增。
-pub const CURRENT_SCHEMA_VERSION: u32 = 11;
+pub const CURRENT_SCHEMA_VERSION: u32 = 12;
 
 /// 内嵌的 migration 文件清单，按版本号升序。
 fn migrations() -> &'static [(u32, &'static str, &'static str)] {
@@ -30,6 +30,7 @@ fn migrations() -> &'static [(u32, &'static str, &'static str)] {
         (9, "V009__constraint_severity_three_tier.sql", include_str!("migrations/V009__constraint_severity_three_tier.sql")),
         (10, "V010__emergence_rating_dimensions.sql", include_str!("migrations/V010__emergence_rating_dimensions.sql")),
         (11, "V011__residues_phase_logs.sql", include_str!("migrations/V011__residues_phase_logs.sql")),
+        (12, "V012__events_sections.sql", include_str!("migrations/V012__events_sections.sql")),
     ])
 }
 
