@@ -4,6 +4,7 @@
 // 调用 storage 层的 transaction、临时文件、原子替换函数。
 
 pub mod chapter_repository;
+pub mod character_repository;
 pub mod emergence_repository;
 pub mod event_repository;
 pub mod export_repository;

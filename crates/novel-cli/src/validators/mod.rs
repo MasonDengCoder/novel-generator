@@ -7,6 +7,7 @@
 // 状态机/引用完整性校验随各自命令补入。
 
 pub mod chapter_validator;
+pub mod character_state_validator;
 pub mod emergence_state_validator;
 pub mod event_state_validator;
 pub mod guards;

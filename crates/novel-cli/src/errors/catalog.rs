@@ -291,6 +291,16 @@ impl ErrorCatalog {
             },
         },
         ErrorEntry {
+            id: "character_not_found",
+            category: ErrorCategory::NotFound,
+            message_hint: "角色不存在。",
+            retryable: false,
+            details: &DetailSpec {
+                schema_name: "error-details-not-found",
+                fields: &["entity_type", "entity_id"],
+            },
+        },
+        ErrorEntry {
             id: "context_budget_exceeded",
             category: ErrorCategory::Precondition,
             message_hint: "上下文预算超限，操作被阻断。",

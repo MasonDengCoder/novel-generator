@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "角色 JSON 输出结构。",
+  "properties": {
+    "activeStatus": {
+      "type": "string"
+    },
+    "arc": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "identity": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "reactivationSnapshot": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reactivationSnapshotAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schemaVersion": {
+      "type": "string"
+    },
+    "snapshotContent": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "snapshotKind": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "snapshotSourceRefs": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "snapshotUpdatedAt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "updatedAt": {
+      "type": "string"
+    },
+    "volumeId": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "activeStatus",
+    "arc",
+    "createdAt",
+    "id",
+    "identity",
+    "name",
+    "schemaVersion",
+    "updatedAt",
+    "volumeId"
+  ],
+  "title": "CharacterJson",
+  "type": "object"
+}

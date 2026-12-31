@@ -6,6 +6,7 @@
 // 旁白；command 层不实现状态机和权限矩阵，不绕过 service 直接调 repository/storage。
 
 pub mod chapter;
+pub mod character;
 pub mod constraint;
 pub mod emergence;
 pub mod event;
@@ -44,6 +45,7 @@ pub fn build_cli() -> Command {
         .subcommand(phase_log::build())
         .subcommand(event::build())
         .subcommand(section::build())
+        .subcommand(character::build())
         .subcommand(export::build())
         .subcommand(verify::build())
 }
@@ -65,12 +67,13 @@ pub fn dispatch(matches: &ArgMatches) -> Result<(), crate::errors::CliError> {
         Some(("phase-log", sub)) => phase_log::handle(sub),
         Some(("event", sub)) => event::handle(sub),
         Some(("section", sub)) => section::handle(sub),
+        Some(("character", sub)) => character::handle(sub),
         Some(("export", sub)) => export::handle(sub),
         Some(("verify", sub)) => verify::handle(sub),
         _ => {
             // 未提供子命令：视为用法错误。
             Err(crate::errors::CliError::usage(
-                "请指定子命令。可用：init, info, setting, constraint, chapter, verdict, volume, mainplot, thread, emergence, residue, phase-log, event, section, export, verify。运行 `novel --help` 查看用法。",
+                "请指定子命令。可用：init, info, setting, constraint, chapter, verdict, volume, mainplot, thread, emergence, residue, phase-log, event, section, character, export, verify。运行 `novel --help` 查看用法。",
             ))
         }
     }

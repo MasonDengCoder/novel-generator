@@ -146,6 +146,8 @@ pub enum ErrorCode {
     SectionNotFound,
     #[strum(serialize = "event_follow_up_required")]
     EventFollowUpRequired,
+    #[strum(serialize = "character_not_found")]
+    CharacterNotFound,
     #[strum(serialize = "context_budget_exceeded")]
     ContextBudgetExceeded,
     /// 状态冲突（退出码 5）：状态不一致或版本冲突。
@@ -513,6 +515,14 @@ impl CliError {
             message: msg.into(),
             suggestion: Some("事件收束为 deferred/converted 时必须绑定后续去向（--follow-up）。".to_string()),
             code: ErrorCode::EventFollowUpRequired,
+        }
+    }
+
+    pub fn character_not_found(msg: impl Into<String>) -> Self {
+        Self::NotFound {
+            message: msg.into(),
+            suggestion: Some("使用 `novel character list` 查看所有角色。".to_string()),
+            code: ErrorCode::CharacterNotFound,
         }
     }
 

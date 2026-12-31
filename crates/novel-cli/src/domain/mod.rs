@@ -7,6 +7,7 @@
 // 当前实现为占位：仅定义 init/info 用到的最小领域类型，其余实体随各自命令补入。
 
 pub mod chapter_context;
+pub mod character;
 pub mod constraint;
 pub mod emergence;
 pub mod event;
@@ -21,6 +22,7 @@ pub use chapter_context::{
     Audit, BudgetAccount, BudgetFailure, ChapterContextView, CompressedRecord, ContextPacket,
     ContextPriority, Fragment, OmittedRecord, Overflow,
 };
+pub use character::{Character, CharacterActiveStatus, SnapshotKind};
 pub use constraint::{Constraint, ConstraintSeverity, ConstraintType};
 pub use emergence::{Decision, Emergence, EmergenceStatus};
 pub use event::{Event, EventStatus};

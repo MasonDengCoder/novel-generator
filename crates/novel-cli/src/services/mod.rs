@@ -9,6 +9,7 @@
 pub mod chapter_service;
 pub mod chapter_context_service;
 pub mod chapter_state_service;
+pub mod character_service;
 pub mod constraint_service;
 pub mod emergence_service;
 pub mod event_service;
