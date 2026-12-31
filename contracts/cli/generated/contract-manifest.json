@@ -1,7 +1,7 @@
 {
   "schemaVersion": "contract-manifest/v1",
   "generator": "novel-cli contract-gen (slice 04 full-contract-generation)",
-  "commandCount": 46,
+  "commandCount": 81,
   "commands": [
     {
       "commandPath": "init",
@@ -346,6 +346,79 @@
           "required": true,
           "takesValue": true,
           "help": "受控视图名：intro|four-poles|world|style|summary|full|llm"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "setting import",
+      "syntax": "novel setting import [OPTIONS]",
+      "about": "从 JSON 文件批量导入配置项（UPSERT 语义）",
+      "summary": "从 JSON 文件批量导入配置项（UPSERT 语义，同名覆盖）。",
+      "inputs": [
+        {
+          "slot": "input",
+          "constraint": "JSON 文件路径，结构 {\"settings\":[{\"name\":\"...\",\"value\":\"...\"}]}"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "setting-import"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "invalid_input",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "请求参数非法。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [],
+      "options": [
+        {
+          "syntax": "--input <FILE>",
+          "required": true,
+          "takesValue": true,
+          "help": "输入 JSON 文件路径（{\"settings\":[{\"name\":\"...\",\"value\":\"...\"}]}）"
         },
         {
           "syntax": "--json",
@@ -738,6 +811,79 @@
           "required": false,
           "takesValue": false,
           "help": "强制验证检查结果的 content_hash 与当前章节一致"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "constraint import",
+      "syntax": "novel constraint import [OPTIONS]",
+      "about": "从 JSON 文件批量导入约束（幂等：复合主键冲突跳过）",
+      "summary": "从 JSON 文件批量导入约束（幂等：复合主键冲突跳过并计入 skipped）。",
+      "inputs": [
+        {
+          "slot": "severity",
+          "constraint": "严重等级 ∈ {info,warning,hard}"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "constraint-import"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "invalid_input",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "请求参数非法。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [],
+      "options": [
+        {
+          "syntax": "--input <FILE>",
+          "required": true,
+          "takesValue": true,
+          "help": "输入 JSON 文件路径（{\"constraints\":[{\"constraintType\":\"...\",\"scope\":\"...\",\"name\":\"...\",\"content\":\"...\",\"severity\":\"...\"}]}）"
         },
         {
           "syntax": "--json",
@@ -1454,6 +1600,159 @@
           "required": false,
           "takesValue": false,
           "help": "输出稳定结构化 JSON"
+        }
+      ]
+    },
+    {
+      "commandPath": "verdict get",
+      "syntax": "novel verdict get <CHAPTER-ID> [OPTIONS]",
+      "about": "查询单个主线落地裁决（按章节 + 主线节点定位）",
+      "summary": "查询单个主线落地裁决（按章节 ID + 主线节点 ID 复合定位键精确查询）。",
+      "inputs": [
+        {
+          "slot": "chapter-id/node-id",
+          "constraint": "复合定位键（chapter_id, verdict_type='mainplot-landing', node_id）"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "verdict-get"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "verdict_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "裁决不存在。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [
+        {
+          "name": "chapter-id",
+          "syntax": "<CHAPTER-ID>",
+          "required": true,
+          "help": "章节 ID（如 chapter-001）"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--node-id <ID>",
+          "required": true,
+          "takesValue": true,
+          "help": "主线节点 ID"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出稳定结构化 JSON"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "verdict list",
+      "syntax": "novel verdict list [OPTIONS]",
+      "about": "列出裁决（全量或按章节过滤）",
+      "summary": "列出裁决：全量或按章节过滤（提供 --chapter-id 时校验章节存在）。",
+      "inputs": [
+        {
+          "slot": "chapter-id",
+          "constraint": "可选章节 ID；缺省列出全部裁决"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "verdict-list"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "chapter_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "章节不存在。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [],
+      "options": [
+        {
+          "syntax": "--chapter-id <CHAPTER-ID>",
+          "required": false,
+          "takesValue": true,
+          "help": "按章节过滤（缺省列出全部裁决）"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出稳定结构化 JSON"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
         }
       ]
     },
@@ -2834,11 +3133,27 @@
       "commandPath": "emergence rate",
       "syntax": "novel emergence rate <EMERGENCE_ID> [OPTIONS]",
       "about": "评分涌现（pending → rated）",
-      "summary": "评分涌现：为 pending 状态的涌现打分并推进到 rated。",
+      "summary": "评分涌现：为 pending 状态的涌现按四维度评分并推进到 rated。",
       "inputs": [
         {
+          "slot": "impact",
+          "constraint": "影响范围评分 ∈ {0..=10}"
+        },
+        {
+          "slot": "coherence",
+          "constraint": "一致性评分 ∈ {0..=10}"
+        },
+        {
+          "slot": "cost",
+          "constraint": "吸收成本评分 ∈ {0..=10}"
+        },
+        {
+          "slot": "urgency",
+          "constraint": "处置紧迫度评分 ∈ {0..=10}"
+        },
+        {
           "slot": "rating",
-          "constraint": "评分 ∈ {0..=10}"
+          "constraint": "综合评分 ∈ {0..=10}，可选，缺省取四维均值"
         }
       ],
       "outputs": [
@@ -2900,16 +3215,40 @@
       ],
       "options": [
         {
-          "syntax": "--rating <0-10>",
+          "syntax": "--impact <0-10>",
           "required": true,
           "takesValue": true,
-          "help": "评分（0-10）"
+          "help": "影响范围评分（0-10，必填）"
+        },
+        {
+          "syntax": "--coherence <0-10>",
+          "required": true,
+          "takesValue": true,
+          "help": "一致性评分（0-10，必填）"
+        },
+        {
+          "syntax": "--cost <0-10>",
+          "required": true,
+          "takesValue": true,
+          "help": "吸收成本评分（0-10，必填）"
+        },
+        {
+          "syntax": "--urgency <0-10>",
+          "required": true,
+          "takesValue": true,
+          "help": "处置紧迫度评分（0-10，必填）"
+        },
+        {
+          "syntax": "--rating <0-10>",
+          "required": false,
+          "takesValue": true,
+          "help": "综合评分（0-10，可选；缺省取四维度均值）"
         },
         {
           "syntax": "--reason <TEXT>",
-          "required": true,
+          "required": false,
           "takesValue": true,
-          "help": "评分理由"
+          "help": "评分理由（可选）"
         },
         {
           "syntax": "--json",
@@ -2972,6 +3311,13 @@
           "category": "precondition",
           "exitCode": 3,
           "message": "当前状态不允许此状态转换。",
+          "retryable": false
+        },
+        {
+          "id": "emergence_rating_incomplete",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "涌现评分四维度（impact/coherence/cost/urgency）不完整，无法决策。",
           "retryable": false
         },
         {
@@ -3352,6 +3698,2409 @@
       ]
     },
     {
+      "commandPath": "residue write",
+      "syntax": "novel residue write <CHAPTER_ID> [OPTIONS]",
+      "about": "写入残余正文或显式标记为空",
+      "summary": "写入残余正文或显式标记为空。",
+      "inputs": [
+        {
+          "slot": "content|empty",
+          "constraint": "--content <file> 与 --empty 二选一"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "residue-write"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "chapter_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "章节不存在。",
+          "retryable": false
+        },
+        {
+          "id": "file_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "输入文件不存在。",
+          "retryable": false
+        },
+        {
+          "id": "precondition_blocked",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "前置条件不满足，操作无法继续。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [
+        {
+          "name": "chapter-id",
+          "syntax": "<CHAPTER_ID>",
+          "required": true,
+          "help": "章节 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--content <FILE>",
+          "required": false,
+          "takesValue": true,
+          "help": "残余正文文件路径（与 --empty 互斥）"
+        },
+        {
+          "syntax": "--empty",
+          "required": false,
+          "takesValue": false,
+          "help": "显式标记残余为空（与 --content 互斥）"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "residue get",
+      "syntax": "novel residue get <CHAPTER_ID> [OPTIONS]",
+      "about": "读取残余",
+      "summary": "读取章节残余。",
+      "inputs": [],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "residue"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "chapter_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "章节不存在。",
+          "retryable": false
+        },
+        {
+          "id": "residue_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "该章节尚无残余记录。",
+          "retryable": false
+        },
+        {
+          "id": "file_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "输入文件不存在。",
+          "retryable": false
+        },
+        {
+          "id": "content_modified_externally",
+          "category": "integrity",
+          "exitCode": 5,
+          "message": "正文 hash 失配，文件已被外部修改。",
+          "retryable": true
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [
+        {
+          "name": "chapter-id",
+          "syntax": "<CHAPTER_ID>",
+          "required": true,
+          "help": "章节 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "phase-log add",
+      "syntax": "novel phase-log add <CHAPTER_ID> [OPTIONS]",
+      "about": "新增四相日志",
+      "summary": "新增一条四相日志。",
+      "inputs": [
+        {
+          "slot": "dimension",
+          "constraint": "四相维度 ∈ {setting,mainplot,emergence,pacing}"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "phase-log"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "chapter_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "章节不存在。",
+          "retryable": false
+        },
+        {
+          "id": "precondition_blocked",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "前置条件不满足，操作无法继续。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [
+        {
+          "name": "chapter-id",
+          "syntax": "<CHAPTER_ID>",
+          "required": true,
+          "help": "章节 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--phase <TEXT>",
+          "required": true,
+          "takesValue": true,
+          "help": "阶段名（如 birth/dwell/decay/death，可自定义）"
+        },
+        {
+          "syntax": "--dimension <DIM>",
+          "required": true,
+          "takesValue": true,
+          "help": "四相维度：setting|mainplot|emergence|pacing"
+        },
+        {
+          "syntax": "--note <TEXT>",
+          "required": true,
+          "takesValue": true,
+          "help": "备注"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "phase-log list",
+      "syntax": "novel phase-log list <CHAPTER_ID> [OPTIONS]",
+      "about": "列出章节的四相日志",
+      "summary": "列出章节的四相日志。",
+      "inputs": [],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "phase-log-list"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "chapter_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "章节不存在。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [
+        {
+          "name": "chapter-id",
+          "syntax": "<CHAPTER_ID>",
+          "required": true,
+          "help": "章节 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "event create",
+      "syntax": "novel event create <VOLUME_ID> [OPTIONS]",
+      "about": "创建事件",
+      "summary": "创建事件：在指定卷内创建承接卷目标或支线推进的情节单元。",
+      "inputs": [
+        {
+          "slot": "is-mainplot-critical",
+          "constraint": "布尔标记（--is-mainplot-critical 出现即为 true）"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "event"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "volume_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "卷不存在。",
+          "retryable": false
+        },
+        {
+          "id": "volume_already_sealed",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "卷已封闭，无法再修改。",
+          "retryable": false
+        },
+        {
+          "id": "volume_already_archived",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "卷已归档，无法再修改。",
+          "retryable": false
+        },
+        {
+          "id": "mainplot_node_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "主线节点不存在。",
+          "retryable": false
+        },
+        {
+          "id": "sideplot_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "旁门不存在或不属于本卷。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [
+        {
+          "name": "volume-id",
+          "syntax": "<VOLUME_ID>",
+          "required": true,
+          "help": "卷 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--title <TEXT>",
+          "required": true,
+          "takesValue": true,
+          "help": "事件标题"
+        },
+        {
+          "syntax": "--cause <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "事件原因"
+        },
+        {
+          "syntax": "--expected-outcome <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "预期结果"
+        },
+        {
+          "syntax": "--mainplot-node <NODE_ID>",
+          "required": false,
+          "takesValue": true,
+          "help": "主线绑定（主线节点 ID）"
+        },
+        {
+          "syntax": "--is-mainplot-critical",
+          "required": false,
+          "takesValue": false,
+          "help": "是否主线关键事件"
+        },
+        {
+          "syntax": "--related-sideplot <SIDEPLOT_ID>",
+          "required": false,
+          "takesValue": true,
+          "help": "关联旁门（旁门 ID，须属于本卷）"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "event get",
+      "syntax": "novel event get <EVENT_ID> [OPTIONS]",
+      "about": "获取单个事件详情",
+      "summary": "获取单个事件详情。",
+      "inputs": [],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "event"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "event_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "事件不存在。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [
+        {
+          "name": "event-id",
+          "syntax": "<EVENT_ID>",
+          "required": true,
+          "help": "事件 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "event list",
+      "syntax": "novel event list <VOLUME_ID> [OPTIONS]",
+      "about": "列举卷内事件",
+      "summary": "列出卷内所有事件。",
+      "inputs": [
+        {
+          "slot": "status",
+          "constraint": "状态过滤 ∈ {planned,active,resolved,deferred,converted,failed}"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "event-list"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "volume_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "卷不存在。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [
+        {
+          "name": "volume-id",
+          "syntax": "<VOLUME_ID>",
+          "required": true,
+          "help": "卷 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--status <STATUS>",
+          "required": false,
+          "takesValue": true,
+          "help": "状态过滤：planned、active、resolved、deferred、converted、failed"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "event update",
+      "syntax": "novel event update <EVENT_ID> [OPTIONS]",
+      "about": "更新事件字段（部分更新）",
+      "summary": "更新事件的可变字段（未提供的字段保留原值）。",
+      "inputs": [
+        {
+          "slot": "is-mainplot-critical",
+          "constraint": "取值 ∈ {0,1}"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "event"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "event_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "事件不存在。",
+          "retryable": false
+        },
+        {
+          "id": "invalid_state_transition",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "当前状态不允许此状态转换。",
+          "retryable": false
+        },
+        {
+          "id": "volume_already_archived",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "卷已归档，无法再修改。",
+          "retryable": false
+        },
+        {
+          "id": "mainplot_node_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "主线节点不存在。",
+          "retryable": false
+        },
+        {
+          "id": "sideplot_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "旁门不存在或不属于本卷。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [
+        "state-machine.md#event-state"
+      ],
+      "positionalArgs": [
+        {
+          "name": "event-id",
+          "syntax": "<EVENT_ID>",
+          "required": true,
+          "help": "事件 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--title <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "事件标题"
+        },
+        {
+          "syntax": "--cause <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "事件原因"
+        },
+        {
+          "syntax": "--expected-outcome <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "预期结果"
+        },
+        {
+          "syntax": "--mainplot-node <NODE_ID>",
+          "required": false,
+          "takesValue": true,
+          "help": "主线绑定（主线节点 ID）"
+        },
+        {
+          "syntax": "--is-mainplot-critical <0|1>",
+          "required": false,
+          "takesValue": true,
+          "help": "是否主线关键：0=否，1=是"
+        },
+        {
+          "syntax": "--related-sideplot <SIDEPLOT_ID>",
+          "required": false,
+          "takesValue": true,
+          "help": "关联旁门（旁门 ID，须属于本卷）"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "event status",
+      "syntax": "novel event status <EVENT_ID> [OPTIONS]",
+      "about": "推进事件状态",
+      "summary": "推进事件状态：planned → active → resolved/deferred/converted/failed。",
+      "inputs": [
+        {
+          "slot": "to",
+          "constraint": "目标状态 ∈ {active,resolved,deferred,converted,failed}"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "event"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "event_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "事件不存在。",
+          "retryable": false
+        },
+        {
+          "id": "invalid_state_transition",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "当前状态不允许此状态转换。",
+          "retryable": false
+        },
+        {
+          "id": "event_follow_up_required",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "事件收束为 deferred/converted 时必须绑定后续去向。",
+          "retryable": false
+        },
+        {
+          "id": "volume_already_archived",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "卷已归档，无法再修改。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [
+        "state-machine.md#event-state"
+      ],
+      "positionalArgs": [
+        {
+          "name": "event-id",
+          "syntax": "<EVENT_ID>",
+          "required": true,
+          "help": "事件 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--to <STATUS>",
+          "required": true,
+          "takesValue": true,
+          "help": "目标状态：active、resolved、deferred、converted、failed"
+        },
+        {
+          "syntax": "--follow-up <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "后续去向（--to deferred/converted 时必填）"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "section create",
+      "syntax": "novel section create [OPTIONS]",
+      "about": "创建小节",
+      "summary": "创建小节：在指定事件下创建 context 分组单元。",
+      "inputs": [],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "section"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "event_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "事件不存在。",
+          "retryable": false
+        },
+        {
+          "id": "volume_already_sealed",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "卷已封闭，无法再修改。",
+          "retryable": false
+        },
+        {
+          "id": "volume_already_archived",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "卷已归档，无法再修改。",
+          "retryable": false
+        },
+        {
+          "id": "mainplot_node_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "主线节点不存在。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [],
+      "options": [
+        {
+          "syntax": "--event <EVENT_ID>",
+          "required": true,
+          "takesValue": true,
+          "help": "所属事件 ID"
+        },
+        {
+          "syntax": "--title <TEXT>",
+          "required": true,
+          "takesValue": true,
+          "help": "小节标题"
+        },
+        {
+          "syntax": "--map <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "地图/地点"
+        },
+        {
+          "syntax": "--phase <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "阶段"
+        },
+        {
+          "syntax": "--time <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "时间"
+        },
+        {
+          "syntax": "--scene-intent <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "场景意图"
+        },
+        {
+          "syntax": "--mainplot-beat <NODE_ID>",
+          "required": false,
+          "takesValue": true,
+          "help": "可选主线节拍（主线节点 ID）"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "section get",
+      "syntax": "novel section get <SECTION_ID> [OPTIONS]",
+      "about": "获取单个小节详情",
+      "summary": "获取单个小节详情。",
+      "inputs": [],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "section"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "section_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "小节不存在。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [
+        {
+          "name": "section-id",
+          "syntax": "<SECTION_ID>",
+          "required": true,
+          "help": "小节 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "section list",
+      "syntax": "novel section list [OPTIONS]",
+      "about": "列举小节（全部或按事件过滤）",
+      "summary": "列出小节（全部或按事件过滤）。",
+      "inputs": [],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "section-list"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "event_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "事件不存在。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [],
+      "options": [
+        {
+          "syntax": "--event <EVENT_ID>",
+          "required": false,
+          "takesValue": true,
+          "help": "按事件过滤"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "character create",
+      "syntax": "novel character create <VOLUME_ID> [OPTIONS]",
+      "about": "创建角色",
+      "summary": "创建角色：在指定卷内创建跨卷持久角色实体（姓名/身份/弧光/活跃状态）。",
+      "inputs": [
+        {
+          "slot": "active-status",
+          "constraint": "活跃状态 ∈ {active,dormant}，默认 active"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "character"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "volume_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "卷不存在。",
+          "retryable": false
+        },
+        {
+          "id": "volume_already_sealed",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "卷已封闭，无法再修改。",
+          "retryable": false
+        },
+        {
+          "id": "volume_already_archived",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "卷已归档，无法再修改。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [
+        {
+          "name": "volume-id",
+          "syntax": "<VOLUME_ID>",
+          "required": true,
+          "help": "卷 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--name <TEXT>",
+          "required": true,
+          "takesValue": true,
+          "help": "角色姓名"
+        },
+        {
+          "syntax": "--identity <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "身份/定位"
+        },
+        {
+          "syntax": "--arc <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "角色弧光"
+        },
+        {
+          "syntax": "--active-status <STATUS>",
+          "required": false,
+          "takesValue": true,
+          "help": "活跃状态：active、dormant（默认 active）"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "character get",
+      "syntax": "novel character get <CHARACTER_ID> [OPTIONS]",
+      "about": "获取单个角色详情",
+      "summary": "获取单个角色详情（含当前快照与重激活快照）。",
+      "inputs": [],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "character"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "character_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "角色不存在。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [
+        {
+          "name": "character-id",
+          "syntax": "<CHARACTER_ID>",
+          "required": true,
+          "help": "角色 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "character list",
+      "syntax": "novel character list [OPTIONS]",
+      "about": "列举角色",
+      "summary": "列出角色（可选按卷与活跃状态过滤）。",
+      "inputs": [
+        {
+          "slot": "active-status",
+          "constraint": "活跃状态过滤 ∈ {active,dormant}"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "character-list"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "volume_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "卷不存在。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [],
+      "options": [
+        {
+          "syntax": "--volume <VOLUME_ID>",
+          "required": false,
+          "takesValue": true,
+          "help": "按卷过滤"
+        },
+        {
+          "syntax": "--active-status <STATUS>",
+          "required": false,
+          "takesValue": true,
+          "help": "活跃状态过滤：active、dormant"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "character update",
+      "syntax": "novel character update <CHARACTER_ID> [OPTIONS]",
+      "about": "更新角色字段（部分更新）",
+      "summary": "更新角色的可变字段（未提供的字段保留原值），可迁入目标卷。",
+      "inputs": [],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "character"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "character_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "角色不存在。",
+          "retryable": false
+        },
+        {
+          "id": "volume_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "卷不存在。",
+          "retryable": false
+        },
+        {
+          "id": "volume_already_sealed",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "卷已封闭，无法再修改。",
+          "retryable": false
+        },
+        {
+          "id": "volume_already_archived",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "卷已归档，无法再修改。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [
+        "state-machine.md#character-state"
+      ],
+      "positionalArgs": [
+        {
+          "name": "character-id",
+          "syntax": "<CHARACTER_ID>",
+          "required": true,
+          "help": "角色 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--name <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "角色姓名"
+        },
+        {
+          "syntax": "--identity <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "身份/定位"
+        },
+        {
+          "syntax": "--arc <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "角色弧光"
+        },
+        {
+          "syntax": "--volume <VOLUME_ID>",
+          "required": false,
+          "takesValue": true,
+          "help": "迁入目标卷 ID"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "character status",
+      "syntax": "novel character status <CHARACTER_ID> [OPTIONS]",
+      "about": "推进角色活跃状态",
+      "summary": "推进角色活跃状态：active ↔ dormant 双向转换。",
+      "inputs": [
+        {
+          "slot": "to",
+          "constraint": "目标活跃状态 ∈ {active,dormant}"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "character"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "character_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "角色不存在。",
+          "retryable": false
+        },
+        {
+          "id": "invalid_state_transition",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "当前状态不允许此状态转换。",
+          "retryable": false
+        },
+        {
+          "id": "volume_already_archived",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "卷已归档，无法再修改。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [
+        "state-machine.md#character-state"
+      ],
+      "positionalArgs": [
+        {
+          "name": "character-id",
+          "syntax": "<CHARACTER_ID>",
+          "required": true,
+          "help": "角色 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--to <STATUS>",
+          "required": true,
+          "takesValue": true,
+          "help": "目标活跃状态：active、dormant"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "character snapshot",
+      "syntax": "novel character snapshot <CHARACTER_ID> [OPTIONS]",
+      "about": "登记角色快照（或 dormant 角色的重激活快照）",
+      "summary": "登记角色当前快照（必须标记 derived/inferred 并保留 sourceRefs），或登记 dormant 角色的重激活快照（--reactivation）。",
+      "inputs": [
+        {
+          "slot": "kind",
+          "constraint": "快照来源标记 ∈ {derived,inferred}"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "character"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "character_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "角色不存在。",
+          "retryable": false
+        },
+        {
+          "id": "invalid_state_transition",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "当前状态不允许此状态转换。",
+          "retryable": false
+        },
+        {
+          "id": "volume_already_archived",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "卷已归档，无法再修改。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [
+        "state-machine.md#character-state"
+      ],
+      "positionalArgs": [
+        {
+          "name": "character-id",
+          "syntax": "<CHARACTER_ID>",
+          "required": true,
+          "help": "角色 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--kind <KIND>",
+          "required": true,
+          "takesValue": true,
+          "help": "快照来源标记：derived、inferred"
+        },
+        {
+          "syntax": "--content <TEXT>",
+          "required": true,
+          "takesValue": true,
+          "help": "快照内容（心理/关系/资源/局面）"
+        },
+        {
+          "syntax": "--source-refs <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "快照 sourceRefs"
+        },
+        {
+          "syntax": "--reactivation",
+          "required": false,
+          "takesValue": false,
+          "help": "登记为 dormant 角色的重激活快照"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "sideplot create",
+      "syntax": "novel sideplot create <VOLUME_ID> [OPTIONS]",
+      "about": "创建旁门",
+      "summary": "创建旁门：在指定卷内创建旁门元素（kind ∈ subplot/foreshadowing/payoff/promise），初始状态 open。",
+      "inputs": [
+        {
+          "slot": "kind",
+          "constraint": "旁门种类 ∈ {subplot,foreshadowing,payoff,promise}"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "sideplot"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "volume_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "卷不存在。",
+          "retryable": false
+        },
+        {
+          "id": "volume_already_sealed",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "卷已封闭，无法再修改。",
+          "retryable": false
+        },
+        {
+          "id": "volume_already_archived",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "卷已归档，无法再修改。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [
+        {
+          "name": "volume-id",
+          "syntax": "<VOLUME_ID>",
+          "required": true,
+          "help": "卷 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--kind <KIND>",
+          "required": true,
+          "takesValue": true,
+          "help": "旁门种类：subplot、foreshadowing、payoff、promise"
+        },
+        {
+          "syntax": "--title <TEXT>",
+          "required": true,
+          "takesValue": true,
+          "help": "旁门标题"
+        },
+        {
+          "syntax": "--summary <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "摘要/内容"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "sideplot get",
+      "syntax": "novel sideplot get <SIDEPLOT_ID> [OPTIONS]",
+      "about": "获取单个旁门详情",
+      "summary": "获取单个旁门详情。",
+      "inputs": [],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "sideplot"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "sideplot_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "旁门不存在或不属于本卷。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [
+        {
+          "name": "sideplot-id",
+          "syntax": "<SIDEPLOT_ID>",
+          "required": true,
+          "help": "旁门 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "sideplot list",
+      "syntax": "novel sideplot list <VOLUME_ID> [OPTIONS]",
+      "about": "列举卷内旁门",
+      "summary": "列出卷内旁门（可选按种类与状态过滤）。",
+      "inputs": [
+        {
+          "slot": "kind",
+          "constraint": "种类过滤 ∈ {subplot,foreshadowing,payoff,promise}"
+        },
+        {
+          "slot": "status",
+          "constraint": "状态过滤 ∈ {open,planted,advanced,payoff,closed}"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "sideplot-list"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "volume_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "卷不存在。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [
+        {
+          "name": "volume-id",
+          "syntax": "<VOLUME_ID>",
+          "required": true,
+          "help": "卷 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--kind <KIND>",
+          "required": false,
+          "takesValue": true,
+          "help": "种类过滤：subplot、foreshadowing、payoff、promise"
+        },
+        {
+          "syntax": "--status <STATUS>",
+          "required": false,
+          "takesValue": true,
+          "help": "状态过滤：open、planted、advanced、payoff、closed"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "sideplot update",
+      "syntax": "novel sideplot update <SIDEPLOT_ID> [OPTIONS]",
+      "about": "更新旁门字段（部分更新，kind 不可变）",
+      "summary": "更新旁门的可变字段（未提供的字段保留原值；kind 不可变）。",
+      "inputs": [],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "sideplot"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "sideplot_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "旁门不存在或不属于本卷。",
+          "retryable": false
+        },
+        {
+          "id": "invalid_state_transition",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "当前状态不允许此状态转换。",
+          "retryable": false
+        },
+        {
+          "id": "volume_already_archived",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "卷已归档，无法再修改。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [
+        "state-machine.md#sideplot-state"
+      ],
+      "positionalArgs": [
+        {
+          "name": "sideplot-id",
+          "syntax": "<SIDEPLOT_ID>",
+          "required": true,
+          "help": "旁门 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--title <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "旁门标题"
+        },
+        {
+          "syntax": "--summary <TEXT>",
+          "required": false,
+          "takesValue": true,
+          "help": "摘要/内容"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "sideplot status",
+      "syntax": "novel sideplot status <SIDEPLOT_ID> [OPTIONS]",
+      "about": "推进旁门状态",
+      "summary": "推进旁门状态：open → planted → advanced → payoff|closed。",
+      "inputs": [
+        {
+          "slot": "to",
+          "constraint": "目标状态 ∈ {planted,advanced,payoff,closed}"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "sideplot"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "sideplot_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "旁门不存在或不属于本卷。",
+          "retryable": false
+        },
+        {
+          "id": "invalid_state_transition",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "当前状态不允许此状态转换。",
+          "retryable": false
+        },
+        {
+          "id": "volume_already_archived",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "卷已归档，无法再修改。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [
+        "state-machine.md#sideplot-state"
+      ],
+      "positionalArgs": [
+        {
+          "name": "sideplot-id",
+          "syntax": "<SIDEPLOT_ID>",
+          "required": true,
+          "help": "旁门 ID"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--to <STATUS>",
+          "required": true,
+          "takesValue": true,
+          "help": "目标状态：planted、advanced、payoff、closed"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "cycle status",
+      "syntax": "novel cycle status [OPTIONS]",
+      "about": "查看当前创作周期阶段",
+      "summary": "查看当前创作周期阶段（genesis/weaving/operation/finalization/complete）。",
+      "inputs": [],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "cycle-status"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [
+        "state-machine.md#cycle-state"
+      ],
+      "positionalArgs": [],
+      "options": [
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "cycle advance",
+      "syntax": "novel cycle advance [OPTIONS]",
+      "about": "推进创作周期到下一阶段（严格单步 + 门禁）",
+      "summary": "推进创作周期到下一阶段（严格单步，携带阶段门禁）。",
+      "inputs": [
+        {
+          "slot": "to",
+          "constraint": "目标阶段 ∈ {weaving,operation,finalization,complete}"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "cycle-status"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "invalid_state_transition",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "当前状态不允许此状态转换。",
+          "retryable": false
+        },
+        {
+          "id": "cycle_gate_blocked",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "创作周期阶段推进门禁未满足。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [
+        "state-machine.md#cycle-state"
+      ],
+      "positionalArgs": [],
+      "options": [
+        {
+          "syntax": "--to <PHASE>",
+          "required": true,
+          "takesValue": true,
+          "help": "目标阶段：weaving、operation、finalization、complete"
+        },
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "cycle final-check",
+      "syntax": "novel cycle final-check [OPTIONS]",
+      "about": "执行封典终检（仅封典阶段可用）",
+      "summary": "执行封典终检（仅封典阶段可用，返回 4 项检查结果与 PASS/FAIL）。",
+      "inputs": [],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "cycle-final-check"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "final_check_not_in_phase",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "终检仅可在封典阶段执行。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [
+        "state-machine.md#cycle-state"
+      ],
+      "positionalArgs": [],
+      "options": [
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
       "commandPath": "export volume",
       "syntax": "novel export volume <VOLUME_ID> [OPTIONS]",
       "about": "导出单个卷及其下属实体",
@@ -3628,6 +6377,367 @@
           "help": "世界所在目录，默认当前工作目录"
         }
       ]
+    },
+    {
+      "commandPath": "verify boundary",
+      "syntax": "novel verify boundary [OPTIONS]",
+      "about": "撞极检测：扫描绑定当前正文 hash 的 hard 约束违反",
+      "summary": "撞极检测：扫描绑定当前正文 hash 的 hard 约束违反（撞极）与未检四极边界，撞极存在时非零退出。",
+      "inputs": [],
+      "outputs": [
+        {
+          "kind": "json_schema",
+          "schema": "verify-boundary"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "boundary_collision",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "存在撞极：绑定当前正文 hash 的 hard 约束违反。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [
+        "state-machine.md#boundary"
+      ],
+      "positionalArgs": [],
+      "options": [
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 报告"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "verify convergence",
+      "syntax": "novel verify convergence [OPTIONS]",
+      "about": "收束遥测：统计各卷朝主线目标的收敛进度",
+      "summary": "收束遥测：统计各卷朝主线目标收敛的进度（主线节点、必达目标、章节、线索、事件、旁门、涌现终态计数与收敛比），只读遥测，永远退出码 0。",
+      "inputs": [],
+      "outputs": [
+        {
+          "kind": "json_schema",
+          "schema": "verify-convergence"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [
+        "state-machine.md#convergence"
+      ],
+      "positionalArgs": [],
+      "options": [
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 报告"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "view summary",
+      "syntax": "novel view summary [OPTIONS]",
+      "about": "世界实体计数与状态分布汇总（只读）",
+      "summary": "世界级实体计数与状态分布汇总（只读遥测，永远退出码 0）。",
+      "inputs": [],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "view-summary"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [],
+      "options": [
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "view entity",
+      "syntax": "novel view entity <ENTITY-TYPE> <ID> [OPTIONS]",
+      "about": "解析单实体并返回其图节点与邻域关系（只读）",
+      "summary": "解析单个实体并返回其图节点与邻域关系（只读；实体不存在返回对应 not_found）。",
+      "inputs": [
+        {
+          "slot": "entity-type",
+          "constraint": "实体类型 ∈ {volume,chapter,thread,event,section,character,sideplot,emergence,mainplot-node}"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "view-entity"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "volume_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "卷不存在。",
+          "retryable": false
+        },
+        {
+          "id": "chapter_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "章节不存在。",
+          "retryable": false
+        },
+        {
+          "id": "thread_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "线索不存在。",
+          "retryable": false
+        },
+        {
+          "id": "event_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "事件不存在。",
+          "retryable": false
+        },
+        {
+          "id": "section_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "小节不存在。",
+          "retryable": false
+        },
+        {
+          "id": "character_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "角色不存在。",
+          "retryable": false
+        },
+        {
+          "id": "sideplot_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "旁门不存在或不属于本卷。",
+          "retryable": false
+        },
+        {
+          "id": "emergence_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "涌现不存在。",
+          "retryable": false
+        },
+        {
+          "id": "mainplot_node_not_found",
+          "category": "not_found",
+          "exitCode": 6,
+          "message": "主线节点不存在。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [
+        {
+          "name": "entity-type",
+          "syntax": "<ENTITY-TYPE>",
+          "required": true,
+          "help": "实体类型：volume|chapter|thread|event|section|character|sideplot|emergence|mainplot-node"
+        },
+        {
+          "name": "id",
+          "syntax": "<ID>",
+          "required": true,
+          "help": "实体 ID（如 chapter-001、th-1-001、卷整数 ID）"
+        }
+      ],
+      "options": [
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
+    },
+    {
+      "commandPath": "view graph",
+      "syntax": "novel view graph [OPTIONS]",
+      "about": "全量实体关系图（节点 + 边，只读）",
+      "summary": "全量实体关系图：节点（9 类叙事实体）+ 有向边（归属、线索绑定、裁决落地、主线绑定等），只读。",
+      "inputs": [],
+      "outputs": [
+        {
+          "kind": "human_readable"
+        },
+        {
+          "kind": "json_schema",
+          "schema": "view-graph"
+        }
+      ],
+      "errors": [
+        {
+          "id": "usage",
+          "category": "invalid_input",
+          "exitCode": 2,
+          "message": "参数或用法非法。",
+          "retryable": false
+        },
+        {
+          "id": "world_not_initialized",
+          "category": "precondition",
+          "exitCode": 3,
+          "message": "世界尚未初始化。",
+          "retryable": false
+        },
+        {
+          "id": "storage",
+          "category": "internal",
+          "exitCode": 70,
+          "message": "内部/存储错误。",
+          "retryable": true
+        }
+      ],
+      "guards": [],
+      "positionalArgs": [],
+      "options": [
+        {
+          "syntax": "--json",
+          "required": false,
+          "takesValue": false,
+          "help": "输出 JSON 格式"
+        },
+        {
+          "syntax": "--path <DIR>",
+          "required": false,
+          "takesValue": true,
+          "help": "世界所在目录，默认当前工作目录"
+        }
+      ]
     }
   ],
   "errorCatalog": [
@@ -3720,6 +6830,48 @@
       "category": "precondition",
       "exitCode": 3,
       "message": "已归档的涌现不可修改。",
+      "retryable": false
+    },
+    {
+      "id": "emergence_rating_incomplete",
+      "category": "precondition",
+      "exitCode": 3,
+      "message": "涌现评分四维度（impact/coherence/cost/urgency）不完整，无法决策。",
+      "retryable": false
+    },
+    {
+      "id": "event_follow_up_required",
+      "category": "precondition",
+      "exitCode": 3,
+      "message": "事件收束为 deferred/converted 时必须绑定后续去向。",
+      "retryable": false
+    },
+    {
+      "id": "cycle_gate_blocked",
+      "category": "precondition",
+      "exitCode": 3,
+      "message": "创作周期阶段推进门禁未满足。",
+      "retryable": false
+    },
+    {
+      "id": "final_check_not_in_phase",
+      "category": "precondition",
+      "exitCode": 3,
+      "message": "终检仅可在封典阶段执行。",
+      "retryable": false
+    },
+    {
+      "id": "boundary_collision",
+      "category": "precondition",
+      "exitCode": 3,
+      "message": "存在撞极：绑定当前正文 hash 的 hard 约束违反。",
+      "retryable": false
+    },
+    {
+      "id": "residue_not_found",
+      "category": "not_found",
+      "exitCode": 6,
+      "message": "该章节尚无残余记录。",
       "retryable": false
     },
     {
@@ -3853,6 +7005,41 @@
       "category": "not_found",
       "exitCode": 6,
       "message": "涌现不存在。",
+      "retryable": false
+    },
+    {
+      "id": "event_not_found",
+      "category": "not_found",
+      "exitCode": 6,
+      "message": "事件不存在。",
+      "retryable": false
+    },
+    {
+      "id": "section_not_found",
+      "category": "not_found",
+      "exitCode": 6,
+      "message": "小节不存在。",
+      "retryable": false
+    },
+    {
+      "id": "character_not_found",
+      "category": "not_found",
+      "exitCode": 6,
+      "message": "角色不存在。",
+      "retryable": false
+    },
+    {
+      "id": "sideplot_not_found",
+      "category": "not_found",
+      "exitCode": 6,
+      "message": "旁门不存在或不属于本卷。",
+      "retryable": false
+    },
+    {
+      "id": "verdict_not_found",
+      "category": "not_found",
+      "exitCode": 6,
+      "message": "裁决不存在。",
       "retryable": false
     },
     {

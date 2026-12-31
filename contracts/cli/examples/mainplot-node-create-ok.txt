@@ -12,7 +12,7 @@ $ novel mainplot node create 1 --title "Hero meets mentor" --description "Protag
 $ novel mainplot node create 1 --title "Hero meets mentor" --json
 
 {
-  "schemaVersion": "9",
+  "schemaVersion": "15",
   "id": "mp-1-1",
   "volumeId": 1,
   "sequenceNumber": 1,
@@ -30,10 +30,10 @@ $ novel mainplot node get mp-1-1 --json
 $ novel mainplot node list 1 --json
 
 {
-  "schemaVersion": "9",
+  "schemaVersion": "15",
   "nodes": [
     {
-      "schemaVersion": "9",
+      "schemaVersion": "15",
       "id": "mp-1-1",
       "volumeId": 1,
       "sequenceNumber": 1,
@@ -54,7 +54,7 @@ $ novel mainplot node update mp-1-1 --achieved 1
 $ novel mainplot node get mp-1-1 --json
 
 {
-  "schemaVersion": "9",
+  "schemaVersion": "15",
   "id": "mp-1-1",
   "volumeId": 1,
   "sequenceNumber": 1,

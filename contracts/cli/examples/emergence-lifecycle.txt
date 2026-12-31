@@ -10,7 +10,7 @@ $ novel emergence create 1 --title "Unexpected ally appears" --description "A fo
 $ novel emergence create 1 --title "Unexpected ally appears" --description "..." --json
 
 {
-  "schemaVersion": "9",
+  "schemaVersion": "15",
   "id": "em-1-1",
   "volumeId": 1,
   "chapterId": "chapter-005",

@@ -6,7 +6,7 @@
   "exitCode": 5,
   "message": "完整性验证未通过：1 项失败",
   "details": {
-    "schemaVersion": "9",
+    "schemaVersion": "15",
     "verifiedAt": "2026-07-15T00:00:00Z",
     "hashIntegrity": {
       "passed": false,

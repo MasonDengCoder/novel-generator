@@ -48,6 +48,8 @@
 | `emergence_not_found` | 涌现 ID 不存在。 | `6` | 命运编织 |
 | `binding_already_exists` | 同一线索与章节的组合已绑定。 | `4` | 命运编织 |
 | `emergence_archived` | 不可修改已归档的涌现。 | `3` | 命运编织 |
+| `emergence_rating_incomplete` | 涌现评分四维度（impact/coherence/cost/urgency）不完整，无法决策。 | `3` | 命运编织 |
+| `residue_not_found` | 该章节尚无残余记录。 | `6` | 残余 |
 | `context_budget_exceeded` | 上下文预算不足以装填必需 P0/P1_min 片段（可恢复——调高 `--budget` 或拆章）。 | `3` | Chapter Context Packet |
 | `state_conflict` | 检测到状态不一致或版本冲突（如 `contentHash` 不匹配、stale 检查结果）。 | `5` | 规则检查 |
 
@@ -136,6 +138,69 @@
 
 > 以上 命运编织 错误码为细分码，JSON 输出的 `code` 字段优先使用细分码（如 `thread_name_conflict`），便于外部消费者区分命运编织场景的不同失败类型。退出码 41–47 为 命运编织 专属码（见 `exit-codes.md` §A），与通用兜底码（3/4/6）不同——外部消费者处理时应以退出码 41–47 为准识别 命运编织 场景，细分 `code` 字符串供精确分支。契约测试见 `contracts/cli/contract-tests/{mainplot,thread,emergence}_contract_test.rs`。
 
+### 事件与小节细分错误码（设定分层与滚动规划）
+
+以下 3 个错误码已在实现层 `ErrorCode` enum 注册（含 `as_str()` 输出），退出码复用既有通用类别（`6`/`3`），不新增退出码：
+
+| 细分错误码 | 归属通用码 | 含义 | 示例命令 | 对应退出码 |
+|---|---|---|---|---|
+| `event_not_found` | `not_found` | 指定的事件不存在。 | `novel event get <不存在>`、`novel event update <不存在>`、`novel event status <不存在>`、`novel section create --event <不存在>` | `6` |
+| `section_not_found` | `not_found` | 指定的小节不存在。 | `novel section get <不存在>` | `6` |
+| `event_follow_up_required` | `precondition_blocked` | 事件收束为 `deferred`/`converted` 时未绑定后续去向。 | `novel event status <id> --to deferred`（缺 `--follow-up`） | `3` |
+
+> 以上事件/小节错误码为细分码，JSON 输出的 `code` 字段优先使用细分码（如 `event_not_found`），便于外部消费者区分事件/小节场景的不同失败类型。事件状态机非法转换复用 `invalid_state_transition`（`precondition` 类别，V2 退出码 3）；主线节点引用缺失复用 `mainplot_node_not_found`（`not_found` 类别，V2 退出码 6）。契约测试见 `contracts/cli/contract-tests/{event,section}_contract_test.rs`。
+
+### 角色细分错误码（角色）
+
+以下 1 个错误码已在实现层 `ErrorCode` enum 注册（含 `as_str()` 输出），退出码复用既有通用类别（`6`），不新增退出码：
+
+| 细分错误码 | 归属通用码 | 含义 | 示例命令 | 对应退出码 |
+|---|---|---|---|---|
+| `character_not_found` | `not_found` | 指定的角色不存在。 | `novel character get <不存在>`、`novel character update <不存在>`、`novel character status <不存在>`、`novel character snapshot <不存在>` | `6` |
+
+> 角色错误码为细分码，JSON 输出的 `code` 字段优先使用细分码（如 `character_not_found`）。角色活跃状态机非法转换复用 `invalid_state_transition`（`precondition` 类别，V2 退出码 3），重激活快照仅对 dormant 角色有效也复用 `invalid_state_transition`。契约测试见 `contracts/cli/contract-tests/character_contract_test.rs`。
+
+### 旁门细分错误码（旁门）
+
+以下 1 个错误码已在实现层 `ErrorCode` enum 注册（含 `as_str()` 输出），退出码复用既有通用类别（`6`），不新增退出码：
+
+| 细分错误码 | 归属通用码 | 含义 | 示例命令 | 对应退出码 |
+|---|---|---|---|---|
+| `sideplot_not_found` | `not_found` | 指定的旁门不存在或不属于本卷。 | `novel sideplot get <不存在>`、`novel sideplot update <不存在>`、`novel sideplot status <不存在>`、`novel event create --related-sideplot <不存在>` | `6` |
+
+> 旁门错误码为细分码，JSON 输出的 `code` 字段优先使用细分码（如 `sideplot_not_found`）。旁门状态机非法转换（同状态/回退/终态再转换）复用 `invalid_state_transition`（`precondition` 类别，V2 退出码 3）。契约测试见 `contracts/cli/contract-tests/sideplot_contract_test.rs`。
+
+### 裁决细分错误码（verdict get/list）
+
+以下 1 个错误码已在实现层 `ErrorCode` enum 注册（含 `as_str()` 输出），退出码复用既有通用类别（`6`），不新增退出码：
+
+| 细分错误码 | 归属通用码 | 含义 | 示例命令 | 对应退出码 |
+|---|---|---|---|---|
+| `verdict_not_found` | `not_found` | 指定章节对指定主线节点的裁决不存在。 | `novel verdict get <chapter> --node-id <不存在节点>` | `6` |
+
+> 裁决错误码为细分码，JSON 输出的 `code` 字段优先使用细分码（如 `verdict_not_found`）。`novel verdict list --chapter-id <不存在章节>` 复用 `chapter_not_found`（`not_found` 类别，V2 退出码 6）。契约测试见 `contracts/cli/contract-tests/m8_read_import_view_test.rs`。
+
+### 创作周期细分错误码（创作周期）
+
+以下 2 个错误码已在实现层 `ErrorCode` enum 注册（含 `as_str()` 输出），退出码复用既有通用类别（`precondition` 派生 `3`），不新增退出码：
+
+| 细分错误码 | 归属通用码 | 含义 | 示例命令 | 对应退出码 |
+|---|---|---|---|---|
+| `cycle_gate_blocked` | `precondition_blocked` | 创作周期阶段推进门禁未满足（阶段前置条件/终检 FAIL）。 | `novel cycle advance --to <phase>` 门禁不满足 | `3` |
+| `final_check_not_in_phase` | `precondition_blocked` | 终检仅可在封典（finalization）阶段执行。 | `novel cycle final-check` 于非封典阶段 | `3` |
+
+> 创作周期阶段非法推进（跳步/回退/同阶段/终态再推进）复用 `invalid_state_transition`（`precondition` 类别，V2 退出码 3）。契约测试见 `contracts/cli/contract-tests/cycle_contract_test.rs`。
+
+### 撞极检测细分错误码（verify boundary）
+
+以下 1 个错误码已在实现层 `ErrorCode` enum 注册（含 `as_str()` 输出），退出码复用既有通用类别（`precondition` 派生 `3`），不新增退出码：
+
+| 细分错误码 | 归属通用码 | 含义 | 示例命令 | 对应退出码 |
+|---|---|---|---|---|
+| `boundary_collision` | `precondition_blocked` | 存在撞极：绑定当前正文 hash 的 hard 约束违反（`rule_checks` 中 `severity='hard'` 且 `passed=0`）。 | `novel verify boundary` 检出撞极 | `3` |
+
+> `novel verify boundary` 的 hard 违规错误对象 `details` 承载完整撞极检测报告（结构同 `json-schemas/verify-boundary.schema.json`），与成功路径报告同构；未检四极边界（hard 约束无当前 hash 检查）仅列入报告、不阻断（退出码仍 0）。`novel verify convergence`（收束遥测）只读、永远退出码 0，不新增错误码。契约测试见 `contracts/cli/contract-tests/verify_boundary_convergence_test.rs`。
+
 ### 命令场景复用（归档与导出）
 
 `novel export volume/chapter/full` 与 `novel verify integrity` 不新增错误码字符串，全部复用 §A 既有码：
@@ -157,6 +222,11 @@
 | `novel verify integrity` | `state_conflict` | 状态不一致：stale 裁决、归档卷内非 approved 章节（退出码 5） |
 | `novel verify integrity` | `not_found` | 悬空引用（退出码 70） |
 | `novel verify integrity` | `storage` | 内部错误（退出码 70） |
+| `novel verify boundary` | `world_not_initialized` | 世界未初始化（退出码 3） |
+| `novel verify boundary` | `boundary_collision` | 存在撞极（退出码 3） |
+| `novel verify boundary` | `storage` | 内部错误（退出码 70） |
+| `novel verify convergence` | `world_not_initialized` | 世界未初始化（退出码 3） |
+| `novel verify convergence` | `storage` | 内部错误（退出码 70） |
 
 > 导出与验证命令的 hard 阻断统一复用既有错误码集合，外部消费者据错误码区分"未初始化 / 不存在 / 外部修改 / 状态不一致 / 悬空引用"等场景。
 

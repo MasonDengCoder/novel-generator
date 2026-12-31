@@ -546,13 +546,250 @@ Schema: `json-schemas/verify-integrity.schema.json`
 - `stateConsistency.inconsistencies`：不一致项（`type` + 相关实体 ID 与状态/hash）。`type` 取值如 `stale_verdict`（裁决绑定旧 hash）、`archived_volume_has_non_approved_chapter`（归档卷内含非 approved 章节）。
 - 任一分项 `passed=false` 即非零退出：取最严重的一项作为进程退出码（hash 失配 21、正文缺失 11、引用悬空 70、状态不一致 5）。
 
-## 8. 其他命令族输出结构
+### 7.5 `novel verify boundary --json`
+
+Schema: `json-schemas/verify-boundary.schema.json`
+
+```json
+{
+  "schemaVersion": "<string>",
+  "verifiedAt": "<ISO8601 timestamp>",
+  "passed": <boolean>,
+  "collisions": [
+    {
+      "chapterId": "<string>",
+      "constraintType": "<string>",
+      "constraintScope": "<string>",
+      "constraintName": "<string>",
+      "description": "<string|null>",
+      "location": "<string|null>"
+    }
+  ],
+  "uncheckedBoundaries": [
+    {
+      "constraintType": "<string>",
+      "constraintScope": "<string>",
+      "constraintName": "<string>",
+      "content": "<string>"
+    }
+  ]
+}
+```
+
+字段说明：
+
+- `passed`：无撞极时为 `true`（未检四极边界不阻断）。
+- `collisions`：撞极点——绑定当前正文 hash 的 `severity='hard'` 且 `passed=0` 规则检查结果（`chapterId` + 约束引用 + 可选 `description`/`location`）。
+- `uncheckedBoundaries`：未检四极边界——`severity='hard'` 约束尚无任何章节针对当前 hash 的检查结果（`constraintType`/`constraintScope`/`constraintName` + `content`）。
+- 撞极存在时 hard 违规（退出码 3，错误码 `boundary_collision`）：stdout 只输出结构化错误对象，`details` 承载完整报告（同成功路径结构）。
+
+### 7.6 `novel verify convergence --json`
+
+Schema: `json-schemas/verify-convergence.schema.json`
+
+```json
+{
+  "schemaVersion": "<string>",
+  "verifiedAt": "<ISO8601 timestamp>",
+  "volumes": [
+    {
+      "volumeId": <integer>,
+      "name": "<string>",
+      "status": "<active|sealing|sealed|archived>",
+      "mainplot": { "achieved": <integer>, "total": <integer> },
+      "mandatoryGoals": { "achieved": <integer>, "total": <integer> },
+      "chapters": { "achieved": <integer>, "total": <integer> },
+      "threads": { "achieved": <integer>, "total": <integer> },
+      "events": { "achieved": <integer>, "total": <integer> },
+      "sideplots": { "achieved": <integer>, "total": <integer> },
+      "emergences": { "achieved": <integer>, "total": <integer> },
+      "convergenceRatio": <number>
+    }
+  ]
+}
+```
+
+字段说明：
+
+- `volumes`：逐卷收束遥测（按 `volume_order` 升序）。空世界 `volumes: []`，退出码 0。
+- 各 `*Progress` 对象：`achieved` 为已收束/达成计数，`total` 为总数（主线节点 `achieved=1`；必达目标对应主线节点 `achieved=1`；章节 `approved`；线索 `resolved`；事件 `resolved/deferred/converted/failed`；旁门 `payoff/closed`；涌现 `archived`）。
+- `convergenceRatio`：主线收敛比 = `mainplot.achieved / mainplot.total`（`total=0` 时为 `0.0`），保留 4 位小数。
+- 遥测只读、永远退出码 0；强制收束门禁仍在 `volume seal` 与 `cycle final-check`。
+
+## 8. 读取/导入/视图 JSON Output
+
+### 8.1 `novel verdict get --json`
+
+Schema: `json-schemas/verdict-get.schema.json`
+
+```json
+{
+  "schemaVersion": "<string>",
+  "id": <integer>,
+  "chapterId": "<string>",
+  "verdictType": "<string>",
+  "nodeId": "<string>",
+  "achieved": <0|1>,
+  "contentHash": "<string>",
+  "createdAt": "<ISO8601 timestamp>"
+}
+```
+
+字段说明：
+
+- 按复合定位键 `(chapterId, verdictType='mainplot-landing', nodeId)` 精确查询；不存在返回退出码 6（`verdict_not_found`）。
+- `id` 为裁决整数主键；`achieved` 为 `0`（未达成）/`1`（已达成）。
+
+### 8.2 `novel verdict list --json`
+
+Schema: `json-schemas/verdict-list.schema.json`
+
+```json
+{
+  "schemaVersion": "<string>",
+  "verdicts": [
+    {
+      "id": <integer>,
+      "chapterId": "<string>",
+      "verdictType": "<string>",
+      "nodeId": "<string>",
+      "achieved": <0|1>,
+      "contentHash": "<string>",
+      "createdAt": "<ISO8601 timestamp>"
+    }
+  ],
+  "total": <integer>
+}
+```
+
+字段说明：
+
+- `verdicts` 按 `createdAt` 升序；缺省全量，`--chapter-id` 时按章节过滤（章节不存在返回 `chapter_not_found`）。
+- `total` 为返回条数。
+
+### 8.3 `novel setting import --json`
+
+Schema: `json-schemas/setting-import.schema.json`
+
+```json
+{
+  "schemaVersion": "<string>",
+  "imported": [
+    { "name": "<string>", "value": "<string>", "createdAt": "<ISO8601 timestamp>" }
+  ],
+  "total": <integer>
+}
+```
+
+字段说明：
+
+- `imported` 为本次 UPSERT 的配置项（含本次写入时间戳）；同名覆盖后仍计入 `imported`。
+- `total` 为 `imported` 条数。整批事务原子提交。
+
+### 8.4 `novel constraint import --json`
+
+Schema: `json-schemas/constraint-import.schema.json`
+
+```json
+{
+  "schemaVersion": "<string>",
+  "imported": ["<type>:<scope>:<name>", ...],
+  "skipped": ["<type>:<scope>:<name>", ...],
+  "importedCount": <integer>,
+  "skippedCount": <integer>
+}
+```
+
+字段说明：
+
+- `imported` 为本次新增的约束键数组（`type:scope:name`）；`skipped` 为因复合主键冲突跳过的键数组（幂等）。
+- 整批事务提交，冲突跳过非致命；非法枚举/空字段返回退出码 2。
+
+### 8.5 `novel view summary --json`
+
+Schema: `json-schemas/view-summary.schema.json`
+
+```json
+{
+  "schemaVersion": "<string>",
+  "counts": {
+    "volume": <integer>, "chapter": <integer>, "thread": <integer>,
+    "event": <integer>, "section": <integer>, "character": <integer>,
+    "sideplot": <integer>, "emergence": <integer>, "mainplotNode": <integer>,
+    "verdict": <integer>, "constraint": <integer>, "setting": <integer>,
+    "residue": <integer>, "phaseLog": <integer>, "ruleCheck": <integer>
+  },
+  "statuses": {
+    "chapter": { "<status>": <integer>, ... },
+    "volume": { "<status>": <integer>, ... },
+    "thread": { "<status>": <integer>, ... },
+    "event": { "<status>": <integer>, ... },
+    "emergence": { "<status>": <integer>, ... },
+    "sideplot": { "<status>": <integer>, ... }
+  }
+}
+```
+
+字段说明：
+
+- `counts`：15 类实体计数；`statuses`：六类实体「状态名 → 计数」分布对象。
+- 只读遥测，永远退出码 0（空世界全零计数）。
+
+### 8.6 `novel view entity --json`
+
+Schema: `json-schemas/view-entity.schema.json`
+
+```json
+{
+  "schemaVersion": "<string>",
+  "entityType": "<string>",
+  "id": "<string>",
+  "node": { "id": "<string>", "entityType": "<string>", "label": "<string>", "status": "<string|null>" },
+  "relationships": [
+    { "source": "<string>", "target": "<string>", "relation": "<string>" }
+  ]
+}
+```
+
+字段说明：
+
+- `node` 为统一图节点形态；`relationships` 为该实体作为源或目标的所有有向边。
+- 实体不存在返回对应类型 `*_not_found`（退出码 6）；类型非受控枚举返回退出码 2。
+
+### 8.7 `novel view graph --json`
+
+Schema: `json-schemas/view-graph.schema.json`
+
+```json
+{
+  "schemaVersion": "<string>",
+  "nodes": [
+    { "id": "<string>", "entityType": "<string>", "label": "<string>", "status": "<string|null>" }
+  ],
+  "edges": [
+    { "source": "<string>", "target": "<string>", "relation": "<string>" }
+  ]
+}
+```
+
+字段说明：
+
+- `nodes` 覆盖 9 类叙事实体；卷 id 为整数转字符串。
+- `edges` 为有向关系，`relation` ∈ `belongs_to`/`bound_to`/`discovered_in`/`binds_mainplot`/`hits_beat`/`lands_on`。
+- settings/constraints/verdicts 等元数据实体不入图（sourceRefs 见 `entity-ids-sourcerefs.md`）。
+
+## 9. 其他命令族输出结构
 
 以下命令族的 `--json` 输出结构未在本文件 inline，字段定义与 schema 见：
 
 - **mainplot node**（create/list/get/update）：`commands.md` 各条目字段表 + `json-schemas/mainplot-node.schema.json`、`mainplot-node-list.schema.json`
 - **thread**（create/bind/list/query/update）：`commands.md` 各条目 + `json-schemas/thread.schema.json`、`thread-list.schema.json`、`thread-binding-list.schema.json`
 - **emergence**（create/rate/decide/execute/archive/list/get）：`commands.md` 各条目 + `json-schemas/emergence.schema.json`、`emergence-list.schema.json`
-- **verdict**（set-mainplot-landing）：`commands.md` 条目 + `json-schemas/verdict.schema.json`
+- **event**（create/get/list/update/status）：`commands.md` 各条目 + `json-schemas/event.schema.json`、`event-list.schema.json`
+- **section**（create/get/list）：`commands.md` 各条目 + `json-schemas/section.schema.json`、`section-list.schema.json`
+- **character**（create/get/list/update/status/snapshot）：`commands.md` 各条目 + `json-schemas/character.schema.json`、`character-list.schema.json`
+- **sideplot**（create/get/list/update/status）：`commands.md` 各条目 + `json-schemas/sideplot.schema.json`、`sideplot-list.schema.json`
+- **cycle**（status/advance/final-check）：`commands.md` 各条目 + `json-schemas/cycle-status.schema.json`、`cycle-final-check.schema.json`
+- **verdict**（set-mainplot-landing/get/list）：`commands.md` 条目 + `json-schemas/verdict.schema.json`、`verdict-get.schema.json`、`verdict-list.schema.json`
 
 > 这些族与 §5–§7 遵循同一 JSON 纯净性（§1）、schemaVersion（§2）、错误对象（§3）约定；字段级结构以 `commands.md` + `json-schemas/` 为准，golden 见 `examples/`。

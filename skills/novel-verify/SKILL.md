@@ -1,6 +1,6 @@
 ---
 name: novel-verify
-description: 当需要验证某一章是否满足创作约束、是否达成主线落地时使用——通过 novel CLI 独立执行规则检查（constraint check）与主线落地裁决（verdict），绑定写入时刻正文 content_hash，并可用 verify integrity 做世界级完整性校验
+description: 当需要验证某一章是否满足创作约束、是否达成主线落地时使用——通过 novel CLI 独立执行规则检查（constraint check）与主线落地裁决（verdict），绑定写入时刻正文 content_hash，并可用 verify integrity/boundary/convergence 做世界级完整性校验、撞极检测与收束遥测
 ---
 
 # novel-verify — 章节验证与裁决（verifier 角色）
@@ -15,7 +15,7 @@ verifier 角色独立于 writer，负责：对章节正文执行确定性规则�
 
 - writer 写完/改完正文后，需要规则检查与主线落地裁决。
 - 进入 `review`/`approved` 前，需要确认裁决 `achieved=1` 且无 hard 违规。
-- 需要世界级完整性校验（hash/引用/状态一致性）。
+- 需要世界级完整性校验（hash/引用/状态一致性）、撞极检测或收束遥测。
 
 ## 先决条件
 
@@ -32,6 +32,8 @@ verifier 角色独立于 writer，负责：对章节正文执行确定性规则�
 | 写主线落地裁决 | `novel verdict set-mainplot-landing <chapter-id> --node-id <id> --achieved <0\|1> [--json]` |
 | 置主线节点达成标记 | `novel mainplot node update <node-id> --achieved <0\|1>` |
 | 世界完整性校验 | `novel verify integrity [--json]` |
+| 撞极检测 | `novel verify boundary [--json]` |
+| 收束遥测 | `novel verify convergence [--json]` |
 
 运行 `novel <cmd> --help` 查看完整参数。
 
@@ -59,6 +61,8 @@ verifier 角色独立于 writer，负责：对章节正文执行确定性规则�
 3. **主线落地裁决**：`novel verdict set-mainplot-landing <chapter-id> --node-id <id> --achieved <0|1> --json`。裁决自动绑定当前 `content_hash`；同一节点重复写为 UPSERT 覆盖。
 4. **置节点达成标记**：若落地节点需计入卷目标/封卷门禁（本项目 beat 节点均为必达目标），另跑 `novel mainplot node update <node-id> --achieved 1`。裁决与节点标记是两条独立写入：前者满足章节 `review` 门禁，后者满足卷目标达成/封卷门禁，两者都要写。
 5. **完整性校验（可选/收束前）**：`novel verify integrity --json`，检查 hash/引用/状态一致性；任一 hard 违规非零退出，`details` 承载完整失败报告。
+6. **撞极检测（可选）**：`novel verify boundary --json`，全库扫描绑定当前正文 hash 的 hard 约束违反；撞极存在时退出码 3（`boundary_collision`），`details` 承载撞极清单；未检四极边界仅列入报告。
+7. **收束遥测（可选）**：`novel verify convergence --json`，只读输出逐卷主线收敛进度（永远退出码 0），供封卷/封典前评估收束程度。
 
 ## 硬规则
 

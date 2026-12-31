@@ -152,6 +152,15 @@
 | `3` | 世界未初始化 |
 | `70` | 内部/存储错误 |
 
+### `novel setting import`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功导入配置项（UPSERT） |
+| `2` | 参数错误：`--input` 缺失/文件不存在，或输入 JSON 非法/形状错误/`name` 为空 |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `70` | 内部/存储错误（`storage`） |
+
 ### `novel constraint define`
 
 | 退出码 | 场景 |
@@ -205,6 +214,15 @@
 | `5` | `--verify-hash` 启用且存在 stale 检查结果 |
 | `6` | 章节不存在 |
 | `70` | 内部/存储错误 |
+
+### `novel constraint import`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功导入约束（冲突跳过计入 `skipped`） |
+| `2` | 参数错误：`--input` 缺失/文件不存在，或输入 JSON 非法/枚举非法/name·scope·content 为空 |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `70` | 内部/存储错误（`storage`） |
 
 ### `novel chapter create`
 
@@ -290,6 +308,47 @@
 
 > 预算超限（P0/P1_min 超预算）是"可恢复前置阻断"：退出码复用 3（前置条件阻断类别），错误码用细分 `context_budget_exceeded` 区分场景（与 `world_not_initialized` 等同属 `precondition_blocked` 通用码的细分码）。不新增退出码数值，避免扩大 §A 退出码集合。外部消费者据错误码区分"硬前置阻断"与"预算不足可恢复（调高预算或拆章）"。
 
+### `novel residue write`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功写入残余或标记为空 |
+| `2` | `<chapter-id>` 缺失，或 `--content`/`--empty` 均缺/同时出现（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`）；章节已 approved 或卷已归档（`precondition_blocked`） |
+| `6` | 章节不存在（`chapter_not_found`）；`--content` 文件不存在（`file_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel residue get`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功读取残余 |
+| `2` | `<chapter-id>` 缺失（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `5` | 残余文件被外部修改（`content_modified_externally`） |
+| `6` | 章节不存在（`chapter_not_found`）；无残余记录（`residue_not_found`）；残余文件缺失（`file_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel phase-log add`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功新增四相日志 |
+| `2` | `<chapter-id>`/`--phase`/`--dimension`/`--note` 缺失，或维度非法（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`）；卷已归档（`precondition_blocked`） |
+| `6` | 章节不存在（`chapter_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel phase-log list`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功列出（无日志时为空列表） |
+| `2` | `<chapter-id>` 缺失（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `6` | 章节不存在（`chapter_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
 ### `novel verdict set-mainplot-landing`
 
 | 退出码 | 场景 |
@@ -300,6 +359,26 @@
 | `20` | 章节不存在 |
 | `21` | 内容已被外部修改（hash mismatch） |
 | `70` | 内部/存储错误 |
+
+### `novel verdict get`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功查询裁决 |
+| `2` | 参数错误：`<chapter-id>` 或 `--node-id` 缺失 |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `6` | 裁决不存在（`verdict_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel verdict list`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功列出裁决（含空列表） |
+| `2` | 参数错误 |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `6` | `--chapter-id` 指定章节不存在（`chapter_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
 
 ## Volume Management Commands
 
@@ -496,7 +575,7 @@
 | 退出码 | 场景 |
 |---|---|
 | `0` | 成功评分 |
-| `2` | `<emergence-id>`、`--rating` 或 `--reason` 缺失/非法 |
+| `2` | `<emergence-id>` 缺失，或四维度（`--impact`/`--coherence`/`--cost`/`--urgency`）缺失/任一评分越界 |
 | `3` | 世界未初始化 |
 | `41` | 非法状态转换：当前状态不是 `pending` |
 | `45` | 涌现不存在 |
@@ -508,7 +587,7 @@
 |---|---|
 | `0` | 成功决策 |
 | `2` | `<emergence-id>`、`--decision` 或 `--reason` 缺失/非法 |
-| `3` | 世界未初始化 |
+| `3` | 世界未初始化，或评分四维度不完整（`emergence_rating_incomplete`） |
 | `41` | 非法状态转换：当前状态不是 `rated` |
 | `45` | 涌现不存在 |
 | `70` | 内部/存储错误 |
@@ -557,6 +636,237 @@
 | `45` | 涌现不存在 |
 | `70` | 内部/存储错误 |
 
+## Event & Section Commands
+
+### `novel event create`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功创建事件 |
+| `2` | `<volume-id>`/`--title` 缺失（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`）；卷非 active（`volume_already_sealed`/`volume_already_archived`） |
+| `6` | 卷不存在（`volume_not_found`） |
+| `6` | 主线节点不存在（`mainplot_node_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel event get`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功输出事件详情 |
+| `2` | `<event-id>` 缺失（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `6` | 事件不存在（`event_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel event list`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功列出（无事件时为空列表） |
+| `2` | `<volume-id>` 缺失或状态非法（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `6` | 卷不存在（`volume_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel event update`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功更新事件字段 |
+| `2` | `<event-id>` 缺失或未提供任何字段（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`）；所属卷 archived（`volume_already_archived`） |
+| `6` | 事件不存在（`event_not_found`） |
+| `3` | 终态事件不可更新（`invalid_state_transition`） |
+| `6` | 主线节点不存在（`mainplot_node_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel event status`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功推进事件状态 |
+| `2` | `<event-id>`/`--to` 缺失，或状态非法，或非 deferred/converted 提供 `--follow-up`（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`）；deferred/converted 缺 `--follow-up`（`event_follow_up_required`）；所属卷 archived（`volume_already_archived`） |
+| `6` | 事件不存在（`event_not_found`） |
+| `3` | 非法状态转换（`invalid_state_transition`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel section create`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功创建小节 |
+| `2` | `--event`/`--title` 缺失（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`）；事件所属卷非 active（`volume_already_sealed`/`volume_already_archived`） |
+| `6` | 事件不存在（`event_not_found`） |
+| `6` | 主线节拍不存在（`mainplot_node_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel section get`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功输出小节详情 |
+| `2` | `<section-id>` 缺失（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `6` | 小节不存在（`section_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel section list`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功列出（无小节时为空列表） |
+| `2` | 参数非法（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `6` | 事件不存在（`event_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+## Character Commands
+
+### `novel character create`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功创建角色 |
+| `2` | `<volume-id>`/`--name` 缺失，或活跃状态非法（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`）；卷非 active（`volume_already_sealed`/`volume_already_archived`） |
+| `6` | 卷不存在（`volume_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel character get`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功输出角色详情 |
+| `2` | `<character-id>` 缺失（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `6` | 角色不存在（`character_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel character list`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功列出（无角色时为空列表） |
+| `2` | 活跃状态非法（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `6` | 卷不存在（`volume_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel character update`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功更新角色字段 |
+| `2` | `<character-id>` 缺失或未提供任何字段（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`）；所属卷 archived（`volume_already_archived`）；迁入目标卷非 active（`volume_already_sealed`/`volume_already_archived`） |
+| `6` | 角色不存在（`character_not_found`）；迁入目标卷不存在（`volume_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel character status`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功推进角色活跃状态 |
+| `2` | `<character-id>`/`--to` 缺失，或状态非法（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`）；所属卷 archived（`volume_already_archived`） |
+| `6` | 角色不存在（`character_not_found`） |
+| `3` | 同状态转换（`invalid_state_transition`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel character snapshot`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功登记快照 |
+| `2` | `<character-id>`/`--kind`/`--content` 缺失，或 kind 非法（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`）；所属卷 archived（`volume_already_archived`）；active 角色 `--reactivation`（`invalid_state_transition`） |
+| `6` | 角色不存在（`character_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+## Sideplot Commands
+
+### `novel sideplot create`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功创建旁门 |
+| `2` | `<volume-id>`/`--kind`/`--title` 缺失，或种类非法（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`）；卷非 active（`volume_already_sealed`/`volume_already_archived`） |
+| `6` | 卷不存在（`volume_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel sideplot get`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功输出旁门详情 |
+| `2` | `<sideplot-id>` 缺失（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `6` | 旁门不存在（`sideplot_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel sideplot list`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功列出（无旁门时为空列表） |
+| `2` | 种类/状态非法（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `6` | 卷不存在（`volume_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel sideplot update`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功更新旁门字段 |
+| `2` | `<sideplot-id>` 缺失或未提供任何字段（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`）；终态旁门不可更新（`invalid_state_transition`）；所属卷 archived（`volume_already_archived`） |
+| `6` | 旁门不存在（`sideplot_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel sideplot status`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功推进旁门状态 |
+| `2` | `<sideplot-id>`/`--to` 缺失，或状态非法（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`）；非法转换/同状态/终态再转换（`invalid_state_transition`）；所属卷 archived（`volume_already_archived`） |
+| `6` | 旁门不存在（`sideplot_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+## Cycle Commands
+
+### `novel cycle status`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功输出创作周期阶段 |
+| `2` | 未知子命令（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel cycle advance`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功推进阶段 |
+| `2` | `--to` 缺失或阶段非法（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`）；跳步/回退/同阶段（`invalid_state_transition`）；阶段门禁未满足（`cycle_gate_blocked`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel cycle final-check`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功执行终检（含 `passed=false` 的只读结果） |
+| `2` | 未知子命令（`usage`） |
+| `3` | 世界未初始化（`world_not_initialized`）；非封典阶段（`final_check_not_in_phase`） |
+| `70` | 内部/存储错误（`storage`） |
+
 ## Export & Verify Commands
 
 ### `novel export volume`
@@ -601,3 +911,51 @@
 | `11` | 正文文件缺失（`file_not_found`） |
 | `21` | hash mismatch（`content_modified_externally`） |
 | `70` | 悬空引用（`not_found`）或内部/存储错误（`storage`） |
+
+### `novel verify boundary`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 无撞极（未检四极边界仅列入报告，不阻断） |
+| `2` | 参数错误 |
+| `3` | 世界未初始化（`world_not_initialized`）或存在撞极（`boundary_collision`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel verify convergence`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 遥测成功（空世界亦返回 0，`volumes: []`） |
+| `2` | 参数错误 |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `70` | 内部/存储错误（`storage`） |
+
+## View Commands
+
+### `novel view summary`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 汇总成功（空世界亦返回 0，全零计数） |
+| `2` | 参数错误 |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel view entity`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功解析实体并返回邻域 |
+| `2` | 参数错误：`<entity-type>` 非受控枚举或 `<id>` 缺失 |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `6` | 实体不存在（按类型返回对应 `*_not_found`） |
+| `70` | 内部/存储错误（`storage`） |
+
+### `novel view graph`
+
+| 退出码 | 场景 |
+|---|---|
+| `0` | 成功输出关系图（空世界返回 `nodes: []`、`edges: []`） |
+| `2` | 参数错误 |
+| `3` | 世界未初始化（`world_not_initialized`） |
+| `70` | 内部/存储错误（`storage`） |

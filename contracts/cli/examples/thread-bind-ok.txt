@@ -1,7 +1,7 @@
 $ novel thread create 1 --name "revenge-arc" --description "Protagonist seeks revenge" --json
 
 {
-  "schemaVersion": "9",
+  "schemaVersion": "15",
   "id": "th-1-1",
   "volumeId": 1,
   "name": "revenge-arc",
@@ -18,7 +18,7 @@ $ novel thread bind th-1-1 --chapter chapter-001 --type develop --note "Key deve
 $ novel thread query --chapter chapter-001 --json
 
 {
-  "schemaVersion": "9",
+  "schemaVersion": "15",
   "bindings": [
     {
       "threadId": "th-1-1",

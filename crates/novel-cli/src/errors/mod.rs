@@ -150,14 +150,14 @@ pub enum ErrorCode {
     CharacterNotFound,
     #[strum(serialize = "sideplot_not_found")]
     SideplotNotFound,
+    #[strum(serialize = "verdict_not_found")]
+    VerdictNotFound,
     #[strum(serialize = "cycle_gate_blocked")]
     CycleGateBlocked,
     #[strum(serialize = "final_check_not_in_phase")]
     FinalCheckNotInPhase,
     #[strum(serialize = "boundary_collision")]
     BoundaryCollision,
-    #[strum(serialize = "verdict_not_found")]
-    VerdictNotFound,
     #[strum(serialize = "context_budget_exceeded")]
     ContextBudgetExceeded,
     /// 状态冲突（退出码 5）：状态不一致或版本冲突。
@@ -556,6 +556,14 @@ impl CliError {
         }
     }
 
+    pub fn verdict_not_found(msg: impl Into<String>) -> Self {
+        Self::NotFound {
+            message: msg.into(),
+            suggestion: Some("使用 `novel verdict list` 查看所有已记录裁决，或核对章节 ID 与主线节点 ID。".to_string()),
+            code: ErrorCode::VerdictNotFound,
+        }
+    }
+
     pub fn cycle_gate_blocked(msg: impl Into<String>) -> Self {
         Self::PreconditionBlocked {
             message: msg.into(),
@@ -585,14 +593,6 @@ impl CliError {
             exit_code: ExitCode::PreconditionBlocked,
             code: ErrorCode::BoundaryCollision,
             details,
-        }
-    }
-
-    pub fn verdict_not_found(msg: impl Into<String>) -> Self {
-        Self::NotFound {
-            message: msg.into(),
-            suggestion: Some("使用 `novel verdict list` 查看所有已记录裁决，或核对章节 ID 与主线节点 ID。".to_string()),
-            code: ErrorCode::VerdictNotFound,
         }
     }
 

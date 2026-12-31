@@ -4,16 +4,25 @@
 | 测试文件 | 生成源 | Cargo [[test]] 注册 |
 |---|---|---|
 | `chapter_context_commands.rs` | 手写 | ✓ |
+| `character_contract_test.rs` | 手写 | ✓ |
 | `constraint_commands.rs` | 手写 | ✓ |
 | `contract_constraint_check.rs` | 手写 | ✓ |
+| `cycle_contract_test.rs` | 手写 | ✓ |
 | `e2e.rs` | 手写 | ✓ |
 | `emergence_contract_test.rs` | 手写 | ✓ |
+| `event_contract_test.rs` | 手写 | ✓ |
 | `export_commands.rs` | 手写 | ✓ |
 | `mainplot_contract_test.rs` | 手写 | ✓ |
+| `phase_log_contract_test.rs` | 手写 | ✓ |
+| `residue_contract_test.rs` | 手写 | ✓ |
+| `section_contract_test.rs` | 手写 | ✓ |
 | `setting_commands.rs` | 手写 | ✓ |
+| `sideplot_contract_test.rs` | 手写 | ✓ |
 | `state_transition.rs` | 手写 | ✓ |
 | `thread_contract_test.rs` | 手写 | ✓ |
 | `verdict.rs` | 手写 | ✓ |
+| `m8_read_import_view_test.rs` | 手写 | ✓ |
+| `verify_boundary_convergence_test.rs` | 手写 | ✓ |
 | `verify_commands.rs` | 手写 | ✓ |
 | `volume_commands.rs` | 手写 | ✓ |
 

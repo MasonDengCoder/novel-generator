@@ -251,16 +251,6 @@ impl ErrorCatalog {
             },
         },
         ErrorEntry {
-            id: "residue_not_found",
-            category: ErrorCategory::NotFound,
-            message_hint: "该章节尚无残余记录。",
-            retryable: false,
-            details: &DetailSpec {
-                schema_name: "error-details-not-found",
-                fields: &["entity_type", "entity_id"],
-            },
-        },
-        ErrorEntry {
             id: "event_follow_up_required",
             category: ErrorCategory::Precondition,
             message_hint: "事件收束为 deferred/converted 时必须绑定后续去向。",
@@ -268,46 +258,6 @@ impl ErrorCatalog {
             details: &DetailSpec {
                 schema_name: "error-details-precondition",
                 fields: &["required_state", "actual_state"],
-            },
-        },
-        ErrorEntry {
-            id: "event_not_found",
-            category: ErrorCategory::NotFound,
-            message_hint: "事件不存在。",
-            retryable: false,
-            details: &DetailSpec {
-                schema_name: "error-details-not-found",
-                fields: &["entity_type", "entity_id"],
-            },
-        },
-        ErrorEntry {
-            id: "section_not_found",
-            category: ErrorCategory::NotFound,
-            message_hint: "小节不存在。",
-            retryable: false,
-            details: &DetailSpec {
-                schema_name: "error-details-not-found",
-                fields: &["entity_type", "entity_id"],
-            },
-        },
-        ErrorEntry {
-            id: "character_not_found",
-            category: ErrorCategory::NotFound,
-            message_hint: "角色不存在。",
-            retryable: false,
-            details: &DetailSpec {
-                schema_name: "error-details-not-found",
-                fields: &["entity_type", "entity_id"],
-            },
-        },
-        ErrorEntry {
-            id: "sideplot_not_found",
-            category: ErrorCategory::NotFound,
-            message_hint: "旁门不存在或不属于本卷。",
-            retryable: false,
-            details: &DetailSpec {
-                schema_name: "error-details-not-found",
-                fields: &["entity_type", "entity_id"],
             },
         },
         ErrorEntry {
@@ -341,9 +291,9 @@ impl ErrorCatalog {
             },
         },
         ErrorEntry {
-            id: "verdict_not_found",
+            id: "residue_not_found",
             category: ErrorCategory::NotFound,
-            message_hint: "裁决不存在。",
+            message_hint: "该章节尚无残余记录。",
             retryable: false,
             details: &DetailSpec {
                 schema_name: "error-details-not-found",
@@ -537,6 +487,56 @@ impl ErrorCatalog {
             id: "emergence_not_found",
             category: ErrorCategory::NotFound,
             message_hint: "涌现不存在。",
+            retryable: false,
+            details: &DetailSpec {
+                schema_name: "error-details-not-found",
+                fields: &["entity_type", "entity_id"],
+            },
+        },
+        ErrorEntry {
+            id: "event_not_found",
+            category: ErrorCategory::NotFound,
+            message_hint: "事件不存在。",
+            retryable: false,
+            details: &DetailSpec {
+                schema_name: "error-details-not-found",
+                fields: &["entity_type", "entity_id"],
+            },
+        },
+        ErrorEntry {
+            id: "section_not_found",
+            category: ErrorCategory::NotFound,
+            message_hint: "小节不存在。",
+            retryable: false,
+            details: &DetailSpec {
+                schema_name: "error-details-not-found",
+                fields: &["entity_type", "entity_id"],
+            },
+        },
+        ErrorEntry {
+            id: "character_not_found",
+            category: ErrorCategory::NotFound,
+            message_hint: "角色不存在。",
+            retryable: false,
+            details: &DetailSpec {
+                schema_name: "error-details-not-found",
+                fields: &["entity_type", "entity_id"],
+            },
+        },
+        ErrorEntry {
+            id: "sideplot_not_found",
+            category: ErrorCategory::NotFound,
+            message_hint: "旁门不存在或不属于本卷。",
+            retryable: false,
+            details: &DetailSpec {
+                schema_name: "error-details-not-found",
+                fields: &["entity_type", "entity_id"],
+            },
+        },
+        ErrorEntry {
+            id: "verdict_not_found",
+            category: ErrorCategory::NotFound,
+            message_hint: "裁决不存在。",
             retryable: false,
             details: &DetailSpec {
                 schema_name: "error-details-not-found",

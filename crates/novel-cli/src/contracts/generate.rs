@@ -436,7 +436,7 @@ mod tests {
     fn manifest_covers_all_leaf_commands() {
         let manifest = build_manifest();
         assert_eq!(manifest.command_count, register_contracts().len());
-        assert_eq!(manifest.command_count, 46);
+        assert_eq!(manifest.command_count, 81);
         // 每个注册表命令都在清单中，且无重复 command_path。
         let mut paths: Vec<&str> = manifest
             .commands
@@ -469,7 +469,7 @@ mod tests {
         }
     }
 
-    /// Markdown 参考覆盖全部 46 条命令路径。
+    /// Markdown 参考覆盖全部 81 条命令路径。
     #[test]
     fn markdown_contains_all_commands() {
         let manifest = build_manifest();

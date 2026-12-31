@@ -18,6 +18,15 @@
 | `mainplot_contract_test.rs` | `novel mainplot node create/list/get` | ✅ **通过** | 命运编织：JSON schema、ID 格式 `mp-<vol>-<seq>`、not_found 错误对象（5 个测试） |
 | `thread_contract_test.rs` | `novel thread create/bind/list/query` | ✅ **通过** | 命运编织：JSON schema、name_conflict/not_found/binding_already_exists 错误对象（5 个测试） |
 | `emergence_contract_test.rs` | `novel emergence create/rate/decide/execute/archive/list/get` | ✅ **通过** | 命运编织：JSON schema、invalid_state_transition/not_found/archived 错误对象、生命周期字段演化（6 个测试） |
+| `residue_contract_test.rs` | `novel residue write/get` | ✅ **通过** | 残余：write --empty/--content、get、residue_not_found 错误对象（4 个测试） |
+| `phase_log_contract_test.rs` | `novel phase-log add/list` | ✅ **通过** | 四相日志：add、list、维度非法 usage、空列表（3 个测试） |
+| `event_contract_test.rs` | `novel event create/get/list/update/status` | ✅ **通过** | 事件：JSON schema、状态机、deferred/converted 绑定 follow-up、event_not_found（6 个测试） |
+| `section_contract_test.rs` | `novel section create/get/list` | ✅ **通过** | 小节：JSON schema、按事件过滤、section_not_found、event_not_found（4 个测试） |
+| `character_contract_test.rs` | `novel character create/get/list/update/status/snapshot` | ✅ **通过** | 角色：JSON schema、活跃状态机 active↔dormant、重激活快照、character_not_found（6 个测试） |
+| `sideplot_contract_test.rs` | `novel sideplot create/get/list/update/status` | ✅ **通过** | 旁门：JSON schema、状态机 open→planted→advanced→payoff\|closed、终态冻结、sideplot_not_found、事件→旁门引用完整性（7 个测试） |
+| `cycle_contract_test.rs` | `novel cycle status/advance/final-check` | ✅ **通过** | 创作周期：JSON schema、阶段门禁（cycle_gate_blocked）、严格单步（invalid_state_transition）、终检仅封典阶段（final_check_not_in_phase）、完整 happy path 到 complete（5 个测试） |
+| `verify_boundary_convergence_test.rs` | `novel verify boundary/convergence` | ✅ **通过** | 撞极/收束遥测：空世界 passed、撞极（boundary_collision + details）、未检四极边界、空世界遥测、逐卷收敛计数（5 个测试） |
+| `m8_read_import_view_test.rs` | `novel verdict get/list`、`setting/constraint import`、`view summary/entity/graph` | ✅ **通过** | 读取/导入/视图：verdict get（成功 + verdict_not_found）、verdict list（全量/过滤 + chapter_not_found）、setting import（UPSERT + invalid_input）、constraint import（幂等跳过 + 枚举非法）、view summary（计数 + 空世界）、view entity（邻域 + not_found + 非法类型 usage）、view graph（节点 + 边）（14 个测试） |
 | `chapter_context_commands.rs` | `novel chapter context --view` | ✅ **通过** | Chapter Context Packet（2026-07-22）：writer/verifier/repair packet 结构、budget-exceeded（exit 3 `context_budget_exceeded` + partialPacket）、invalid/missing view（exit 2）、chapter_not_found（exit 20）、人读摘要 |
 | `chapter-context.gen.rs`（生成式，位于 `contracts/cli/generated/`） | `novel chapter context --view` | ✅ **通过** | 静态契约测试（由 fixtures 驱动）：15 个测试覆盖三视图/P0P1 装填/诚实省略/budget 超限/invalid view/missing budget/chapter_not_found/world_uninit/hash mismatch |
 | `chapter-lifecycle.gen.rs`（生成式，位于 `contracts/cli/generated/`） | `novel chapter create --volume` | ✅ **通过** | 静态契约测试（由 fixtures 驱动）：6 个测试覆盖 with/without volume/volume_not_found/volume_not_active/world_uninit/non-integer |

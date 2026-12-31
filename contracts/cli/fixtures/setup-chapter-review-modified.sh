@@ -53,6 +53,8 @@ EOF
 # 缺陷3 修复：verdict 现在校验节点存在，先建真实节点 mp-1-001（对齐 3 位补零 ID）。
 "$NOVEL" mainplot node create 1 --title "节点A" --path "$DIR"
 "$NOVEL" verdict set-mainplot-landing chapter-001 --node-id mp-1-001 --achieved 1 --path "$DIR"
+"$NOVEL" residue write chapter-001 --empty --path "$DIR"
+"$NOVEL" phase-log add chapter-001 --phase dwell --dimension mainplot --note "推进主线" --path "$DIR"
 "$NOVEL" chapter status chapter-001 drafting --path "$DIR"
 "$NOVEL" chapter status chapter-001 review --path "$DIR"
 

@@ -34,9 +34,12 @@ sourceRefs 字段中的每个元素是一个实体引用字符串，格式冻结
 | `section` | `sec` | `sec-009` | `section:sec-009` |
 | `event` | `ev` | `ev-011` | `event:ev-011` |
 | `chapter` | `chapter` | `chapter-001` | `chapter:chapter-001` |
-| `residue` | `res` | `res-019` | `residue:res-019` |
+| `residue` | `chapter`（无独立数字 ID，以章节 ID 定位） | `chapter-001` | `residue:chapter-001` |
+| `phase-log` | `ph` | `ph-1` | `phase-log:ph-1` |
 | `thread` | `th` | `th-1-001` | `thread:th-1-001` |
 | `emergence` | `em` | `em-1-1` | `emergence:em-1-1` |
+| `character` | `ch` | `ch-001` | `character:ch-001` |
+| `sideplot` | `sp` | `sp-1-001` | `sideplot:sp-1-001` |
 
 > §A 格式契约规定 `<prefix>-<number>` 形状与前缀表的类型，number 的位数、是否零填充、取值域属 §B 不属 §A。`chapter` 前缀以命令参数 ID 实际形态为准（`chapter-001`），sourceRefs 中 `chapter:chapter-001` 的 entityType 与 prefix 同名属合法（格式为 `<entityType>:<prefix>-<number>`，二者碰巧相同不违反形状契约）。`setting` 与 `constraint` 无数字 ID（settings 是自由 KV、constraints 是复合键），不登记于本数字前缀表，其 sourceRefs 形态见下方"按复合键的字符串引用形态"表。
 

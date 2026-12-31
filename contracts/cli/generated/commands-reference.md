@@ -2,7 +2,7 @@
 
 > 本文件由 `contract-gen markdown` 自动生成，来源：命令契约注册表 + clap 语法树 + ErrorCatalog。
 > 请勿手工编辑；权威语义契约以 `contracts/cli/commands.md` 为准。
-> schemaVersion: contract-manifest/v1 · 命令总数：46
+> schemaVersion: contract-manifest/v1 · 命令总数：81
 
 ## 命令索引
 
@@ -16,8 +16,16 @@
 - [mainplot](#mainplot)
 - [thread](#thread)
 - [emergence](#emergence)
+- [residue](#residue)
+- [phase-log](#phase-log)
+- [event](#event)
+- [section](#section)
+- [character](#character)
+- [sideplot](#sideplot)
+- [cycle](#cycle)
 - [export](#export)
 - [verify](#verify)
+- [view](#view)
 
 ---
 
@@ -137,6 +145,24 @@
 
 **守卫**：（无）
 
+### `novel setting import [OPTIONS]`
+
+从 JSON 文件批量导入配置项（UPSERT 语义，同名覆盖）。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `--input <FILE>` | 是 | 输入 JSON 文件路径（{"settings":[{"name":"...","value":"..."}]}） |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `setting-import`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `invalid_input`（invalid_input，exit 2） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
 ---
 
 ## constraint
@@ -222,6 +248,24 @@
 **输出**：`silent_success` · `json_schema`: `constraint-check-write` · `json_schema`: `constraint-check-list`
 
 **可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `chapter_not_found`（not_found，exit 6） · `content_hash_mismatch`（integrity，exit 5） · `stale_rule_checks`（integrity，exit 5） · `invalid_input`（invalid_input，exit 2） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+### `novel constraint import [OPTIONS]`
+
+从 JSON 文件批量导入约束（幂等：复合主键冲突跳过并计入 skipped）。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `--input <FILE>` | 是 | 输入 JSON 文件路径（{"constraints":[{"constraintType":"...","scope":"...","name":"...","content":"...","severity":"..."}]}） |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `constraint-import`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `invalid_input`（invalid_input，exit 2） · `storage`（internal，exit 70）
 
 **守卫**：（无）
 
@@ -382,6 +426,43 @@
 **可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `chapter_not_found`（not_found，exit 6） · `content_modified_externally`（integrity，exit 5） · `precondition_blocked`（precondition，exit 3） · `storage`（internal，exit 70）
 
 **守卫**：chapter-approval-freeze
+
+### `novel verdict get <CHAPTER-ID> [OPTIONS]`
+
+查询单个主线落地裁决（按章节 ID + 主线节点 ID 复合定位键精确查询）。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<CHAPTER-ID>` | 是 | 章节 ID（如 chapter-001） |
+| `--node-id <ID>` | 是 | 主线节点 ID |
+| `--json` | 否 | 输出稳定结构化 JSON |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `verdict-get`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `verdict_not_found`（not_found，exit 6） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+### `novel verdict list [OPTIONS]`
+
+列出裁决：全量或按章节过滤（提供 --chapter-id 时校验章节存在）。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `--chapter-id <CHAPTER-ID>` | 否 | 按章节过滤（缺省列出全部裁决） |
+| `--json` | 否 | 输出稳定结构化 JSON |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `verdict-list`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `chapter_not_found`（not_found，exit 6） · `storage`（internal，exit 70）
+
+**守卫**：（无）
 
 ---
 
@@ -737,15 +818,19 @@
 
 ### `novel emergence rate <EMERGENCE_ID> [OPTIONS]`
 
-评分涌现：为 pending 状态的涌现打分并推进到 rated。
+评分涌现：为 pending 状态的涌现按四维度评分并推进到 rated。
 
 **参数**
 
 | 参数 | 必填 | 说明 |
 |---|---|---|
 | `<EMERGENCE_ID>` | 是 | 涌现 ID |
-| `--rating <0-10>` | 是 | 评分（0-10） |
-| `--reason <TEXT>` | 是 | 评分理由 |
+| `--impact <0-10>` | 是 | 影响范围评分（0-10，必填） |
+| `--coherence <0-10>` | 是 | 一致性评分（0-10，必填） |
+| `--cost <0-10>` | 是 | 吸收成本评分（0-10，必填） |
+| `--urgency <0-10>` | 是 | 处置紧迫度评分（0-10，必填） |
+| `--rating <0-10>` | 否 | 综合评分（0-10，可选；缺省取四维度均值） |
+| `--reason <TEXT>` | 否 | 评分理由（可选） |
 | `--json` | 否 | 输出 JSON 格式 |
 | `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
 
@@ -771,7 +856,7 @@
 
 **输出**：`human_readable` · `json_schema`: `emergence`
 
-**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `emergence_not_found`（not_found，exit 6） · `invalid_state_transition`（precondition，exit 3） · `storage`（internal，exit 70）
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `emergence_not_found`（not_found，exit 6） · `invalid_state_transition`（precondition，exit 3） · `emergence_rating_incomplete`（precondition，exit 3） · `storage`（internal，exit 70）
 
 **守卫**：state-machine.md#emergence-state
 
@@ -852,6 +937,548 @@
 
 ---
 
+## residue
+
+### `novel residue write <CHAPTER_ID> [OPTIONS]`
+
+写入残余正文或显式标记为空。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<CHAPTER_ID>` | 是 | 章节 ID |
+| `--content <FILE>` | 否 | 残余正文文件路径（与 --empty 互斥） |
+| `--empty` | 否 | 显式标记残余为空（与 --content 互斥） |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `residue-write`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `chapter_not_found`（not_found，exit 6） · `file_not_found`（not_found，exit 6） · `precondition_blocked`（precondition，exit 3） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+### `novel residue get <CHAPTER_ID> [OPTIONS]`
+
+读取章节残余。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<CHAPTER_ID>` | 是 | 章节 ID |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `residue`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `chapter_not_found`（not_found，exit 6） · `residue_not_found`（not_found，exit 6） · `file_not_found`（not_found，exit 6） · `content_modified_externally`（integrity，exit 5） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+---
+
+## phase-log
+
+### `novel phase-log add <CHAPTER_ID> [OPTIONS]`
+
+新增一条四相日志。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<CHAPTER_ID>` | 是 | 章节 ID |
+| `--phase <TEXT>` | 是 | 阶段名（如 birth/dwell/decay/death，可自定义） |
+| `--dimension <DIM>` | 是 | 四相维度：setting|mainplot|emergence|pacing |
+| `--note <TEXT>` | 是 | 备注 |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `phase-log`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `chapter_not_found`（not_found，exit 6） · `precondition_blocked`（precondition，exit 3） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+### `novel phase-log list <CHAPTER_ID> [OPTIONS]`
+
+列出章节的四相日志。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<CHAPTER_ID>` | 是 | 章节 ID |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `phase-log-list`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `chapter_not_found`（not_found，exit 6） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+---
+
+## event
+
+### `novel event create <VOLUME_ID> [OPTIONS]`
+
+创建事件：在指定卷内创建承接卷目标或支线推进的情节单元。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<VOLUME_ID>` | 是 | 卷 ID |
+| `--title <TEXT>` | 是 | 事件标题 |
+| `--cause <TEXT>` | 否 | 事件原因 |
+| `--expected-outcome <TEXT>` | 否 | 预期结果 |
+| `--mainplot-node <NODE_ID>` | 否 | 主线绑定（主线节点 ID） |
+| `--is-mainplot-critical` | 否 | 是否主线关键事件 |
+| `--related-sideplot <SIDEPLOT_ID>` | 否 | 关联旁门（旁门 ID，须属于本卷） |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `event`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `volume_not_found`（not_found，exit 6） · `volume_already_sealed`（precondition，exit 3） · `volume_already_archived`（precondition，exit 3） · `mainplot_node_not_found`（not_found，exit 6） · `sideplot_not_found`（not_found，exit 6） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+### `novel event get <EVENT_ID> [OPTIONS]`
+
+获取单个事件详情。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<EVENT_ID>` | 是 | 事件 ID |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `event`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `event_not_found`（not_found，exit 6） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+### `novel event list <VOLUME_ID> [OPTIONS]`
+
+列出卷内所有事件。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<VOLUME_ID>` | 是 | 卷 ID |
+| `--status <STATUS>` | 否 | 状态过滤：planned、active、resolved、deferred、converted、failed |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `event-list`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `volume_not_found`（not_found，exit 6） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+### `novel event update <EVENT_ID> [OPTIONS]`
+
+更新事件的可变字段（未提供的字段保留原值）。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<EVENT_ID>` | 是 | 事件 ID |
+| `--title <TEXT>` | 否 | 事件标题 |
+| `--cause <TEXT>` | 否 | 事件原因 |
+| `--expected-outcome <TEXT>` | 否 | 预期结果 |
+| `--mainplot-node <NODE_ID>` | 否 | 主线绑定（主线节点 ID） |
+| `--is-mainplot-critical <0|1>` | 否 | 是否主线关键：0=否，1=是 |
+| `--related-sideplot <SIDEPLOT_ID>` | 否 | 关联旁门（旁门 ID，须属于本卷） |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `event`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `event_not_found`（not_found，exit 6） · `invalid_state_transition`（precondition，exit 3） · `volume_already_archived`（precondition，exit 3） · `mainplot_node_not_found`（not_found，exit 6） · `sideplot_not_found`（not_found，exit 6） · `storage`（internal，exit 70）
+
+**守卫**：state-machine.md#event-state
+
+### `novel event status <EVENT_ID> [OPTIONS]`
+
+推进事件状态：planned → active → resolved/deferred/converted/failed。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<EVENT_ID>` | 是 | 事件 ID |
+| `--to <STATUS>` | 是 | 目标状态：active、resolved、deferred、converted、failed |
+| `--follow-up <TEXT>` | 否 | 后续去向（--to deferred/converted 时必填） |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `event`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `event_not_found`（not_found，exit 6） · `invalid_state_transition`（precondition，exit 3） · `event_follow_up_required`（precondition，exit 3） · `volume_already_archived`（precondition，exit 3） · `storage`（internal，exit 70）
+
+**守卫**：state-machine.md#event-state
+
+---
+
+## section
+
+### `novel section create [OPTIONS]`
+
+创建小节：在指定事件下创建 context 分组单元。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `--event <EVENT_ID>` | 是 | 所属事件 ID |
+| `--title <TEXT>` | 是 | 小节标题 |
+| `--map <TEXT>` | 否 | 地图/地点 |
+| `--phase <TEXT>` | 否 | 阶段 |
+| `--time <TEXT>` | 否 | 时间 |
+| `--scene-intent <TEXT>` | 否 | 场景意图 |
+| `--mainplot-beat <NODE_ID>` | 否 | 可选主线节拍（主线节点 ID） |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `section`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `event_not_found`（not_found，exit 6） · `volume_already_sealed`（precondition，exit 3） · `volume_already_archived`（precondition，exit 3） · `mainplot_node_not_found`（not_found，exit 6） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+### `novel section get <SECTION_ID> [OPTIONS]`
+
+获取单个小节详情。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<SECTION_ID>` | 是 | 小节 ID |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `section`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `section_not_found`（not_found，exit 6） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+### `novel section list [OPTIONS]`
+
+列出小节（全部或按事件过滤）。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `--event <EVENT_ID>` | 否 | 按事件过滤 |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `section-list`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `event_not_found`（not_found，exit 6） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+---
+
+## character
+
+### `novel character create <VOLUME_ID> [OPTIONS]`
+
+创建角色：在指定卷内创建跨卷持久角色实体（姓名/身份/弧光/活跃状态）。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<VOLUME_ID>` | 是 | 卷 ID |
+| `--name <TEXT>` | 是 | 角色姓名 |
+| `--identity <TEXT>` | 否 | 身份/定位 |
+| `--arc <TEXT>` | 否 | 角色弧光 |
+| `--active-status <STATUS>` | 否 | 活跃状态：active、dormant（默认 active） |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `character`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `volume_not_found`（not_found，exit 6） · `volume_already_sealed`（precondition，exit 3） · `volume_already_archived`（precondition，exit 3） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+### `novel character get <CHARACTER_ID> [OPTIONS]`
+
+获取单个角色详情（含当前快照与重激活快照）。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<CHARACTER_ID>` | 是 | 角色 ID |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `character`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `character_not_found`（not_found，exit 6） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+### `novel character list [OPTIONS]`
+
+列出角色（可选按卷与活跃状态过滤）。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `--volume <VOLUME_ID>` | 否 | 按卷过滤 |
+| `--active-status <STATUS>` | 否 | 活跃状态过滤：active、dormant |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `character-list`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `volume_not_found`（not_found，exit 6） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+### `novel character update <CHARACTER_ID> [OPTIONS]`
+
+更新角色的可变字段（未提供的字段保留原值），可迁入目标卷。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<CHARACTER_ID>` | 是 | 角色 ID |
+| `--name <TEXT>` | 否 | 角色姓名 |
+| `--identity <TEXT>` | 否 | 身份/定位 |
+| `--arc <TEXT>` | 否 | 角色弧光 |
+| `--volume <VOLUME_ID>` | 否 | 迁入目标卷 ID |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `character`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `character_not_found`（not_found，exit 6） · `volume_not_found`（not_found，exit 6） · `volume_already_sealed`（precondition，exit 3） · `volume_already_archived`（precondition，exit 3） · `storage`（internal，exit 70）
+
+**守卫**：state-machine.md#character-state
+
+### `novel character status <CHARACTER_ID> [OPTIONS]`
+
+推进角色活跃状态：active ↔ dormant 双向转换。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<CHARACTER_ID>` | 是 | 角色 ID |
+| `--to <STATUS>` | 是 | 目标活跃状态：active、dormant |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `character`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `character_not_found`（not_found，exit 6） · `invalid_state_transition`（precondition，exit 3） · `volume_already_archived`（precondition，exit 3） · `storage`（internal，exit 70）
+
+**守卫**：state-machine.md#character-state
+
+### `novel character snapshot <CHARACTER_ID> [OPTIONS]`
+
+登记角色当前快照（必须标记 derived/inferred 并保留 sourceRefs），或登记 dormant 角色的重激活快照（--reactivation）。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<CHARACTER_ID>` | 是 | 角色 ID |
+| `--kind <KIND>` | 是 | 快照来源标记：derived、inferred |
+| `--content <TEXT>` | 是 | 快照内容（心理/关系/资源/局面） |
+| `--source-refs <TEXT>` | 否 | 快照 sourceRefs |
+| `--reactivation` | 否 | 登记为 dormant 角色的重激活快照 |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `character`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `character_not_found`（not_found，exit 6） · `invalid_state_transition`（precondition，exit 3） · `volume_already_archived`（precondition，exit 3） · `storage`（internal，exit 70）
+
+**守卫**：state-machine.md#character-state
+
+---
+
+## sideplot
+
+### `novel sideplot create <VOLUME_ID> [OPTIONS]`
+
+创建旁门：在指定卷内创建旁门元素（kind ∈ subplot/foreshadowing/payoff/promise），初始状态 open。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<VOLUME_ID>` | 是 | 卷 ID |
+| `--kind <KIND>` | 是 | 旁门种类：subplot、foreshadowing、payoff、promise |
+| `--title <TEXT>` | 是 | 旁门标题 |
+| `--summary <TEXT>` | 否 | 摘要/内容 |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `sideplot`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `volume_not_found`（not_found，exit 6） · `volume_already_sealed`（precondition，exit 3） · `volume_already_archived`（precondition，exit 3） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+### `novel sideplot get <SIDEPLOT_ID> [OPTIONS]`
+
+获取单个旁门详情。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<SIDEPLOT_ID>` | 是 | 旁门 ID |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `sideplot`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `sideplot_not_found`（not_found，exit 6） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+### `novel sideplot list <VOLUME_ID> [OPTIONS]`
+
+列出卷内旁门（可选按种类与状态过滤）。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<VOLUME_ID>` | 是 | 卷 ID |
+| `--kind <KIND>` | 否 | 种类过滤：subplot、foreshadowing、payoff、promise |
+| `--status <STATUS>` | 否 | 状态过滤：open、planted、advanced、payoff、closed |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `sideplot-list`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `volume_not_found`（not_found，exit 6） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+### `novel sideplot update <SIDEPLOT_ID> [OPTIONS]`
+
+更新旁门的可变字段（未提供的字段保留原值；kind 不可变）。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<SIDEPLOT_ID>` | 是 | 旁门 ID |
+| `--title <TEXT>` | 否 | 旁门标题 |
+| `--summary <TEXT>` | 否 | 摘要/内容 |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `sideplot`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `sideplot_not_found`（not_found，exit 6） · `invalid_state_transition`（precondition，exit 3） · `volume_already_archived`（precondition，exit 3） · `storage`（internal，exit 70）
+
+**守卫**：state-machine.md#sideplot-state
+
+### `novel sideplot status <SIDEPLOT_ID> [OPTIONS]`
+
+推进旁门状态：open → planted → advanced → payoff|closed。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<SIDEPLOT_ID>` | 是 | 旁门 ID |
+| `--to <STATUS>` | 是 | 目标状态：planted、advanced、payoff、closed |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `sideplot`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `sideplot_not_found`（not_found，exit 6） · `invalid_state_transition`（precondition，exit 3） · `volume_already_archived`（precondition，exit 3） · `storage`（internal，exit 70）
+
+**守卫**：state-machine.md#sideplot-state
+
+---
+
+## cycle
+
+### `novel cycle status [OPTIONS]`
+
+查看当前创作周期阶段（genesis/weaving/operation/finalization/complete）。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `cycle-status`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `storage`（internal，exit 70）
+
+**守卫**：state-machine.md#cycle-state
+
+### `novel cycle advance [OPTIONS]`
+
+推进创作周期到下一阶段（严格单步，携带阶段门禁）。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `--to <PHASE>` | 是 | 目标阶段：weaving、operation、finalization、complete |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `cycle-status`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `invalid_state_transition`（precondition，exit 3） · `cycle_gate_blocked`（precondition，exit 3） · `storage`（internal，exit 70）
+
+**守卫**：state-machine.md#cycle-state
+
+### `novel cycle final-check [OPTIONS]`
+
+执行封典终检（仅封典阶段可用，返回 4 项检查结果与 PASS/FAIL）。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `cycle-final-check`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `final_check_not_in_phase`（precondition，exit 3） · `storage`（internal，exit 70）
+
+**守卫**：state-machine.md#cycle-state
+
+---
+
 ## export
 
 ### `novel export volume <VOLUME_ID> [OPTIONS]`
@@ -925,6 +1552,97 @@
 **输出**：`json_schema`: `verify-integrity`
 
 **可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `content_modified_externally`（integrity，exit 5） · `file_not_found`（not_found，exit 6） · `state_conflict`（integrity，exit 5） · `not_found`（not_found，exit 6） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+### `novel verify boundary [OPTIONS]`
+
+撞极检测：扫描绑定当前正文 hash 的 hard 约束违反（撞极）与未检四极边界，撞极存在时非零退出。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `--json` | 否 | 输出 JSON 报告 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`json_schema`: `verify-boundary`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `boundary_collision`（precondition，exit 3） · `storage`（internal，exit 70）
+
+**守卫**：state-machine.md#boundary
+
+### `novel verify convergence [OPTIONS]`
+
+收束遥测：统计各卷朝主线目标收敛的进度（主线节点、必达目标、章节、线索、事件、旁门、涌现终态计数与收敛比），只读遥测，永远退出码 0。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `--json` | 否 | 输出 JSON 报告 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`json_schema`: `verify-convergence`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `storage`（internal，exit 70）
+
+**守卫**：state-machine.md#convergence
+
+---
+
+## view
+
+### `novel view summary [OPTIONS]`
+
+世界级实体计数与状态分布汇总（只读遥测，永远退出码 0）。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `view-summary`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+### `novel view entity <ENTITY-TYPE> <ID> [OPTIONS]`
+
+解析单个实体并返回其图节点与邻域关系（只读；实体不存在返回对应 not_found）。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `<ENTITY-TYPE>` | 是 | 实体类型：volume|chapter|thread|event|section|character|sideplot|emergence|mainplot-node |
+| `<ID>` | 是 | 实体 ID（如 chapter-001、th-1-001、卷整数 ID） |
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `view-entity`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `volume_not_found`（not_found，exit 6） · `chapter_not_found`（not_found，exit 6） · `thread_not_found`（not_found，exit 6） · `event_not_found`（not_found，exit 6） · `section_not_found`（not_found，exit 6） · `character_not_found`（not_found，exit 6） · `sideplot_not_found`（not_found，exit 6） · `emergence_not_found`（not_found，exit 6） · `mainplot_node_not_found`（not_found，exit 6） · `storage`（internal，exit 70）
+
+**守卫**：（无）
+
+### `novel view graph [OPTIONS]`
+
+全量实体关系图：节点（9 类叙事实体）+ 有向边（归属、线索绑定、裁决落地、主线绑定等），只读。
+
+**参数**
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `--json` | 否 | 输出 JSON 格式 |
+| `--path <DIR>` | 否 | 世界所在目录，默认当前工作目录 |
+
+**输出**：`human_readable` · `json_schema`: `view-graph`
+
+**可能错误**：`usage`（invalid_input，exit 2） · `world_not_initialized`（precondition，exit 3） · `storage`（internal，exit 70）
 
 **守卫**：（无）
 

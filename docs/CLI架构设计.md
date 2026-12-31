@@ -127,12 +127,14 @@ CLI 对外命令统一以 `novel` 为入口。**命令语法、参数、退出�
 | 模块 | 职责 | 命令契约见 commands.md |
 |---|---|---|
 | 项目生命周期 | 世界初始化与信息查询 | `init`、`info` |
-| 设定与约束 | 设定 KV 管理、受控视图渲染、约束定义/渲染/列表、规则检查绑定 hash | `setting`、`constraint` |
+| 创作周期 | 世界级生命周期阶段推进与封典终检 | `cycle`（`status`、`advance`、`final-check`） |
+| 设定与约束 | 设定 KV 管理、受控视图渲染、约束定义/渲染/列表、规则检查绑定 hash、批量导入 | `setting`、`constraint`（含 `import`） |
 | 章节内容 | 章节创建/更新/读取/列表/重导入/状态机推进/上下文包 | `chapter`（含 `status`、`context`） |
-| 主线落地裁决 | 章级主线落地裁决写入，绑定正文 hash | `verdict` |
+| 主线落地裁决 | 章级主线落地裁决写入/读取，绑定正文 hash | `verdict`（含 `get`、`list`） |
 | 卷管理 | 卷创建/查询/封卷/归档/卷目标，卷状态机 | `volume` |
 | 命运编织 | 主线节点、线索绑定、涌现状态机 | `mainplot`、`thread`、`emergence` |
-| 归档导出 | 卷/章/全量导出、完整性校验 | `export`、`verify` |
+| 归档导出 | 卷/章/全量导出、完整性校验、撞极检测与收束遥测 | `export`、`verify`（`integrity`/`boundary`/`convergence`） |
+| 只读视图 | 世界实体计数汇总、单实体邻域、全量关系图 | `view`（`summary`/`entity`/`graph`） |
 
 ### 6.2 三组承载命令
 
@@ -152,7 +154,7 @@ CLI 对外命令统一以 `novel` 为入口。**命令语法、参数、退出�
 
 ### 6.4 规划态未实现设计实体
 
-需求说明书与早期设计文档列出的部分创作对象、生命周期命令与适配命令（事件、小节、残余命令、四相日志、角色、支线、伏笔、爽点、承诺、creation-cycle、great-cycle、archive 独立命令、verdict get、setting/constraint import、view summary/entity/graph、serve 等）当前为规划态。
+需求说明书与早期设计文档列出的部分创作对象与适配命令（章契约、`archive chapter`/`archive verify` 独立归档命令、`creation-cycle complexity` 复杂度评估、serve 等）当前为规划态。事件（`novel event`）、小节（`novel section`）、角色（`novel character`）、旁门（`novel sideplot`，支线/伏笔/爽点/承诺统一表）、创作周期（`novel cycle`，开天→编织→运行→封典→完成 + 封典终检）、裁决读取（`novel verdict get/list`）、批量导入（`novel setting/constraint import`）与只读视图（`novel view summary/entity/graph`）已随滚动规划窗口落地。
 
 > 完整未实现实体清单见 `docs/CLI架构设计.md`。外部消费者搭建时不得假设这些实体可用。
 
@@ -180,9 +182,9 @@ CLI 对外命令统一以 `novel` 为入口。**命令语法、参数、退出�
 
 ## 10. 复杂度评估
 
-`creation-cycle complexity` 的设计（scope 维度、复杂度等级、blocking 阻断）依赖 `creation-cycle` 命令族。"硬阻断"与 complexity 的 `blocking` 关系统一：复杂度评估达到 blocking 且影响当前推进时，CLI 仍通过统一错误对象和非零退出码硬阻断。
+`creation-cycle complexity` 的设计（scope 维度、复杂度等级、blocking 阻断）依赖 `creation-cycle` 命令族（`novel cycle`，已落地）。"硬阻断"与 complexity 的 `blocking` 关系统一：复杂度评估达到 blocking 且影响当前推进时，CLI 仍通过统一错误对象和非零退出码硬阻断。
 
-> `creation-cycle` 命令族与 complexity 相关实体当前为规划态。
+> `creation-cycle complexity` 复杂度评估实体当前为规划态（`creation-cycle` 命令族 `novel cycle` 已实现）。
 
 ---
 
