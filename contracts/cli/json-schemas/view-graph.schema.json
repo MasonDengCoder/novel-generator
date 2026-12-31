@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "GraphEdgeJson": {
+      "additionalProperties": false,
+      "properties": {
+        "relation": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "relation"
+      ],
+      "type": "object"
+    },
+    "GraphNodeJson": {
+      "additionalProperties": false,
+      "properties": {
+        "entityType": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "status": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": [
+        "id",
+        "entityType",
+        "label",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "全量实体关系图 JSON 输出结构（view graph）。",
+  "properties": {
+    "edges": {
+      "items": {
+        "$ref": "#/definitions/GraphEdgeJson"
+      },
+      "type": "array"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/definitions/GraphNodeJson"
+      },
+      "type": "array"
+    },
+    "schemaVersion": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "nodes",
+    "edges"
+  ],
+  "title": "ViewGraphJson",
+  "type": "object"
+}

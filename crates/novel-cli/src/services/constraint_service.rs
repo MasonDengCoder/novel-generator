@@ -405,6 +405,121 @@ struct CheckInput {
     checks: Vec<CheckResultInput>,
 }
 
+/// `constraint import` 导入报告（renderer 消费）。
+#[derive(Debug)]
+pub struct ConstraintImportReport {
+    /// 本次新增的约束键（`type:scope:name`）。
+    pub imported: Vec<String>,
+    /// 因复合主键冲突跳过（幂等）的约束键（`type:scope:name`）。
+    pub skipped: Vec<String>,
+}
+
+/// `constraint import` 输入 JSON 文件结构（顶层包装对象）。
+#[derive(Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ConstraintImportInput {
+    constraints: Vec<ConstraintImportItem>,
+}
+
+#[derive(Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ConstraintImportItem {
+    constraint_type: String,
+    scope: String,
+    name: String,
+    content: String,
+    severity: String,
+}
+
+/// import_constraints 用例：从 JSON 文件批量导入约束（`novel constraint import`）。
+///
+/// 前置条件：世界已初始化；输入文件存在且为合法 JSON（`constraints` 为数组，每项含
+/// `constraintType`/`scope`/`name`/`content`/`severity`）。
+///
+/// 幂等语义：复合主键冲突的约束跳过（记入 skipped），不中断整批导入；非法枚举
+/// （type/severity）返回 InvalidInput（退出码 2）；存储错误返回 Storage 并回滚。
+pub fn import_constraints(
+    target: &Path,
+    input_path: &Path,
+) -> Result<ConstraintImportReport, CliError> {
+    // 1. 检查世界已初始化
+    let mut conn = open_existing_at(target)?;
+
+    // 2. 读取并解析输入 JSON
+    let raw = std::fs::read_to_string(input_path).map_err(|e| {
+        CliError::invalid_input(
+            format!("读取输入文件 {} 失败: {}", input_path.display(), e),
+            Some("检查 --input 参数路径是否正确且文件可读。".to_string()),
+        )
+    })?;
+    let input: ConstraintImportInput = serde_json::from_str(&raw).map_err(|e| {
+        CliError::invalid_input(
+            format!("解析输入 JSON 失败: {}", e),
+            Some(
+                "输入必须是 {\"constraints\":[{\"constraintType\":\"...\",\"scope\":\"...\",\"name\":\"...\",\"content\":\"...\",\"severity\":\"...\"}]} 结构。"
+                    .to_string(),
+            ),
+        )
+    })?;
+
+    // 3. 预校验枚举与 name/scope/content 非空（入库前显式校验，非法返回退出码 2）
+    let mut parsed: Vec<(ConstraintType, ConstraintSeverity, &ConstraintImportItem)> = Vec::new();
+    for (idx, item) in input.constraints.iter().enumerate() {
+        let constraint_type = item.constraint_type.parse::<ConstraintType>().map_err(|e| {
+            CliError::invalid_input(
+                format!("第 {} 个约束的 constraintType 非法: {}", idx + 1, e),
+                Some("constraintType 必须为 plot/character/world/style/custom。".to_string()),
+            )
+        })?;
+        let severity = item.severity.parse::<ConstraintSeverity>().map_err(|e| {
+            CliError::invalid_input(
+                format!("第 {} 个约束的 severity 非法: {}", idx + 1, e),
+                Some("severity 必须为 info/warning/hard。".to_string()),
+            )
+        })?;
+        if item.name.trim().is_empty() || item.scope.trim().is_empty() || item.content.trim().is_empty() {
+            return Err(CliError::invalid_input(
+                format!("第 {} 个约束的 name/scope/content 不能为空。", idx + 1),
+                Some("每个约束必须提供非空 name、scope 与 content。".to_string()),
+            ));
+        }
+        parsed.push((constraint_type, severity, item));
+    }
+
+    // 4. 生成时间戳
+    let created_at = OffsetDateTime::now_utc()
+        .format(&time::format_description::well_known::Rfc3339)
+        .map_err(|e| CliError::storage(format!("格式化时间失败: {}", e)))?
+        .to_string();
+
+    // 5. 事务内逐项插入，冲突跳过（幂等）
+    let tx = conn
+        .transaction()
+        .map_err(|e| CliError::storage(format!("开启事务失败: {}", e)))?;
+    let mut imported = Vec::new();
+    let mut skipped = Vec::new();
+    for (constraint_type, severity, item) in &parsed {
+        let key = format!("{}:{}:{}", constraint_type, item.scope, item.name);
+        match insert_constraint(
+            &tx,
+            *constraint_type,
+            &item.scope,
+            &item.name,
+            &item.content,
+            *severity,
+            &created_at,
+        ) {
+            Ok(()) => imported.push(key),
+            Err(CliError::ResourceConflict { .. }) => skipped.push(key),
+            Err(other) => return Err(other),
+        }
+    }
+    tx.commit()
+        .map_err(|e| CliError::storage(format!("提交事务失败: {}", e)))?;
+
+    Ok(ConstraintImportReport { imported, skipped })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

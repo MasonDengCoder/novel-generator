@@ -127,6 +127,52 @@ pub fn set_mainplot_landing(
     })
 }
 
+/// 查询单个主线落地裁决（`novel verdict get`）。
+///
+/// 前置条件：世界已初始化。按复合定位键 `(chapter_id, verdict_type='mainplot-landing',
+/// node_id)` 精确查询；不存在返回 `verdict_not_found`（退出码 6）。
+pub fn get_verdict(
+    target_dir: &Path,
+    chapter_id: &str,
+    node_id: &str,
+) -> Result<(crate::repositories::verdict_repository::Verdict, String), CliError> {
+    let conn = connection::open_existing_at(target_dir)?;
+    let schema_version = connection::read_schema_version(&conn)?;
+
+    let verdict = verdict_repository::get_verdict(&conn, chapter_id, VERDICT_TYPE_MAINPLOT_LANDING, node_id)?
+        .ok_or_else(|| {
+            CliError::verdict_not_found(format!(
+                "章节 '{}' 对主线节点 '{}' 的裁决不存在。",
+                chapter_id, node_id
+            ))
+        })?;
+
+    Ok((verdict, schema_version))
+}
+
+/// 列出裁决（`novel verdict list`）。
+///
+/// 前置条件：世界已初始化。无 `--chapter-id` 时列出全部裁决；提供时校验章节存在
+/// （`chapter_not_found`，退出码 6）并列出该章节全部裁决。按 created_at 升序。
+pub fn list_verdicts(
+    target_dir: &Path,
+    chapter_id: Option<&str>,
+) -> Result<(Vec<crate::repositories::verdict_repository::Verdict>, String), CliError> {
+    let conn = connection::open_existing_at(target_dir)?;
+    let schema_version = connection::read_schema_version(&conn)?;
+
+    let verdicts = match chapter_id {
+        Some(cid) => {
+            // 校验章节存在（防止 --chapter-id 悬空；对齐 thread bind 的校验模式）。
+            crate::storage::chapters::get_chapter(&conn, cid)?;
+            verdict_repository::list_verdicts_by_chapter(&conn, cid)?
+        }
+        None => verdict_repository::list_all_verdicts(&conn)?,
+    };
+
+    Ok((verdicts, schema_version))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

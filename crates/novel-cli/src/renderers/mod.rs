@@ -24,6 +24,7 @@ pub mod sideplot_renderer;
 pub mod thread_renderer;
 pub mod verify_renderer;
 pub mod verdict_renderer;
+pub mod view_renderer;
 pub mod volume_renderer;
 
 use clap::ArgMatches;

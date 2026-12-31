@@ -159,3 +159,32 @@ pub fn render_setting_view(settings: &[Setting], view: SettingView) {
         println!("{:<30} {:<50} {}", s.name, value_display, s.created_at);
     }
 }
+
+/// JSON 格式输出 `setting import` 导入报告。
+pub fn render_setting_import_json(report: &crate::services::setting_service::SettingImportReport) {
+    let items: Vec<serde_json::Value> = report
+        .imported
+        .iter()
+        .map(|s| {
+            serde_json::json!({
+                "name": s.name,
+                "value": s.value,
+                "createdAt": s.created_at,
+            })
+        })
+        .collect();
+    let output = serde_json::json!({
+        "schemaVersion": crate::storage::connection::CURRENT_SCHEMA_VERSION.to_string(),
+        "imported": items,
+        "total": report.imported.len(),
+    });
+    println!("{}", serde_json::to_string_pretty(&output).unwrap());
+}
+
+/// 人读格式输出 `setting import` 导入报告。
+pub fn render_setting_import_human(report: &crate::services::setting_service::SettingImportReport) {
+    println!("✓ 已导入 {} 个配置项", report.imported.len());
+    for s in &report.imported {
+        println!("  {} = {}", s.name, s.value);
+    }
+}

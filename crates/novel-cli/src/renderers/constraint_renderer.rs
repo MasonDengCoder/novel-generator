@@ -360,3 +360,34 @@ pub fn render_check_success(json_mode: bool) {
     }
     // 人读模式静默成功（无输出）
 }
+
+/// JSON 格式输出 `constraint import` 导入报告。
+pub fn render_constraint_import_json(
+    report: &crate::services::constraint_service::ConstraintImportReport,
+) {
+    let output = serde_json::json!({
+        "schemaVersion": CURRENT_SCHEMA_VERSION.to_string(),
+        "imported": report.imported,
+        "skipped": report.skipped,
+        "importedCount": report.imported.len(),
+        "skippedCount": report.skipped.len(),
+    });
+    println!("{}", serde_json::to_string_pretty(&output).unwrap());
+}
+
+/// 人读格式输出 `constraint import` 导入报告。
+pub fn render_constraint_import_human(
+    report: &crate::services::constraint_service::ConstraintImportReport,
+) {
+    println!(
+        "✓ 导入 {} 个约束，跳过 {} 个（已存在）",
+        report.imported.len(),
+        report.skipped.len()
+    );
+    for key in &report.imported {
+        println!("  导入: {}", key);
+    }
+    for key in &report.skipped {
+        println!("  跳过: {}", key);
+    }
+}

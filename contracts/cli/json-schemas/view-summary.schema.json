@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "EntityCountsJson": {
+      "additionalProperties": false,
+      "properties": {
+        "chapter": {"type": "integer"},
+        "character": {"type": "integer"},
+        "constraint": {"type": "integer"},
+        "emergence": {"type": "integer"},
+        "event": {"type": "integer"},
+        "mainplotNode": {"type": "integer"},
+        "phaseLog": {"type": "integer"},
+        "residue": {"type": "integer"},
+        "ruleCheck": {"type": "integer"},
+        "section": {"type": "integer"},
+        "setting": {"type": "integer"},
+        "sideplot": {"type": "integer"},
+        "thread": {"type": "integer"},
+        "verdict": {"type": "integer"},
+        "volume": {"type": "integer"}
+      },
+      "required": [
+        "volume",
+        "chapter",
+        "thread",
+        "event",
+        "section",
+        "character",
+        "sideplot",
+        "emergence",
+        "mainplotNode",
+        "verdict",
+        "constraint",
+        "setting",
+        "residue",
+        "phaseLog",
+        "ruleCheck"
+      ],
+      "type": "object"
+    },
+    "StatusCountsJson": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "description": "状态名 → 计数。",
+      "type": "object"
+    },
+    "StatusBreakdownJson": {
+      "additionalProperties": false,
+      "properties": {
+        "chapter": {"$ref": "#/definitions/StatusCountsJson"},
+        "emergence": {"$ref": "#/definitions/StatusCountsJson"},
+        "event": {"$ref": "#/definitions/StatusCountsJson"},
+        "sideplot": {"$ref": "#/definitions/StatusCountsJson"},
+        "thread": {"$ref": "#/definitions/StatusCountsJson"},
+        "volume": {"$ref": "#/definitions/StatusCountsJson"}
+      },
+      "required": [
+        "chapter",
+        "volume",
+        "thread",
+        "event",
+        "emergence",
+        "sideplot"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "世界级实体计数与状态分布汇总 JSON 输出结构（view summary）。",
+  "properties": {
+    "counts": {
+      "$ref": "#/definitions/EntityCountsJson"
+    },
+    "schemaVersion": {
+      "type": "string"
+    },
+    "statuses": {
+      "$ref": "#/definitions/StatusBreakdownJson"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "counts",
+    "statuses"
+  ],
+  "title": "ViewSummaryJson",
+  "type": "object"
+}

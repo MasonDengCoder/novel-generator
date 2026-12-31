@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "SettingImportItemJson": {
+      "additionalProperties": false,
+      "properties": {
+        "createdAt": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "createdAt"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "配置项批量导入 JSON 输出结构（setting import）。",
+  "properties": {
+    "imported": {
+      "items": {
+        "$ref": "#/definitions/SettingImportItemJson"
+      },
+      "type": "array"
+    },
+    "schemaVersion": {
+      "type": "string"
+    },
+    "total": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "imported",
+    "total"
+  ],
+  "title": "SettingImportJson",
+  "type": "object"
+}

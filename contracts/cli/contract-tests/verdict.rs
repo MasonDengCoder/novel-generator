@@ -321,6 +321,19 @@ fn verdict_set_approved_blocked() {
     .current_dir(dir.path());
     cmd.assert().success();
 
+    // 残余（显式为空）+ 四相日志（满足 review 门禁）
+    let mut cmd = novel();
+    cmd.args(["residue", "write", &chapter_id, "--empty"])
+        .current_dir(dir.path());
+    cmd.assert().success();
+    let mut cmd = novel();
+    cmd.args([
+        "phase-log", "add", &chapter_id,
+        "--phase", "dwell", "--dimension", "mainplot", "--note", "推进主线",
+    ])
+    .current_dir(dir.path());
+    cmd.assert().success();
+
     // 推进状态：outline→drafting→review→approved
     for target in ["drafting", "review", "approved"] {
         let mut cmd = novel();

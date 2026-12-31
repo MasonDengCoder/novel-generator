@@ -173,6 +173,29 @@ pub fn build() -> Command {
                         .help("世界所在目录，默认当前工作目录"),
                 ),
         )
+        .subcommand(
+            Command::new("import")
+                .about("从 JSON 文件批量导入约束（幂等：复合主键冲突跳过）")
+                .arg(
+                    Arg::new("input")
+                        .long("input")
+                        .value_name("FILE")
+                        .required(true)
+                        .help("输入 JSON 文件路径（{\"constraints\":[{\"constraintType\":\"...\",\"scope\":\"...\",\"name\":\"...\",\"content\":\"...\",\"severity\":\"...\"}]}）"),
+                )
+                .arg(
+                    Arg::new("json")
+                        .long("json")
+                        .help("输出 JSON 格式")
+                        .action(clap::ArgAction::SetTrue),
+                )
+                .arg(
+                    Arg::new("path")
+                        .long("path")
+                        .value_name("DIR")
+                        .help("世界所在目录，默认当前工作目录"),
+                ),
+        )
 }
 
 /// 分发 constraint 子命令。
@@ -182,8 +205,9 @@ pub fn run(matches: &ArgMatches) -> Result<(), CliError> {
         Some(("render", sub)) => run_render(sub),
         Some(("list", sub)) => run_list(sub),
         Some(("check", sub)) => run_check(sub),
+        Some(("import", sub)) => run_import(sub),
         _ => Err(CliError::usage(
-            "请指定子命令：define, render, list, check。运行 `novel constraint --help` 查看用法。",
+            "请指定子命令：define, render, list, check, import。运行 `novel constraint --help` 查看用法。",
         )),
     }
 }
@@ -389,5 +413,32 @@ fn run_check(matches: &ArgMatches) -> Result<(), CliError> {
         ));
     }
 
+    Ok(())
+}
+
+/// `novel constraint import --input <file> [--json]`
+fn run_import(matches: &ArgMatches) -> Result<(), CliError> {
+    let input_path = matches
+        .get_one::<String>("input")
+        .ok_or_else(|| CliError::usage("缺少参数: --input"))?;
+    let json_mode = matches.get_flag("json");
+    let path = matches.get_one::<String>("path").map(String::as_str);
+
+    let input = std::path::Path::new(input_path);
+    if !input.exists() {
+        return Err(CliError::invalid_input(
+            format!("输入文件不存在: {}", input.display()),
+            Some("检查 --input 参数路径是否正确。".to_string()),
+        ));
+    }
+
+    let target = constraint_service::resolve_target(path)?;
+    let report = constraint_service::import_constraints(&target, input)?;
+
+    if json_mode {
+        constraint_renderer::render_constraint_import_json(&report);
+    } else {
+        constraint_renderer::render_constraint_import_human(&report);
+    }
     Ok(())
 }

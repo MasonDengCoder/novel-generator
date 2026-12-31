@@ -28,4 +28,5 @@ pub mod sideplot_service;
 pub mod thread_service;
 pub mod verify_service;
 pub mod verdict_service;
+pub mod view_service;
 pub mod volume_service;

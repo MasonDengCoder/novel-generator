@@ -130,6 +130,39 @@ pub fn list_verdicts_by_chapter(conn: &Connection, chapter_id: &str) -> Result<V
     Ok(out)
 }
 
+/// 列出全部裁决（跨章节，用于 `novel verdict list`）。
+///
+/// 按 created_at 升序。只读，不做业务判断。
+pub fn list_all_verdicts(conn: &Connection) -> Result<Vec<Verdict>, CliError> {
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, chapter_id, verdict_type, node_id, achieved, content_hash, created_at
+             FROM verdicts
+             ORDER BY created_at ASC, id ASC",
+        )
+        .map_err(|e| CliError::storage(format!("准备列出全部裁决语句失败: {e}")))?;
+
+    let rows = stmt
+        .query_map([], |row| {
+            Ok(Verdict {
+                id: row.get(0)?,
+                chapter_id: row.get(1)?,
+                verdict_type: row.get(2)?,
+                node_id: row.get(3)?,
+                achieved: row.get::<_, i32>(4)? != 0,
+                content_hash: row.get(5)?,
+                created_at: row.get(6)?,
+            })
+        })
+        .map_err(|e| CliError::storage(format!("列出全部裁决失败: {e}")))?;
+
+    let mut out = Vec::new();
+    for r in rows {
+        out.push(r.map_err(|e| CliError::storage(format!("读取裁决行失败: {e}")))?);
+    }
+    Ok(out)
+}
+
 /// 判断是否存在「绑定当前正文 hash 且 achieved=1」的 mainplot-landing 裁决。
 ///
 /// 用于状态推进门禁：进入 review/approved 前验证裁决已达成且未 stale。

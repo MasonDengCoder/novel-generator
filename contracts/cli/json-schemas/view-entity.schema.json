@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "GraphEdgeJson": {
+      "additionalProperties": false,
+      "properties": {
+        "relation": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "relation"
+      ],
+      "type": "object"
+    },
+    "GraphNodeJson": {
+      "additionalProperties": false,
+      "properties": {
+        "entityType": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "status": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": [
+        "id",
+        "entityType",
+        "label",
+        "status"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "单实体邻域视图 JSON 输出结构（view entity）。",
+  "properties": {
+    "entityType": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "node": {
+      "$ref": "#/definitions/GraphNodeJson"
+    },
+    "relationships": {
+      "items": {
+        "$ref": "#/definitions/GraphEdgeJson"
+      },
+      "type": "array"
+    },
+    "schemaVersion": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "entityType",
+    "id",
+    "node",
+    "relationships"
+  ],
+  "title": "ViewEntityJson",
+  "type": "object"
+}

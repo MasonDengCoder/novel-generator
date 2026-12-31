@@ -97,6 +97,29 @@ pub fn build() -> Command {
                         .help("世界所在目录，默认当前工作目录"),
                 ),
         )
+        .subcommand(
+            Command::new("import")
+                .about("从 JSON 文件批量导入配置项（UPSERT 语义）")
+                .arg(
+                    Arg::new("input")
+                        .long("input")
+                        .value_name("FILE")
+                        .required(true)
+                        .help("输入 JSON 文件路径（{\"settings\":[{\"name\":\"...\",\"value\":\"...\"}]}）"),
+                )
+                .arg(
+                    Arg::new("json")
+                        .long("json")
+                        .help("输出 JSON 格式")
+                        .action(clap::ArgAction::SetTrue),
+                )
+                .arg(
+                    Arg::new("path")
+                        .long("path")
+                        .value_name("DIR")
+                        .help("世界所在目录，默认当前工作目录"),
+                ),
+        )
 }
 
 /// 分发 setting 子命令。
@@ -106,8 +129,9 @@ pub fn run(matches: &ArgMatches) -> Result<(), CliError> {
         Some(("get", sub)) => run_get(sub),
         Some(("list", sub)) => run_list(sub),
         Some(("render", sub)) => run_render(sub),
+        Some(("import", sub)) => run_import(sub),
         _ => Err(CliError::usage(
-            "请指定子命令：set, get, list, render。运行 `novel setting --help` 查看用法。",
+            "请指定子命令：set, get, list, render, import。运行 `novel setting --help` 查看用法。",
         )),
     }
 }
@@ -204,5 +228,32 @@ fn run_render(matches: &ArgMatches) -> Result<(), CliError> {
         setting_renderer::render_setting_view(&settings, view);
     }
 
+    Ok(())
+}
+
+/// `novel setting import --input <file> [--json]`
+fn run_import(matches: &ArgMatches) -> Result<(), CliError> {
+    let input_path = matches
+        .get_one::<String>("input")
+        .ok_or_else(|| CliError::usage("缺少参数: --input"))?;
+    let json_mode = matches.get_flag("json");
+    let path = matches.get_one::<String>("path").map(String::as_str);
+
+    let input = std::path::Path::new(input_path);
+    if !input.exists() {
+        return Err(CliError::invalid_input(
+            format!("输入文件不存在: {}", input.display()),
+            Some("检查 --input 参数路径是否正确。".to_string()),
+        ));
+    }
+
+    let target = setting_service::resolve_target(path)?;
+    let report = setting_service::import_settings(&target, input)?;
+
+    if json_mode {
+        setting_renderer::render_setting_import_json(&report);
+    } else {
+        setting_renderer::render_setting_import_human(&report);
+    }
     Ok(())
 }

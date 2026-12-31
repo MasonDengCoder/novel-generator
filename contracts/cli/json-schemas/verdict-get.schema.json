@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "单个主线落地裁决查询 JSON 输出结构（verdict get）。",
+  "properties": {
+    "achieved": {
+      "description": "0 = 未达成，1 = 已达成。",
+      "enum": [0, 1],
+      "type": "integer"
+    },
+    "chapterId": {
+      "description": "章节 ID。",
+      "type": "string"
+    },
+    "contentHash": {
+      "description": "裁决绑定写入时刻的正文 hash。",
+      "type": "string"
+    },
+    "createdAt": {
+      "description": "裁决写入时间（ISO-8601）。",
+      "type": "string"
+    },
+    "id": {
+      "description": "裁决整数主键 id。",
+      "type": "integer"
+    },
+    "nodeId": {
+      "description": "主线节点 ID。",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "description": "CLI Contract schema version（十进制整数字符串）。",
+      "type": "string"
+    },
+    "verdictType": {
+      "description": "裁决类型（当前实现仅 mainplot-landing）。",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "chapterId",
+    "verdictType",
+    "nodeId",
+    "achieved",
+    "contentHash",
+    "createdAt"
+  ],
+  "title": "VerdictGetJson",
+  "type": "object"
+}

@@ -23,6 +23,7 @@ pub mod sideplot;
 pub mod thread;
 pub mod verify;
 pub mod verdict;
+pub mod view;
 pub mod volume;
 
 use clap::{ArgMatches, Command};
@@ -52,6 +53,7 @@ pub fn build_cli() -> Command {
         .subcommand(sideplot::build())
         .subcommand(export::build())
         .subcommand(verify::build())
+        .subcommand(view::build())
 }
 
 /// 分发到具体命令，返回领域结果。
@@ -76,10 +78,11 @@ pub fn dispatch(matches: &ArgMatches) -> Result<(), crate::errors::CliError> {
         Some(("sideplot", sub)) => sideplot::handle(sub),
         Some(("export", sub)) => export::handle(sub),
         Some(("verify", sub)) => verify::handle(sub),
+        Some(("view", sub)) => view::handle(sub),
         _ => {
             // 未提供子命令：视为用法错误。
             Err(crate::errors::CliError::usage(
-                "请指定子命令。可用：init, info, setting, constraint, cycle, chapter, verdict, volume, mainplot, thread, emergence, residue, phase-log, event, section, character, sideplot, export, verify。运行 `novel --help` 查看用法。",
+                "请指定子命令。可用：init, info, setting, constraint, cycle, chapter, verdict, volume, mainplot, thread, emergence, residue, phase-log, event, section, character, sideplot, export, verify, view。运行 `novel --help` 查看用法。",
             ))
         }
     }

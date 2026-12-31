@@ -205,6 +205,87 @@ fn classify(name: &str) -> Vec<SettingView> {
     classes
 }
 
+/// `setting import` 导入报告（renderer 消费）。
+#[derive(Debug)]
+pub struct SettingImportReport {
+    /// 导入（UPSERT）的配置项（含本次写入时间戳）。
+    pub imported: Vec<Setting>,
+}
+
+/// `setting import` 输入 JSON 文件结构（顶层包装对象）。
+#[derive(Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SettingImportInput {
+    settings: Vec<SettingImportItem>,
+}
+
+#[derive(Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SettingImportItem {
+    name: String,
+    value: String,
+}
+
+/// import_settings 用例：从 JSON 文件批量 UPSERT 配置项（`novel setting import`）。
+///
+/// 前置条件：世界已初始化；输入文件存在且为合法 JSON（`settings` 为数组，每项含
+/// `name`/`value`，name 非空）。UPSERT 语义：同名覆盖 value。整体事务原子提交。
+///
+/// 失败场景：
+/// - 输入文件不可读/JSON 非法/形状错误/name 为空：返回 InvalidInput（退出码 2）。
+pub fn import_settings(target: &Path, input_path: &Path) -> Result<SettingImportReport, CliError> {
+    // 1. 检查世界已初始化
+    let mut conn = open_existing_at(target)?;
+
+    // 2. 读取并解析输入 JSON
+    let raw = std::fs::read_to_string(input_path).map_err(|e| {
+        CliError::invalid_input(
+            format!("读取输入文件 {} 失败: {}", input_path.display(), e),
+            Some("检查 --input 参数路径是否正确且文件可读。".to_string()),
+        )
+    })?;
+    let input: SettingImportInput = serde_json::from_str(&raw).map_err(|e| {
+        CliError::invalid_input(
+            format!("解析输入 JSON 失败: {}", e),
+            Some("输入必须是 {\"settings\":[{\"name\":\"...\",\"value\":\"...\"}]} 结构。".to_string()),
+        )
+    })?;
+
+    // 3. 校验 name 非空
+    for (idx, item) in input.settings.iter().enumerate() {
+        if item.name.trim().is_empty() {
+            return Err(CliError::invalid_input(
+                format!("第 {} 个配置项 name 为空。", idx + 1),
+                Some("每个配置项必须提供非空 name。".to_string()),
+            ));
+        }
+    }
+
+    // 4. 生成时间戳（整批统一）
+    let created_at = OffsetDateTime::now_utc()
+        .format(&time::format_description::well_known::Rfc3339)
+        .map_err(|e| CliError::storage(format!("格式化时间失败: {}", e)))?
+        .to_string();
+
+    // 5. 事务内逐项 UPSERT
+    let tx = conn
+        .transaction()
+        .map_err(|e| CliError::storage(format!("开启事务失败: {}", e)))?;
+    for item in &input.settings {
+        insert_or_update_setting(&tx, &item.name, &item.value, &created_at)?;
+    }
+    tx.commit()
+        .map_err(|e| CliError::storage(format!("提交事务失败: {}", e)))?;
+
+    // 6. 组装导入报告
+    let imported = input
+        .settings
+        .iter()
+        .map(|item| Setting::new(item.name.clone(), item.value.clone(), created_at.clone()))
+        .collect();
+    Ok(SettingImportReport { imported })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
