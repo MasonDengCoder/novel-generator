@@ -162,6 +162,19 @@ fn e2e_chapter_lifecycle_create_to_approved() {
     .current_dir(dir.path());
     cmd.assert().success();
 
+    // 写入残余（显式为空）+ 四相日志（满足 review 门禁）
+    let mut cmd = novel();
+    cmd.args(["residue", "write", "chapter-001", "--empty"])
+        .current_dir(dir.path());
+    cmd.assert().success();
+    let mut cmd = novel();
+    cmd.args([
+        "phase-log", "add", "chapter-001",
+        "--phase", "dwell", "--dimension", "mainplot", "--note", "推进主线",
+    ])
+    .current_dir(dir.path());
+    cmd.assert().success();
+
     // 推进 outline → drafting → review → approved
     for target in ["drafting", "review", "approved"] {
         let mut cmd = novel();

@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "残余 JSON 输出结构（get，含正文）。",
+  "properties": {
+    "chapterId": {
+      "type": "string"
+    },
+    "content": {
+      "type": "string"
+    },
+    "contentHash": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "isEmpty": {
+      "type": "boolean"
+    },
+    "schemaVersion": {
+      "type": "string"
+    },
+    "updatedAt": {
+      "type": "string"
+    },
+    "wordCount": {
+      "format": "int64",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "chapterId",
+    "content",
+    "contentHash",
+    "createdAt",
+    "isEmpty",
+    "schemaVersion",
+    "updatedAt",
+    "wordCount"
+  ],
+  "title": "ResidueJson",
+  "type": "object"
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "四相日志 JSON 输出结构。",
+  "properties": {
+    "chapterId": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "dimension": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "phase": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "chapterId",
+    "createdAt",
+    "dimension",
+    "id",
+    "phase",
+    "schemaVersion"
+  ],
+  "title": "PhaseLogJson",
+  "type": "object"
+}

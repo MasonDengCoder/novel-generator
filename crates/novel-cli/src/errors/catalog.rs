@@ -251,6 +251,16 @@ impl ErrorCatalog {
             },
         },
         ErrorEntry {
+            id: "residue_not_found",
+            category: ErrorCategory::NotFound,
+            message_hint: "该章节尚无残余记录。",
+            retryable: false,
+            details: &DetailSpec {
+                schema_name: "error-details-not-found",
+                fields: &["entity_type", "entity_id"],
+            },
+        },
+        ErrorEntry {
             id: "context_budget_exceeded",
             category: ErrorCategory::Precondition,
             message_hint: "上下文预算超限，操作被阻断。",

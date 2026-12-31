@@ -15,6 +15,8 @@ pub mod export_service;
 pub mod info;
 pub mod init;
 pub mod mainplot_service;
+pub mod phase_log_service;
+pub mod residue_service;
 pub mod setting_service;
 pub mod thread_service;
 pub mod verify_service;

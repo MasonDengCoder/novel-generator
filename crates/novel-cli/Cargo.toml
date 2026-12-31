@@ -136,6 +136,17 @@ name = "emergence_contract_test"
 path = "../../contracts/cli/contract-tests/emergence_contract_test.rs"
 harness = true
 
+# 残余 + 四相日志 契约测试
+[[test]]
+name = "residue_contract_test"
+path = "../../contracts/cli/contract-tests/residue_contract_test.rs"
+harness = true
+
+[[test]]
+name = "phase_log_contract_test"
+path = "../../contracts/cli/contract-tests/phase_log_contract_test.rs"
+harness = true
+
 # 命运编织 引用完整性测试（FK 约束验证）
 [[test]]
 name = "referential_integrity_test"

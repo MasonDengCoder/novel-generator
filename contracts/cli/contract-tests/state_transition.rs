@@ -99,6 +99,22 @@ fn write_verdict(dir: &tempfile::TempDir, chapter_id: &str, achieved: &str) {
     cmd.assert().success();
 }
 
+/// 写入残余（显式为空）与四相日志（满足 review 门禁）。
+fn write_residue_and_phase_log(dir: &tempfile::TempDir, chapter_id: &str) {
+    let mut cmd = novel();
+    cmd.args(["residue", "write", chapter_id, "--empty"])
+        .current_dir(dir.path());
+    cmd.assert().success();
+
+    let mut cmd = novel();
+    cmd.args([
+        "phase-log", "add", chapter_id,
+        "--phase", "dwell", "--dimension", "mainplot", "--note", "推进主线",
+    ])
+    .current_dir(dir.path());
+    cmd.assert().success();
+}
+
 /// 推进章节状态（封装）。
 fn transition(dir: &tempfile::TempDir, chapter_id: &str, target: &str) {
     let mut cmd = novel();
@@ -112,6 +128,7 @@ fn prepare_passing_chapter(dir: &tempfile::TempDir) -> (String, String) {
     let (chapter_id, hash) = setup_chapter(dir);
     write_check(dir, &chapter_id, &hash, true);
     write_verdict(dir, &chapter_id, "1");
+    write_residue_and_phase_log(dir, &chapter_id);
     // outline → drafting
     transition(dir, &chapter_id, "drafting");
     (chapter_id, hash)

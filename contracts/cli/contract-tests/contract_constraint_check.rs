@@ -541,6 +541,21 @@ fn test_recheck_replaces_stale_set_and_allows_review() {
     Command::cargo_bin("novel")
         .unwrap()
         .current_dir(&temp_dir)
+        .args(["residue", "write", chapter_id, "--empty"])
+        .assert()
+        .success();
+    Command::cargo_bin("novel")
+        .unwrap()
+        .current_dir(&temp_dir)
+        .args([
+            "phase-log", "add", chapter_id,
+            "--phase", "dwell", "--dimension", "mainplot", "--note", "推进主线",
+        ])
+        .assert()
+        .success();
+    Command::cargo_bin("novel")
+        .unwrap()
+        .current_dir(&temp_dir)
         .args(["chapter", "status", chapter_id, "review", "--json"])
         .assert()
         .success()

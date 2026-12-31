@@ -138,6 +138,8 @@ pub enum ErrorCode {
     EmergenceArchived,
     #[strum(serialize = "emergence_rating_incomplete")]
     EmergenceRatingIncomplete,
+    #[strum(serialize = "residue_not_found")]
+    ResidueNotFound,
     #[strum(serialize = "context_budget_exceeded")]
     ContextBudgetExceeded,
     /// 状态冲突（退出码 5）：状态不一致或版本冲突。
@@ -473,6 +475,14 @@ impl CliError {
         Self::EmergenceRatingIncomplete {
             message: msg.into(),
             suggestion: Some("涌现评分四维度（impact/coherence/cost/urgency）不完整，无法决策。请先补齐四维度评分。".to_string()),
+        }
+    }
+
+    pub fn residue_not_found(msg: impl Into<String>) -> Self {
+        Self::NotFound {
+            message: msg.into(),
+            suggestion: Some("使用 `novel residue write <chapter-id>` 写入残余，或 `novel residue write <chapter-id> --empty` 显式标记为空。".to_string()),
+            code: ErrorCode::ResidueNotFound,
         }
     }
 

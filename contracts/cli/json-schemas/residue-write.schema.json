@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "残余写入 JSON 输出结构（write，不含正文）。",
+  "properties": {
+    "chapterId": {
+      "type": "string"
+    },
+    "contentHash": {
+      "type": "string"
+    },
+    "isEmpty": {
+      "type": "boolean"
+    },
+    "schemaVersion": {
+      "type": "string"
+    },
+    "updatedAt": {
+      "type": "string"
+    },
+    "wordCount": {
+      "format": "int64",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "chapterId",
+    "contentHash",
+    "isEmpty",
+    "schemaVersion",
+    "updatedAt",
+    "wordCount"
+  ],
+  "title": "ResidueWriteJson",
+  "type": "object"
+}

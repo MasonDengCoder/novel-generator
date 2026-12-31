@@ -13,6 +13,8 @@ pub mod export_renderer;
 pub mod info;
 pub mod init;
 pub mod mainplot_renderer;
+pub mod phase_log_renderer;
+pub mod residue_renderer;
 pub mod setting_renderer;
 pub mod thread_renderer;
 pub mod verify_renderer;
