@@ -182,7 +182,7 @@ fn emergence_archived_error_object() {
         .to_string();
 
     for args in [
-        vec!["emergence", "rate", &em_id, "--rating", "9", "--reason", "理由"],
+        vec!["emergence", "rate", &em_id, "--impact", "9", "--coherence", "9", "--cost", "9", "--urgency", "9", "--rating", "9", "--reason", "理由"],
         vec!["emergence", "decide", &em_id, "--decision", "accept", "--reason", "采纳"],
         vec!["emergence", "execute", &em_id, "--target", &ch, "--note", "执行"],
         vec!["emergence", "archive", &em_id],
@@ -194,7 +194,7 @@ fn emergence_archived_error_object() {
 
     // 对已归档涌现再 rate：退出码 3（--json 使错误对象输出到 stdout）
     let mut cmd = novel();
-    cmd.args(["emergence", "rate", &em_id, "--rating", "5", "--reason", "理由", "--json"])
+    cmd.args(["emergence", "rate", &em_id, "--impact", "5", "--coherence", "5", "--cost", "5", "--urgency", "5", "--rating", "5", "--reason", "理由", "--json"])
         .current_dir(dir.path());
     let out = cmd.assert().code(3).get_output().clone();
     let err = parse_json(&out.stdout);
@@ -221,10 +221,11 @@ fn full_lifecycle_json_fields_evolve() {
         .unwrap()
         .to_string();
 
-    // rate → rated，rating/ratingReason/ratedAt 应填充
+    // rate → rated，rating/ratingReason/ratedAt + 四维度应填充
     let mut cmd = novel();
     cmd.args([
         "emergence", "rate", &em_id,
+        "--impact", "8", "--coherence", "7", "--cost", "5", "--urgency", "9",
         "--rating", "8",
         "--reason", "理由",
         "--json",
@@ -233,6 +234,10 @@ fn full_lifecycle_json_fields_evolve() {
     let actual = parse_json(&cmd.assert().success().get_output().stdout);
     assert_eq!(actual["status"].as_str().unwrap(), "rated");
     assert_eq!(actual["rating"].as_i64().unwrap(), 8);
+    assert_eq!(actual["impact"].as_i64().unwrap(), 8);
+    assert_eq!(actual["coherence"].as_i64().unwrap(), 7);
+    assert_eq!(actual["cost"].as_i64().unwrap(), 5);
+    assert_eq!(actual["urgency"].as_i64().unwrap(), 9);
     assert_eq!(actual["ratingReason"].as_str().unwrap(), "理由");
     assert!(actual["ratedAt"].as_str().is_some());
 
@@ -330,4 +335,68 @@ fn get_emergence_json_matches_schema() {
     assert!(actual["decision"].is_null(), "pending 态 decision 应为 null");
     assert!(actual["executionTarget"].is_null(), "pending 态 executionTarget 应为 null");
     assert!(actual["archivedAt"].is_null(), "pending 态 archivedAt 应为 null");
+}
+
+#[test]
+fn rate_default_rating_is_mean_of_dimensions() {
+    let (dir, vid, _ch) = setup_world();
+
+    let mut cmd = novel();
+    cmd.args([
+        "emergence", "create",
+        &vid.to_string(),
+        "--title", "均值涌现",
+        "--description", "描述",
+        "--json",
+    ])
+    .current_dir(dir.path());
+    let em_id = parse_json(&cmd.assert().success().get_output().stdout)["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+
+    // 不传 --rating：8+7+5+9 = 29 → 均值 7.25 → 四舍五入 7
+    let mut cmd = novel();
+    cmd.args([
+        "emergence", "rate", &em_id,
+        "--impact", "8", "--coherence", "7", "--cost", "5", "--urgency", "9",
+        "--json",
+    ])
+    .current_dir(dir.path());
+    let actual = parse_json(&cmd.assert().success().get_output().stdout);
+    assert_eq!(actual["status"].as_str().unwrap(), "rated");
+    assert_eq!(actual["rating"].as_i64().unwrap(), 7);
+    assert_eq!(actual["impact"].as_i64().unwrap(), 8);
+    assert_eq!(actual["coherence"].as_i64().unwrap(), 7);
+    assert_eq!(actual["cost"].as_i64().unwrap(), 5);
+    assert_eq!(actual["urgency"].as_i64().unwrap(), 9);
+}
+
+#[test]
+fn rate_missing_dimension_returns_usage() {
+    let (dir, vid, _ch) = setup_world();
+
+    let mut cmd = novel();
+    cmd.args([
+        "emergence", "create",
+        &vid.to_string(),
+        "--title", "缺维涌现",
+        "--description", "描述",
+        "--json",
+    ])
+    .current_dir(dir.path());
+    let em_id = parse_json(&cmd.assert().success().get_output().stdout)["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+
+    // 缺 --urgency：clap 必填缺失 → 退出码 2
+    let mut cmd = novel();
+    cmd.args([
+        "emergence", "rate", &em_id,
+        "--impact", "8", "--coherence", "7", "--cost", "5",
+        "--json",
+    ])
+    .current_dir(dir.path());
+    cmd.assert().code(2);
 }

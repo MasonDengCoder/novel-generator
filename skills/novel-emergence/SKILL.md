@@ -26,7 +26,7 @@ description: 当写作过程中出现非规划的内容机会、需要记录并�
 | 操作 | 命令 |
 |---|---|
 | 创建 | `novel emergence create <volume_id> --title <text> --description <text> [--chapter <id>] [--json]` |
-| 评分 | `novel emergence rate <id> --rating <0-10> --reason <text> [--json]` |
+| 评分 | `novel emergence rate <id> --impact <0-10> --coherence <0-10> --cost <0-10> --urgency <0-10> [--rating <0-10>] [--reason <text>] [--json]` |
 | 决策 | `novel emergence decide <id> --decision <accept\|defer\|reject> --reason <text> [--json]` |
 | 执行 | `novel emergence execute <id> --target <chapter_id> [--note <text>] [--json]` |
 | 归档 | `novel emergence archive <id> [--json]` |
@@ -37,7 +37,7 @@ description: 当写作过程中出现非规划的内容机会、需要记录并�
 ## 工作流
 
 1. **创建**：`novel emergence create <volume_id> --title ... --description ...`，初始 `pending`，记录 `id`。
-2. **评分**：`novel emergence rate <id> --rating <0-10> --reason ...`（`pending → rated`）。
+2. **评分**：`novel emergence rate <id> --impact <0-10> --coherence <0-10> --cost <0-10> --urgency <0-10> [--rating <0-10>] [--reason ...]`（`pending → rated`）。四维度均必填、各 0-10；`--rating` 可选，缺省取四维均值。
 3. **决策**：`novel emergence decide <id> --decision accept|defer|reject --reason ...`（`rated → decided`）。仅 `accept` 的涌现可进入执行。
 4. **执行**：`novel emergence execute <id> --target <chapter_id>`（`decided → executed`，要求决策为 `accept`）。
 5. **归档**：`novel emergence archive <id>`（`executed → archived`）。
@@ -45,6 +45,7 @@ description: 当写作过程中出现非规划的内容机会、需要记录并�
 ## 硬规则
 
 - 状态机单向推进：`rate` 要求当前 `pending`，`decide` 要求 `rated`，`execute` 要求 `decided` 且决策为 `accept`，`archive` 要求 `executed`。跳过阶段会非法状态转换（`invalid_state_transition`）。
+- `decide` 还要求评分四维度齐全（`impact`/`coherence`/`cost`/`urgency` 均非空）；任一缺失 → 退出码 3 + `emergence_rating_incomplete`。
 - 封卷门禁：卷内存在 `pending`/`rated`/`decided` 涌现时，`novel volume seal` 会被 `emergences_not_handled` 阻断。归档前先处置到 `executed` 或 `archived`。
 - `archived` 涌现不可再修改。
 

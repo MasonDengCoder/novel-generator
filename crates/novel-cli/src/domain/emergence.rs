@@ -103,12 +103,22 @@ pub struct Emergence {
     pub status: EmergenceStatus,
 
     // rated 阶段字段
-    /// 评分（0-10）
+    /// 评分（0-10，缺省为四维度均值）
     pub rating: Option<i64>,
     /// 评分理由
     pub rating_reason: Option<String>,
     /// 评分时间
     pub rated_at: Option<String>,
+
+    // 评分四维度（impact/coherence/cost/urgency，各 0-10）
+    /// 影响范围（0-10）
+    pub impact: Option<i64>,
+    /// 一致性（0-10）
+    pub coherence: Option<i64>,
+    /// 吸收成本（0-10）
+    pub cost: Option<i64>,
+    /// 处置紧迫度（0-10）
+    pub urgency: Option<i64>,
 
     // decided 阶段字段
     /// 决策
@@ -150,6 +160,10 @@ impl Emergence {
         rating: Option<i64>,
         rating_reason: Option<String>,
         rated_at: Option<String>,
+        impact: Option<i64>,
+        coherence: Option<i64>,
+        cost: Option<i64>,
+        urgency: Option<i64>,
         decision: Option<Decision>,
         decision_reason: Option<String>,
         decided_at: Option<String>,
@@ -171,6 +185,10 @@ impl Emergence {
             rating,
             rating_reason,
             rated_at,
+            impact,
+            coherence,
+            cost,
+            urgency,
             decision,
             decision_reason,
             decided_at,

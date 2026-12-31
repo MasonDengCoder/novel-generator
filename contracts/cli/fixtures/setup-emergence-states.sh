@@ -47,32 +47,32 @@ fi
 
 # 3. em-1-2：rated（create + rate）
 "$NOVEL" emergence create 1 --title "涌现2" --description "停留 rated 的涌现" --json --path "$DIR"
-"$NOVEL" emergence rate em-1-2 --rating 7 --reason "中等影响" --path "$DIR"
+"$NOVEL" emergence rate em-1-2 --impact 7 --coherence 7 --cost 7 --urgency 7 --rating 7 --reason "中等影响" --path "$DIR"
 
 # 4. em-1-3：decided + accept（正路径起点，可 execute）
 "$NOVEL" emergence create 1 --title "涌现3" --description "决策 accept 的涌现" --json --path "$DIR"
-"$NOVEL" emergence rate em-1-3 --rating 8 --reason "高影响" --path "$DIR"
+"$NOVEL" emergence rate em-1-3 --impact 8 --coherence 8 --cost 8 --urgency 8 --rating 8 --reason "高影响" --path "$DIR"
 "$NOVEL" emergence decide em-1-3 --decision accept --reason "符合故事弧" --path "$DIR"
 
 # 5. em-1-4：decided + defer
 "$NOVEL" emergence create 1 --title "涌现4" --description "决策 defer 的涌现" --json --path "$DIR"
-"$NOVEL" emergence rate em-1-4 --rating 6 --reason "可延后" --path "$DIR"
+"$NOVEL" emergence rate em-1-4 --impact 6 --coherence 6 --cost 6 --urgency 6 --rating 6 --reason "可延后" --path "$DIR"
 "$NOVEL" emergence decide em-1-4 --decision defer --reason "本卷不处理" --path "$DIR"
 
 # 6. em-1-5：decided + reject
 "$NOVEL" emergence create 1 --title "涌现5" --description "决策 reject 的涌现" --json --path "$DIR"
-"$NOVEL" emergence rate em-1-5 --rating 3 --reason "与既有设定冲突" --path "$DIR"
+"$NOVEL" emergence rate em-1-5 --impact 3 --coherence 3 --cost 3 --urgency 3 --rating 3 --reason "与既有设定冲突" --path "$DIR"
 "$NOVEL" emergence decide em-1-5 --decision reject --reason "违反世界观" --path "$DIR"
 
 # 7. em-1-6：executed（正路径起点，可 archive）
 "$NOVEL" emergence create 1 --title "涌现6" --description "已执行未归档的涌现" --json --path "$DIR"
-"$NOVEL" emergence rate em-1-6 --rating 9 --reason "关键情节" --path "$DIR"
+"$NOVEL" emergence rate em-1-6 --impact 9 --coherence 9 --cost 9 --urgency 9 --rating 9 --reason "关键情节" --path "$DIR"
 "$NOVEL" emergence decide em-1-6 --decision accept --reason "采纳" --path "$DIR"
 "$NOVEL" emergence execute em-1-6 --target chapter-001 --note "已并入第一章" --path "$DIR"
 
 # 8. em-1-7：archived（完整生命周期）
 "$NOVEL" emergence create 1 --title "涌现7" --description "已归档涌现" --json --path "$DIR"
-"$NOVEL" emergence rate em-1-7 --rating 9 --reason "关键情节" --path "$DIR"
+"$NOVEL" emergence rate em-1-7 --impact 9 --coherence 9 --cost 9 --urgency 9 --rating 9 --reason "关键情节" --path "$DIR"
 "$NOVEL" emergence decide em-1-7 --decision accept --reason "采纳" --path "$DIR"
 "$NOVEL" emergence execute em-1-7 --target chapter-001 --note "已并入第一章" --path "$DIR"
 "$NOVEL" emergence archive em-1-7 --path "$DIR"

@@ -51,6 +51,32 @@ pub fn validate_rating(rating: i64) -> Result<(), CliError> {
     Ok(())
 }
 
+/// 校验单个评分维度：必须在 0-10 之间。
+pub fn validate_dimension(value: i64, name: &str) -> Result<(), CliError> {
+    if !(0..=10).contains(&value) {
+        return Err(CliError::usage(format!(
+            "评分维度 {} 无效：{}，必须在 0-10 范围内",
+            name, value
+        )));
+    }
+    Ok(())
+}
+
+/// 校验评分四维度完整：decide 前四维度（impact/coherence/cost/urgency）必须齐全。
+pub fn validate_rating_complete(
+    impact: Option<i64>,
+    coherence: Option<i64>,
+    cost: Option<i64>,
+    urgency: Option<i64>,
+) -> Result<(), CliError> {
+    if impact.is_none() || coherence.is_none() || cost.is_none() || urgency.is_none() {
+        return Err(CliError::emergence_rating_incomplete(
+            "涌现评分四维度不完整，无法决策：impact/coherence/cost/urgency 必须全部评分".to_string(),
+        ));
+    }
+    Ok(())
+}
+
 /// 校验涌现是否已归档：归档后的涌现不可修改。
 pub fn validate_not_archived(status: EmergenceStatus) -> Result<(), CliError> {
     if status == EmergenceStatus::Archived {
@@ -191,6 +217,33 @@ mod tests {
         assert!(validate_rating(-1).is_err());
         assert!(validate_rating(11).is_err());
         assert!(validate_rating(100).is_err());
+    }
+
+    #[test]
+    fn test_validate_dimension_valid() {
+        assert!(validate_dimension(0, "impact").is_ok());
+        assert!(validate_dimension(10, "coherence").is_ok());
+        assert!(validate_dimension(5, "cost").is_ok());
+    }
+
+    #[test]
+    fn test_validate_dimension_invalid() {
+        assert!(validate_dimension(-1, "impact").is_err());
+        assert!(validate_dimension(11, "urgency").is_err());
+    }
+
+    #[test]
+    fn test_validate_rating_complete_all_present() {
+        assert!(validate_rating_complete(Some(1), Some(2), Some(3), Some(4)).is_ok());
+    }
+
+    #[test]
+    fn test_validate_rating_complete_missing() {
+        assert!(validate_rating_complete(None, Some(2), Some(3), Some(4)).is_err());
+        assert!(validate_rating_complete(Some(1), None, Some(3), Some(4)).is_err());
+        assert!(validate_rating_complete(Some(1), Some(2), None, Some(4)).is_err());
+        assert!(validate_rating_complete(Some(1), Some(2), Some(3), None).is_err());
+        assert!(validate_rating_complete(None, None, None, None).is_err());
     }
 
     #[test]

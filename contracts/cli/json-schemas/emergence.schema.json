@@ -15,6 +15,20 @@
         "null"
       ]
     },
+    "coherence": {
+      "format": "int64",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "cost": {
+      "format": "int64",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
     "createdAt": {
       "type": "string"
     },
@@ -63,6 +77,13 @@
     "id": {
       "type": "string"
     },
+    "impact": {
+      "format": "int64",
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
     "ratedAt": {
       "type": [
         "string",
@@ -93,6 +114,13 @@
     },
     "updatedAt": {
       "type": "string"
+    },
+    "urgency": {
+      "format": "int64",
+      "type": [
+        "integer",
+        "null"
+      ]
     },
     "volumeId": {
       "format": "int64",

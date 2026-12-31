@@ -62,8 +62,12 @@ pub fn create(
 pub fn rate(
     target: &Path,
     emergence_id: &str,
-    rating: i64,
-    reason: &str,
+    impact: i64,
+    coherence: i64,
+    cost: i64,
+    urgency: i64,
+    rating: Option<i64>,
+    reason: Option<&str>,
 ) -> Result<Emergence, CliError> {
     let conn = open_existing_at(target)?;
 
@@ -75,8 +79,23 @@ pub fn rate(
     // 获取涌现当前状态
     let emergence = emergence_repository::get(&conn, emergence_id)?;
 
-    // 验证评分范围
-    emergence_state_validator::validate_rating(rating)?;
+    // 逐维校验四维度评分范围
+    emergence_state_validator::validate_dimension(impact, "impact")?;
+    emergence_state_validator::validate_dimension(coherence, "coherence")?;
+    emergence_state_validator::validate_dimension(cost, "cost")?;
+    emergence_state_validator::validate_dimension(urgency, "urgency")?;
+
+    // 整体评分：显式传入则校验，缺省取四维均值（四舍五入）。
+    let final_rating = match rating {
+        Some(r) => {
+            emergence_state_validator::validate_rating(r)?;
+            r
+        }
+        None => {
+            let mean = (impact + coherence + cost + urgency) as f64 / 4.0;
+            mean.round() as i64
+        }
+    };
 
     // 验证未归档
     emergence_state_validator::validate_not_archived(emergence.status)?;
@@ -88,7 +107,16 @@ pub fn rate(
     )?;
 
     // 调用 repository 执行评分
-    emergence_repository::rate(&conn, emergence_id, rating, reason)?;
+    emergence_repository::rate(
+        &conn,
+        emergence_id,
+        impact,
+        coherence,
+        cost,
+        urgency,
+        final_rating,
+        reason,
+    )?;
 
     // 重新查询返回更新后的涌现
     emergence_repository::get(&conn, emergence_id)
@@ -122,10 +150,18 @@ pub fn decide(
     // 验证未归档
     emergence_state_validator::validate_not_archived(emergence.status)?;
 
-    // 验证状态转换
+    // 验证状态转换（先于评分完整性：未评分涌现 decide 应报非法转换而非评分不完整）。
     emergence_state_validator::validate_state_transition(
         emergence.status,
         EmergenceStatus::Decided,
+    )?;
+
+    // 决策前要求评分四维度齐全（impact/coherence/cost/urgency）。
+    emergence_state_validator::validate_rating_complete(
+        emergence.impact,
+        emergence.coherence,
+        emergence.cost,
+        emergence.urgency,
     )?;
 
     // 调用 repository 执行决策（传入 Decision 枚举）

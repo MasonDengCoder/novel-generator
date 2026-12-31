@@ -103,7 +103,7 @@ fn em_create_chapter_not_found() {
 fn em_rate_pending_valid() {
     let dir = setup_fixture("setup-emergence-world");
     let out = novel()
-        .args(["emergence", "rate", "em-1-1", "--rating", "8", "--reason", "高影响", "--json"])
+        .args(["emergence", "rate", "em-1-1", "--impact", "8", "--coherence", "8", "--cost", "8", "--urgency", "8", "--rating", "8", "--reason", "高影响", "--json"])
         .arg("--path").arg(dir.path())
         .assert().success().get_output().clone();
     let actual: Value = serde_json::from_slice(&out.stdout).expect("stdout 应为单一合法 JSON");
@@ -119,7 +119,7 @@ fn em_rate_pending_valid() {
 fn em_rate_min_score() {
     let dir = setup_fixture("setup-emergence-world");
     let out = novel()
-        .args(["emergence", "rate", "em-1-1", "--rating", "0", "--reason", "无价值", "--json"])
+        .args(["emergence", "rate", "em-1-1", "--impact", "0", "--coherence", "0", "--cost", "0", "--urgency", "0", "--rating", "0", "--reason", "无价值", "--json"])
         .arg("--path").arg(dir.path())
         .assert().success().get_output().clone();
     let actual: Value = serde_json::from_slice(&out.stdout).expect("stdout 应为单一合法 JSON");
@@ -132,7 +132,7 @@ fn em_rate_min_score() {
 fn em_rate_max_score() {
     let dir = setup_fixture("setup-emergence-world");
     let out = novel()
-        .args(["emergence", "rate", "em-1-1", "--rating", "10", "--reason", "关键情节", "--json"])
+        .args(["emergence", "rate", "em-1-1", "--impact", "10", "--coherence", "10", "--cost", "10", "--urgency", "10", "--rating", "10", "--reason", "关键情节", "--json"])
         .arg("--path").arg(dir.path())
         .assert().success().get_output().clone();
     let actual: Value = serde_json::from_slice(&out.stdout).expect("stdout 应为单一合法 JSON");
@@ -145,7 +145,7 @@ fn em_rate_max_score() {
 fn em_rate_invalid_score() {
     let dir = setup_fixture("setup-emergence-world");
     let out = novel()
-        .args(["emergence", "rate", "em-1-1", "--rating", "11", "--reason", "Test", "--json"])
+        .args(["emergence", "rate", "em-1-1", "--impact", "5", "--coherence", "5", "--cost", "5", "--urgency", "5", "--rating", "11", "--reason", "Test", "--json"])
         .arg("--path").arg(dir.path())
         .assert().code(2).get_output().clone();
     let actual: Value = serde_json::from_slice(&out.stdout).expect("stdout 应为合法 JSON");
@@ -159,7 +159,7 @@ fn em_rate_invalid_score() {
 fn em_rate_not_pending() {
     let dir = setup_fixture("setup-emergence-states");
     let out = novel()
-        .args(["emergence", "rate", "em-1-2", "--rating", "7", "--reason", "Test", "--json"])
+        .args(["emergence", "rate", "em-1-2", "--impact", "7", "--coherence", "7", "--cost", "7", "--urgency", "7", "--rating", "7", "--reason", "Test", "--json"])
         .arg("--path").arg(dir.path())
         .assert().code(3).get_output().clone();
     let actual: Value = serde_json::from_slice(&out.stdout).expect("stdout 应为合法 JSON");
@@ -173,7 +173,7 @@ fn em_rate_not_pending() {
 fn em_rate_not_found() {
     let dir = setup_fixture("setup-emergence-world");
     let out = novel()
-        .args(["emergence", "rate", "em-1-99", "--rating", "5", "--reason", "Test", "--json"])
+        .args(["emergence", "rate", "em-1-99", "--impact", "5", "--coherence", "5", "--cost", "5", "--urgency", "5", "--rating", "5", "--reason", "Test", "--json"])
         .arg("--path").arg(dir.path())
         .assert().code(6).get_output().clone();
     let actual: Value = serde_json::from_slice(&out.stdout).expect("stdout 应为合法 JSON");
@@ -187,7 +187,7 @@ fn em_rate_not_found() {
 fn em_rate_json_schema() {
     let dir = setup_fixture("setup-emergence-world");
     let out = novel()
-        .args(["emergence", "rate", "em-1-1", "--rating", "8", "--reason", "高影响", "--json"])
+        .args(["emergence", "rate", "em-1-1", "--impact", "8", "--coherence", "8", "--cost", "8", "--urgency", "8", "--rating", "8", "--reason", "高影响", "--json"])
         .arg("--path").arg(dir.path())
         .assert().success().get_output().clone();
     let actual: Value = serde_json::from_slice(&out.stdout).expect("stdout 应为单一合法 JSON");
@@ -430,7 +430,7 @@ fn em_archive_non_executed() {
 fn em_modify_archived_rate() {
     let dir = setup_fixture("setup-emergence-states");
     let out = novel()
-        .args(["emergence", "rate", "em-1-7", "--rating", "5", "--reason", "Test", "--json"])
+        .args(["emergence", "rate", "em-1-7", "--impact", "5", "--coherence", "5", "--cost", "5", "--urgency", "5", "--rating", "5", "--reason", "Test", "--json"])
         .arg("--path").arg(dir.path())
         .assert().code(3).get_output().clone();
     let actual: Value = serde_json::from_slice(&out.stdout).expect("stdout 应为合法 JSON");
@@ -661,7 +661,7 @@ fn em_skip_execution_phase() {
 fn em_backward_transition() {
     let dir = setup_fixture("setup-emergence-states");
     let out = novel()
-        .args(["emergence", "rate", "em-1-3", "--rating", "5", "--reason", "Test", "--json"])
+        .args(["emergence", "rate", "em-1-3", "--impact", "5", "--coherence", "5", "--cost", "5", "--urgency", "5", "--rating", "5", "--reason", "Test", "--json"])
         .arg("--path").arg(dir.path())
         .assert().code(3).get_output().clone();
     let actual: Value = serde_json::from_slice(&out.stdout).expect("stdout 应为合法 JSON");

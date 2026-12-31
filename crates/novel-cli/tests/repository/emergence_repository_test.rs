@@ -92,11 +92,15 @@ fn rate_transitions_to_rated() {
     let em = emergence_repository::create(&conn, vid, None, "涌现", "描述").unwrap();
     assert_eq!(em.status, EmergenceStatus::Pending);
 
-    emergence_repository::rate(&conn, &em.id, 8, "高价值").unwrap();
+    emergence_repository::rate(&conn, &em.id, 8, 8, 8, 8, 8, Some("高价值")).unwrap();
     let fetched = emergence_repository::get(&conn, &em.id).unwrap();
     assert_eq!(fetched.status, EmergenceStatus::Rated);
     assert_eq!(fetched.rating, Some(8));
     assert_eq!(fetched.rating_reason, Some("高价值".to_string()));
+    assert_eq!(fetched.impact, Some(8));
+    assert_eq!(fetched.coherence, Some(8));
+    assert_eq!(fetched.cost, Some(8));
+    assert_eq!(fetched.urgency, Some(8));
     assert!(fetched.rated_at.is_some());
 }
 
@@ -104,7 +108,7 @@ fn rate_transitions_to_rated() {
 fn rate_not_found_returns_error() {
     let (conn, _, _) = setup_db();
 
-    let result = emergence_repository::rate(&conn, "no-such-emergence", 5, "理由");
+    let result = emergence_repository::rate(&conn, "no-such-emergence", 5, 5, 5, 5, 5, Some("理由"));
     assert!(result.is_err());
     assert_eq!(result.unwrap_err().exit_code(), ExitCode::EmergenceNotFound);
 }
@@ -114,7 +118,7 @@ fn decide_transitions_to_decided() {
     let (conn, vid, _) = setup_db();
 
     let em = emergence_repository::create(&conn, vid, None, "涌现", "描述").unwrap();
-    emergence_repository::rate(&conn, &em.id, 7, "理由").unwrap();
+    emergence_repository::rate(&conn, &em.id, 7, 7, 7, 7, 7, Some("理由")).unwrap();
     emergence_repository::decide(&conn, &em.id, Decision::Accept, "采纳").unwrap();
 
     let fetched = emergence_repository::get(&conn, &em.id).unwrap();
@@ -129,7 +133,7 @@ fn decide_with_defer() {
     let (conn, vid, _) = setup_db();
 
     let em = emergence_repository::create(&conn, vid, None, "涌现", "描述").unwrap();
-    emergence_repository::rate(&conn, &em.id, 5, "理由").unwrap();
+    emergence_repository::rate(&conn, &em.id, 5, 5, 5, 5, 5, Some("理由")).unwrap();
     emergence_repository::decide(&conn, &em.id, Decision::Defer, "暂缓").unwrap();
 
     let fetched = emergence_repository::get(&conn, &em.id).unwrap();
@@ -141,7 +145,7 @@ fn decide_with_reject() {
     let (conn, vid, _) = setup_db();
 
     let em = emergence_repository::create(&conn, vid, None, "涌现", "描述").unwrap();
-    emergence_repository::rate(&conn, &em.id, 2, "理由").unwrap();
+    emergence_repository::rate(&conn, &em.id, 2, 2, 2, 2, 2, Some("理由")).unwrap();
     emergence_repository::decide(&conn, &em.id, Decision::Reject, "拒绝").unwrap();
 
     let fetched = emergence_repository::get(&conn, &em.id).unwrap();
@@ -153,7 +157,7 @@ fn execute_transitions_to_executed() {
     let (conn, vid, chapter_id) = setup_db();
 
     let em = emergence_repository::create(&conn, vid, None, "涌现", "描述").unwrap();
-    emergence_repository::rate(&conn, &em.id, 9, "理由").unwrap();
+    emergence_repository::rate(&conn, &em.id, 9, 9, 9, 9, 9, Some("理由")).unwrap();
     emergence_repository::decide(&conn, &em.id, Decision::Accept, "采纳").unwrap();
     emergence_repository::execute(&conn, &em.id, &chapter_id, Some("执行备注")).unwrap();
 
@@ -178,7 +182,7 @@ fn archive_transitions_to_archived() {
     let (conn, vid, chapter_id) = setup_db();
 
     let em = emergence_repository::create(&conn, vid, None, "涌现", "描述").unwrap();
-    emergence_repository::rate(&conn, &em.id, 9, "理由").unwrap();
+    emergence_repository::rate(&conn, &em.id, 9, 9, 9, 9, 9, Some("理由")).unwrap();
     emergence_repository::decide(&conn, &em.id, Decision::Accept, "采纳").unwrap();
     emergence_repository::execute(&conn, &em.id, &chapter_id, None).unwrap();
     emergence_repository::archive(&conn, &em.id).unwrap();
@@ -226,7 +230,7 @@ fn list_filter_by_status() {
     emergence_repository::create(&conn, vid, None, "待评2", "描述").unwrap();
     // rated
     let r = emergence_repository::create(&conn, vid, None, "已评", "描述").unwrap();
-    emergence_repository::rate(&conn, &r.id, 5, "理由").unwrap();
+    emergence_repository::rate(&conn, &r.id, 5, 5, 5, 5, 5, Some("理由")).unwrap();
 
     let pending = emergence_repository::list(&conn, vid, Some(EmergenceStatus::Pending)).unwrap();
     assert_eq!(pending.len(), 2);
@@ -246,7 +250,7 @@ fn full_lifecycle_all_fields_correct() {
     assert!(em.rating.is_none() && em.decision.is_none() && em.execution_target.is_none() && em.archived_at.is_none());
 
     // rated
-    emergence_repository::rate(&conn, &em.id, 10, "满分理由").unwrap();
+    emergence_repository::rate(&conn, &em.id, 10, 10, 10, 10, 10, Some("满分理由")).unwrap();
     let em = emergence_repository::get(&conn, &em.id).unwrap();
     assert_eq!(em.status, EmergenceStatus::Rated);
 

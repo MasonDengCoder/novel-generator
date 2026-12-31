@@ -25,6 +25,10 @@ pub struct EmergenceJson {
     pub rating: Option<i64>,
     #[serde(rename = "ratingReason")]
     pub rating_reason: Option<String>,
+    pub impact: Option<i64>,
+    pub coherence: Option<i64>,
+    pub cost: Option<i64>,
+    pub urgency: Option<i64>,
     #[serde(rename = "ratedAt")]
     pub rated_at: Option<String>,
     pub decision: Option<String>,
@@ -71,6 +75,21 @@ pub fn render_emergence(emergence: &Emergence) {
         if let Some(ref reason) = emergence.rating_reason {
             println!("  评分理由：{}", reason);
         }
+    }
+
+    if emergence.impact.is_some()
+        || emergence.coherence.is_some()
+        || emergence.cost.is_some()
+        || emergence.urgency.is_some()
+    {
+        let fmt = |v: Option<i64>| v.map(|n| n.to_string()).unwrap_or_else(|| "-".to_string());
+        println!(
+            "  四维度：影响 {} / 一致性 {} / 成本 {} / 紧迫度 {}",
+            fmt(emergence.impact),
+            fmt(emergence.coherence),
+            fmt(emergence.cost),
+            fmt(emergence.urgency),
+        );
     }
 
     if let Some(ref decision) = emergence.decision {
@@ -141,6 +160,10 @@ pub fn render_emergence_json(emergence: &Emergence) -> Result<(), serde_json::Er
         status: emergence.status.as_str().to_string(),
         rating: emergence.rating,
         rating_reason: emergence.rating_reason.clone(),
+        impact: emergence.impact,
+        coherence: emergence.coherence,
+        cost: emergence.cost,
+        urgency: emergence.urgency,
         rated_at: emergence.rated_at.clone(),
         decision: emergence.decision.as_ref().map(|d| d.as_str().to_string()),
         decision_reason: emergence.decision_reason.clone(),
@@ -171,6 +194,10 @@ pub fn render_emergence_list_json(emergences: &[Emergence]) -> Result<(), serde_
             status: emergence.status.as_str().to_string(),
             rating: emergence.rating,
             rating_reason: emergence.rating_reason.clone(),
+            impact: emergence.impact,
+            coherence: emergence.coherence,
+            cost: emergence.cost,
+            urgency: emergence.urgency,
             rated_at: emergence.rated_at.clone(),
             decision: emergence.decision.as_ref().map(|d| d.as_str().to_string()),
             decision_reason: emergence.decision_reason.clone(),

@@ -64,19 +64,49 @@ pub fn build() -> Command {
                         .help("涌现 ID"),
                 )
                 .arg(
-                    Arg::new("rating")
-                        .long("rating")
+                    Arg::new("impact")
+                        .long("impact")
                         .required(true)
                         .value_name("0-10")
                         .value_parser(clap::value_parser!(i64))
-                        .help("评分（0-10）"),
+                        .help("影响范围评分（0-10，必填）"),
+                )
+                .arg(
+                    Arg::new("coherence")
+                        .long("coherence")
+                        .required(true)
+                        .value_name("0-10")
+                        .value_parser(clap::value_parser!(i64))
+                        .help("一致性评分（0-10，必填）"),
+                )
+                .arg(
+                    Arg::new("cost")
+                        .long("cost")
+                        .required(true)
+                        .value_name("0-10")
+                        .value_parser(clap::value_parser!(i64))
+                        .help("吸收成本评分（0-10，必填）"),
+                )
+                .arg(
+                    Arg::new("urgency")
+                        .long("urgency")
+                        .required(true)
+                        .value_name("0-10")
+                        .value_parser(clap::value_parser!(i64))
+                        .help("处置紧迫度评分（0-10，必填）"),
+                )
+                .arg(
+                    Arg::new("rating")
+                        .long("rating")
+                        .value_name("0-10")
+                        .value_parser(clap::value_parser!(i64))
+                        .help("综合评分（0-10，可选；缺省取四维度均值）"),
                 )
                 .arg(
                     Arg::new("reason")
                         .long("reason")
-                        .required(true)
                         .value_name("TEXT")
-                        .help("评分理由"),
+                        .help("评分理由（可选）"),
                 )
                 .arg(
                     Arg::new("json")
@@ -278,8 +308,12 @@ fn handle_create(matches: &ArgMatches) -> Result<(), CliError> {
 
 fn handle_rate(matches: &ArgMatches) -> Result<(), CliError> {
     let emergence_id = matches.get_one::<String>("emergence-id").unwrap();
-    let rating = *matches.get_one::<i64>("rating").unwrap();
-    let reason = matches.get_one::<String>("reason").unwrap();
+    let impact = *matches.get_one::<i64>("impact").unwrap();
+    let coherence = *matches.get_one::<i64>("coherence").unwrap();
+    let cost = *matches.get_one::<i64>("cost").unwrap();
+    let urgency = *matches.get_one::<i64>("urgency").unwrap();
+    let rating = matches.get_one::<i64>("rating").copied();
+    let reason = matches.get_one::<String>("reason").map(|s| s.as_str());
     let json = matches.get_flag("json");
     let path = matches
         .get_one::<String>("path")
@@ -287,7 +321,16 @@ fn handle_rate(matches: &ArgMatches) -> Result<(), CliError> {
         .unwrap_or(".");
     let target = Path::new(path);
 
-    let emergence = emergence_service::rate(target, emergence_id, rating, reason)?;
+    let emergence = emergence_service::rate(
+        target,
+        emergence_id,
+        impact,
+        coherence,
+        cost,
+        urgency,
+        rating,
+        reason,
+    )?;
 
     if json {
         emergence_renderer::render_emergence_json(&emergence)

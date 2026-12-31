@@ -241,6 +241,16 @@ impl ErrorCatalog {
             },
         },
         ErrorEntry {
+            id: "emergence_rating_incomplete",
+            category: ErrorCategory::Precondition,
+            message_hint: "涌现评分四维度（impact/coherence/cost/urgency）不完整，无法决策。",
+            retryable: false,
+            details: &DetailSpec {
+                schema_name: "error-details-precondition",
+                fields: &["required_state", "actual_state"],
+            },
+        },
+        ErrorEntry {
             id: "context_budget_exceeded",
             category: ErrorCategory::Precondition,
             message_hint: "上下文预算超限，操作被阻断。",

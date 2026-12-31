@@ -42,7 +42,7 @@ pub fn create(
 /// 根据 ID 获取涌现。
 pub fn get(conn: &Connection, emergence_id: &str) -> Result<Emergence, CliError> {
     let mut stmt = conn
-        .prepare("SELECT id, volume_id, chapter_id, title, description, discovered_at, status, rating, rating_reason, rated_at, decision, decision_reason, decided_at, execution_target, execution_note, executed_at, archived_at, created_at, updated_at FROM emergences WHERE id = ?1")
+        .prepare("SELECT id, volume_id, chapter_id, title, description, discovered_at, status, rating, rating_reason, rated_at, decision, decision_reason, decided_at, execution_target, execution_note, executed_at, archived_at, created_at, updated_at, impact, coherence, cost, urgency FROM emergences WHERE id = ?1")
         .map_err(|e| CliError::storage(format!("准备查询失败：{}", e)))?;
 
     let emergence = stmt
@@ -73,6 +73,10 @@ pub fn get(conn: &Connection, emergence_id: &str) -> Result<Emergence, CliError>
                 archived_at: row.get(16)?,
                 created_at: row.get(17)?,
                 updated_at: row.get(18)?,
+                impact: row.get(19)?,
+                coherence: row.get(20)?,
+                cost: row.get(21)?,
+                urgency: row.get(22)?,
             })
         })
         .map_err(|e| match e {
@@ -93,12 +97,12 @@ pub fn list(
 ) -> Result<Vec<Emergence>, CliError> {
     let (query, params): (String, Vec<Box<dyn rusqlite::ToSql>>) = if let Some(status) = status_filter {
         (
-            "SELECT id, volume_id, chapter_id, title, description, discovered_at, status, rating, rating_reason, rated_at, decision, decision_reason, decided_at, execution_target, execution_note, executed_at, archived_at, created_at, updated_at FROM emergences WHERE volume_id = ?1 AND status = ?2 ORDER BY discovered_at DESC".to_string(),
+            "SELECT id, volume_id, chapter_id, title, description, discovered_at, status, rating, rating_reason, rated_at, decision, decision_reason, decided_at, execution_target, execution_note, executed_at, archived_at, created_at, updated_at, impact, coherence, cost, urgency FROM emergences WHERE volume_id = ?1 AND status = ?2 ORDER BY discovered_at DESC".to_string(),
             vec![Box::new(volume_id), Box::new(status.as_str().to_string())],
         )
     } else {
         (
-            "SELECT id, volume_id, chapter_id, title, description, discovered_at, status, rating, rating_reason, rated_at, decision, decision_reason, decided_at, execution_target, execution_note, executed_at, archived_at, created_at, updated_at FROM emergences WHERE volume_id = ?1 ORDER BY discovered_at DESC".to_string(),
+            "SELECT id, volume_id, chapter_id, title, description, discovered_at, status, rating, rating_reason, rated_at, decision, decision_reason, decided_at, execution_target, execution_note, executed_at, archived_at, created_at, updated_at, impact, coherence, cost, urgency FROM emergences WHERE volume_id = ?1 ORDER BY discovered_at DESC".to_string(),
             vec![Box::new(volume_id)],
         )
     };
@@ -137,6 +141,10 @@ pub fn list(
                 archived_at: row.get(16)?,
                 created_at: row.get(17)?,
                 updated_at: row.get(18)?,
+                impact: row.get(19)?,
+                coherence: row.get(20)?,
+                cost: row.get(21)?,
+                urgency: row.get(22)?,
             })
         })
         .map_err(|e| CliError::storage(format!("查询涌现列表失败：{}", e)))?;
@@ -153,8 +161,12 @@ pub fn list(
 pub fn rate(
     conn: &Connection,
     emergence_id: &str,
+    impact: i64,
+    coherence: i64,
+    cost: i64,
+    urgency: i64,
     rating: i64,
-    reason: &str,
+    reason: Option<&str>,
 ) -> Result<(), CliError> {
     let now = time::OffsetDateTime::now_utc();
     let timestamp = now
@@ -163,8 +175,8 @@ pub fn rate(
 
     let rows_affected = conn
         .execute(
-            "UPDATE emergences SET status = 'rated', rating = ?1, rating_reason = ?2, rated_at = ?3, updated_at = ?4 WHERE id = ?5",
-            params![rating, reason, timestamp, timestamp, emergence_id],
+            "UPDATE emergences SET status = 'rated', rating = ?1, rating_reason = ?2, rated_at = ?3, impact = ?4, coherence = ?5, cost = ?6, urgency = ?7, updated_at = ?8 WHERE id = ?9",
+            params![rating, reason, timestamp, impact, coherence, cost, urgency, timestamp, emergence_id],
         )
         .map_err(|e| CliError::storage(format!("评分涌现失败：{}", e)))?;
 

@@ -136,6 +136,8 @@ pub enum ErrorCode {
     BindingAlreadyExists,
     #[strum(serialize = "emergence_archived")]
     EmergenceArchived,
+    #[strum(serialize = "emergence_rating_incomplete")]
+    EmergenceRatingIncomplete,
     #[strum(serialize = "context_budget_exceeded")]
     ContextBudgetExceeded,
     /// 状态冲突（退出码 5）：状态不一致或版本冲突。
@@ -224,6 +226,9 @@ pub enum CliError {
 
     #[error("{message}")]
     EmergenceArchived { message: String, suggestion: Option<String> },
+
+    #[error("{message}")]
+    EmergenceRatingIncomplete { message: String, suggestion: Option<String> },
 
     /// 上下文预算超限（Chapter Context Packet）：P0/P1_min 装填超预算，可恢复前置阻断。
     /// 退出码 3（前置条件阻断类别），错误码 `context_budget_exceeded`（细分码）。
@@ -464,6 +469,13 @@ impl CliError {
         }
     }
 
+    pub fn emergence_rating_incomplete(msg: impl Into<String>) -> Self {
+        Self::EmergenceRatingIncomplete {
+            message: msg.into(),
+            suggestion: Some("涌现评分四维度（impact/coherence/cost/urgency）不完整，无法决策。请先补齐四维度评分。".to_string()),
+        }
+    }
+
     /// 上下文预算超限（Chapter Context Packet）。退出码 3，错误码 `context_budget_exceeded`。
     /// 携带部分 packet + budget + failures，让外部消费者看到已装填内容与超限详情。
     pub fn context_budget_exceeded(
@@ -506,6 +518,7 @@ impl CliError {
             Self::EmergenceNotFound { .. } => ExitCode::EmergenceNotFound,
             Self::BindingAlreadyExists { .. } => ExitCode::BindingAlreadyExists,
             Self::EmergenceArchived { .. } => ExitCode::EmergenceArchived,
+            Self::EmergenceRatingIncomplete { .. } => ExitCode::PreconditionBlocked,
             Self::ContextBudgetExceeded { .. } => ExitCode::PreconditionBlocked,
             Self::Storage { .. } => ExitCode::Storage,
             Self::VerifyIntegrity { exit_code, .. } => *exit_code,
@@ -540,6 +553,7 @@ impl CliError {
             Self::EmergenceNotFound { .. } => ErrorCode::EmergenceNotFound,
             Self::BindingAlreadyExists { .. } => ErrorCode::BindingAlreadyExists,
             Self::EmergenceArchived { .. } => ErrorCode::EmergenceArchived,
+            Self::EmergenceRatingIncomplete { .. } => ErrorCode::EmergenceRatingIncomplete,
             Self::ContextBudgetExceeded { .. } => ErrorCode::ContextBudgetExceeded,
             Self::Storage { .. } => ErrorCode::Storage,
             Self::VerifyIntegrity { code, .. } => code.clone(),
@@ -567,6 +581,7 @@ impl CliError {
             | Self::EmergenceNotFound { message, .. }
             | Self::BindingAlreadyExists { message, .. }
             | Self::EmergenceArchived { message, .. }
+            | Self::EmergenceRatingIncomplete { message, .. }
             | Self::ContextBudgetExceeded { message, .. }
             | Self::Storage { message, .. }
             | Self::VerifyIntegrity { message, .. } => message,
@@ -594,6 +609,7 @@ impl CliError {
             | Self::EmergenceNotFound { suggestion, .. }
             | Self::BindingAlreadyExists { suggestion, .. }
             | Self::EmergenceArchived { suggestion, .. }
+            | Self::EmergenceRatingIncomplete { suggestion, .. }
             | Self::ContextBudgetExceeded { suggestion, .. }
             | Self::Storage { suggestion, .. }
             | Self::VerifyIntegrity { suggestion, .. } => suggestion.as_deref(),

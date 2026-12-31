@@ -134,7 +134,7 @@ fn e2e_emergence_accept_full_lifecycle() {
 
     // rate（pending → rated）
     let mut cmd = common::novel_at(&dir);
-    cmd.args(["emergence", "rate", &em_id, "--rating", "9", "--reason", "高价值", "--json"]);
+    cmd.args(["emergence", "rate", &em_id, "--impact", "9", "--coherence", "9", "--cost", "9", "--urgency", "9", "--rating", "9", "--reason", "高价值", "--json"]);
     let em = parse_json(&cmd.assert().success().get_output().stdout);
     assert_eq!(em["status"], "rated");
 
@@ -176,7 +176,7 @@ fn e2e_emergence_defer_blocks_execution() {
         .to_string();
 
     common::novel_at(&dir)
-        .args(["emergence", "rate", &em_id, "--rating", "5", "--reason", "理由"])
+        .args(["emergence", "rate", &em_id, "--impact", "5", "--coherence", "5", "--cost", "5", "--urgency", "5", "--rating", "5", "--reason", "理由"])
         .assert().success();
     common::novel_at(&dir)
         .args(["emergence", "decide", &em_id, "--decision", "defer", "--reason", "暂缓"])
@@ -207,7 +207,7 @@ fn e2e_emergence_reject_blocks_execution() {
         .to_string();
 
     common::novel_at(&dir)
-        .args(["emergence", "rate", &em_id, "--rating", "2", "--reason", "理由"])
+        .args(["emergence", "rate", &em_id, "--impact", "2", "--coherence", "2", "--cost", "2", "--urgency", "2", "--rating", "2", "--reason", "理由"])
         .assert().success();
     common::novel_at(&dir)
         .args(["emergence", "decide", &em_id, "--decision", "reject", "--reason", "拒绝"])
@@ -262,7 +262,7 @@ fn e2e_combined_mainplot_thread_emergence() {
         .unwrap()
         .to_string();
 
-    common::novel_at(&dir).args(["emergence", "rate", &em_id, "--rating", "8", "--reason", "理由"]).assert().success();
+    common::novel_at(&dir).args(["emergence", "rate", &em_id, "--impact", "8", "--coherence", "8", "--cost", "8", "--urgency", "8", "--rating", "8", "--reason", "理由"]).assert().success();
     common::novel_at(&dir).args(["emergence", "decide", &em_id, "--decision", "accept", "--reason", "采纳"]).assert().success();
     common::novel_at(&dir).args(["emergence", "execute", &em_id, "--target", &ch_id, "--note", "执行"]).assert().success();
     common::novel_at(&dir).args(["emergence", "archive", &em_id]).assert().success();

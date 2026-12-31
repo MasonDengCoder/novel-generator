@@ -57,6 +57,7 @@ fn full_lifecycle_create_rate_decide_execute_archive() {
     let mut cmd = common::novel_at(&dir);
     cmd.args([
         "emergence", "rate", &em_id,
+        "--impact", "9", "--coherence", "9", "--cost", "9", "--urgency", "9",
         "--rating", "9",
         "--reason", "高价值涌现",
         "--json",
@@ -64,6 +65,10 @@ fn full_lifecycle_create_rate_decide_execute_archive() {
     let json = parse_json(&cmd.assert().success().get_output().stdout);
     assert_eq!(json["status"], "rated");
     assert_eq!(json["rating"], 9);
+    assert_eq!(json["impact"], 9);
+    assert_eq!(json["coherence"], 9);
+    assert_eq!(json["cost"], 9);
+    assert_eq!(json["urgency"], 9);
     assert_eq!(json["ratingReason"], "高价值涌现");
 
     // decide accept（rated → decided）
@@ -141,7 +146,7 @@ fn execute_defer_decision_returns_invalid_state_transition() {
         .to_string();
 
     let mut cmd = common::novel_at(&dir);
-    cmd.args(["emergence", "rate", &em_id, "--rating", "5", "--reason", "理由", "--json"]);
+    cmd.args(["emergence", "rate", &em_id, "--impact", "5", "--coherence", "5", "--cost", "5", "--urgency", "5", "--rating", "5", "--reason", "理由", "--json"]);
     cmd.assert().success();
 
     let mut cmd = common::novel_at(&dir);
@@ -173,7 +178,7 @@ fn modify_archived_emergence_returns_emergence_archived() {
         .to_string();
 
     common::novel_at(&dir)
-        .args(["emergence", "rate", &em_id, "--rating", "9", "--reason", "理由"])
+        .args(["emergence", "rate", &em_id, "--impact", "9", "--coherence", "9", "--cost", "9", "--urgency", "9", "--rating", "9", "--reason", "理由"])
         .assert().success();
     common::novel_at(&dir)
         .args(["emergence", "decide", &em_id, "--decision", "accept", "--reason", "采纳"])
@@ -187,7 +192,7 @@ fn modify_archived_emergence_returns_emergence_archived() {
 
     // 对已归档涌现再 rate：应返回 emergence_archived（category 3）
     let mut cmd = common::novel_at(&dir);
-    cmd.args(["emergence", "rate", &em_id, "--rating", "5", "--reason", "理由"]);
+    cmd.args(["emergence", "rate", &em_id, "--impact", "5", "--coherence", "5", "--cost", "5", "--urgency", "5", "--rating", "5", "--reason", "理由"]);
     cmd.assert().failure().code(3); // emergence_archived → category 3
 }
 
@@ -222,7 +227,7 @@ fn list_with_status_filter() {
         .unwrap()
         .to_string();
     let mut cmd = common::novel_at(&dir);
-    cmd.args(["emergence", "rate", &em_c, "--rating", "7", "--reason", "理由"]);
+    cmd.args(["emergence", "rate", &em_c, "--impact", "7", "--coherence", "7", "--cost", "7", "--urgency", "7", "--rating", "7", "--reason", "理由"]);
     cmd.assert().success();
 
     // 过滤 pending
@@ -261,10 +266,15 @@ fn rate_out_of_range_returns_usage() {
         .unwrap()
         .to_string();
 
-    // rating = 11 越界
+    // impact = 11 越界
     let mut cmd = common::novel_at(&dir);
-    cmd.args(["emergence", "rate", &em_id, "--rating", "11", "--reason", "理由"]);
-    cmd.assert().failure().code(2); // usage（ERR_INVALID_PARAMETER 走 usage 退出码）
+    cmd.args(["emergence", "rate", &em_id, "--impact", "11", "--coherence", "5", "--cost", "5", "--urgency", "5", "--reason", "理由"]);
+    cmd.assert().failure().code(2); // usage（维度越界）
+
+    // 综合 rating = 11 越界（四维合法）
+    let mut cmd = common::novel_at(&dir);
+    cmd.args(["emergence", "rate", &em_id, "--impact", "5", "--coherence", "5", "--cost", "5", "--urgency", "5", "--rating", "11", "--reason", "理由"]);
+    cmd.assert().failure().code(2); // usage（rating 越界）
 }
 
 #[test]
