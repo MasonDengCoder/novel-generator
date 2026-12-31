@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "SideplotJson": {
+      "additionalProperties": false,
+      "description": "旁门 JSON 输出结构。",
+      "properties": {
+        "createdAt": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "schemaVersion": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "volumeId": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "createdAt",
+        "id",
+        "kind",
+        "schemaVersion",
+        "status",
+        "summary",
+        "title",
+        "updatedAt",
+        "volumeId"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "旁门列表 JSON 输出结构。",
+  "properties": {
+    "schemaVersion": {
+      "type": "string"
+    },
+    "sideplots": {
+      "items": {
+        "$ref": "#/definitions/SideplotJson"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sideplots"
+  ],
+  "title": "SideplotListJson",
+  "type": "object"
+}

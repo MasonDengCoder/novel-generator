@@ -18,6 +18,7 @@ pub mod phase_log;
 pub mod residue;
 pub mod section;
 pub mod setting;
+pub mod sideplot;
 pub mod thread;
 pub mod verify;
 pub mod verdict;
@@ -46,6 +47,7 @@ pub fn build_cli() -> Command {
         .subcommand(event::build())
         .subcommand(section::build())
         .subcommand(character::build())
+        .subcommand(sideplot::build())
         .subcommand(export::build())
         .subcommand(verify::build())
 }
@@ -68,12 +70,13 @@ pub fn dispatch(matches: &ArgMatches) -> Result<(), crate::errors::CliError> {
         Some(("event", sub)) => event::handle(sub),
         Some(("section", sub)) => section::handle(sub),
         Some(("character", sub)) => character::handle(sub),
+        Some(("sideplot", sub)) => sideplot::handle(sub),
         Some(("export", sub)) => export::handle(sub),
         Some(("verify", sub)) => verify::handle(sub),
         _ => {
             // 未提供子命令：视为用法错误。
             Err(crate::errors::CliError::usage(
-                "请指定子命令。可用：init, info, setting, constraint, chapter, verdict, volume, mainplot, thread, emergence, residue, phase-log, event, section, character, export, verify。运行 `novel --help` 查看用法。",
+                "请指定子命令。可用：init, info, setting, constraint, chapter, verdict, volume, mainplot, thread, emergence, residue, phase-log, event, section, character, sideplot, export, verify。运行 `novel --help` 查看用法。",
             ))
         }
     }

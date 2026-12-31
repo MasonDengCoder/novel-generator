@@ -19,6 +19,7 @@ pub mod phase_log_renderer;
 pub mod residue_renderer;
 pub mod section_renderer;
 pub mod setting_renderer;
+pub mod sideplot_renderer;
 pub mod thread_renderer;
 pub mod verify_renderer;
 pub mod verdict_renderer;

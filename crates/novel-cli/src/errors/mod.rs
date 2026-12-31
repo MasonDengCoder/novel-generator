@@ -148,6 +148,8 @@ pub enum ErrorCode {
     EventFollowUpRequired,
     #[strum(serialize = "character_not_found")]
     CharacterNotFound,
+    #[strum(serialize = "sideplot_not_found")]
+    SideplotNotFound,
     #[strum(serialize = "context_budget_exceeded")]
     ContextBudgetExceeded,
     /// 状态冲突（退出码 5）：状态不一致或版本冲突。
@@ -523,6 +525,14 @@ impl CliError {
             message: msg.into(),
             suggestion: Some("使用 `novel character list` 查看所有角色。".to_string()),
             code: ErrorCode::CharacterNotFound,
+        }
+    }
+
+    pub fn sideplot_not_found(msg: impl Into<String>) -> Self {
+        Self::NotFound {
+            message: msg.into(),
+            suggestion: Some("使用 `novel sideplot list <volume-id>` 查看卷内所有旁门。".to_string()),
+            code: ErrorCode::SideplotNotFound,
         }
     }
 

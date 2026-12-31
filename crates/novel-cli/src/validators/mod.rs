@@ -12,6 +12,7 @@ pub mod emergence_state_validator;
 pub mod event_state_validator;
 pub mod guards;
 pub mod mainplot_validator;
+pub mod sideplot_state_validator;
 pub mod thread_validator;
 pub mod volume_validator;
 pub mod volume_seal_validator;

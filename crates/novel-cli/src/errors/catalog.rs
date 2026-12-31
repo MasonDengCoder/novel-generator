@@ -301,6 +301,16 @@ impl ErrorCatalog {
             },
         },
         ErrorEntry {
+            id: "sideplot_not_found",
+            category: ErrorCategory::NotFound,
+            message_hint: "旁门不存在或不属于本卷。",
+            retryable: false,
+            details: &DetailSpec {
+                schema_name: "error-details-not-found",
+                fields: &["entity_type", "entity_id"],
+            },
+        },
+        ErrorEntry {
             id: "context_budget_exceeded",
             category: ErrorCategory::Precondition,
             message_hint: "上下文预算超限，操作被阻断。",

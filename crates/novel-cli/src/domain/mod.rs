@@ -16,6 +16,7 @@ pub mod mainplot_node;
 pub mod render_views;
 pub mod section;
 pub mod setting;
+pub mod sideplot;
 pub mod thread;
 
 pub use chapter_context::{
@@ -31,4 +32,5 @@ pub use mainplot_node::MainplotNode;
 pub use render_views::{ConstraintScope, ConstraintView, SettingView};
 pub use section::Section;
 pub use setting::Setting;
+pub use sideplot::{Sideplot, SideplotKind, SideplotStatus};
 pub use thread::{BindingType, Thread, ThreadBinding, ThreadStatus};

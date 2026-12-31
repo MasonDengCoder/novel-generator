@@ -13,6 +13,7 @@ pub mod phase_log_repository;
 pub mod residue_repository;
 pub mod rule_check_repository;
 pub mod section_repository;
+pub mod sideplot_repository;
 pub mod thread_repository;
 pub mod verdict_repository;
 pub mod volume_repository;
