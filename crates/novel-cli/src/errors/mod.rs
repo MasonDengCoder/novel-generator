@@ -154,6 +154,8 @@ pub enum ErrorCode {
     CycleGateBlocked,
     #[strum(serialize = "final_check_not_in_phase")]
     FinalCheckNotInPhase,
+    #[strum(serialize = "boundary_collision")]
+    BoundaryCollision,
     #[strum(serialize = "context_budget_exceeded")]
     ContextBudgetExceeded,
     /// 状态冲突（退出码 5）：状态不一致或版本冲突。
@@ -270,6 +272,18 @@ pub enum CliError {
     /// `verify-integrity.schema.json`，让外部消费者经错误对象获取失败项，不依赖裸退出码。
     #[error("{message}")]
     VerifyIntegrity {
+        message: String,
+        suggestion: Option<String>,
+        exit_code: ExitCode,
+        code: ErrorCode,
+        details: serde_json::Value,
+    },
+
+    /// `novel verify boundary` hard 违规：存在撞极（绑定当前正文 hash 的 hard 约束违反）。
+    /// `details` 承载完整 `BoundaryReport` 序列化（撞极清单 + 未检四极边界），结构同
+    /// `verify-boundary.schema.json`，让外部消费者经错误对象获取撞极点，不依赖裸退出码。
+    #[error("{message}")]
+    VerifyBoundary {
         message: String,
         suggestion: Option<String>,
         exit_code: ExitCode,
@@ -556,6 +570,22 @@ impl CliError {
         }
     }
 
+    /// `novel verify boundary` 撞极 hard 违规：退出码 3，错误码 `boundary_collision`。
+    /// `details` 承载完整 BoundaryReport 序列化（同 `verify-boundary.schema.json`）。
+    pub fn boundary_collision(
+        message: impl Into<String>,
+        suggestion: Option<String>,
+        details: serde_json::Value,
+    ) -> Self {
+        Self::VerifyBoundary {
+            message: message.into(),
+            suggestion,
+            exit_code: ExitCode::PreconditionBlocked,
+            code: ErrorCode::BoundaryCollision,
+            details,
+        }
+    }
+
     /// 上下文预算超限（Chapter Context Packet）。退出码 3，错误码 `context_budget_exceeded`。
     /// 携带部分 packet + budget + failures，让外部消费者看到已装填内容与超限详情。
     pub fn context_budget_exceeded(
@@ -602,6 +632,7 @@ impl CliError {
             Self::ContextBudgetExceeded { .. } => ExitCode::PreconditionBlocked,
             Self::Storage { .. } => ExitCode::Storage,
             Self::VerifyIntegrity { exit_code, .. } => *exit_code,
+            Self::VerifyBoundary { exit_code, .. } => *exit_code,
         }
     }
 
@@ -637,6 +668,7 @@ impl CliError {
             Self::ContextBudgetExceeded { .. } => ErrorCode::ContextBudgetExceeded,
             Self::Storage { .. } => ErrorCode::Storage,
             Self::VerifyIntegrity { code, .. } => code.clone(),
+            Self::VerifyBoundary { code, .. } => code.clone(),
         }
     }
 
@@ -664,7 +696,8 @@ impl CliError {
             | Self::EmergenceRatingIncomplete { message, .. }
             | Self::ContextBudgetExceeded { message, .. }
             | Self::Storage { message, .. }
-            | Self::VerifyIntegrity { message, .. } => message,
+            | Self::VerifyIntegrity { message, .. }
+            | Self::VerifyBoundary { message, .. } => message,
         }
     }
 
@@ -692,7 +725,8 @@ impl CliError {
             | Self::EmergenceRatingIncomplete { suggestion, .. }
             | Self::ContextBudgetExceeded { suggestion, .. }
             | Self::Storage { suggestion, .. }
-            | Self::VerifyIntegrity { suggestion, .. } => suggestion.as_deref(),
+            | Self::VerifyIntegrity { suggestion, .. }
+            | Self::VerifyBoundary { suggestion, .. } => suggestion.as_deref(),
         }
     }
 }
@@ -765,6 +799,20 @@ impl ErrorObject {
 
         // verify integrity hard 违规：details 承载完整 IntegrityReport 序列化（三分项失败项）。
         if let CliError::VerifyIntegrity { details, .. } = e {
+            return Self {
+                code: code.as_str().to_string(),
+                message,
+                exit_code,
+                suggestion,
+                budget: None,
+                failures: None,
+                partial_packet: None,
+                details: Some(details.clone()),
+            };
+        }
+
+        // verify boundary 撞极 hard 违规：details 承载完整 BoundaryReport 序列化（撞极 + 未检）。
+        if let CliError::VerifyBoundary { details, .. } = e {
             return Self {
                 code: code.as_str().to_string(),
                 message,

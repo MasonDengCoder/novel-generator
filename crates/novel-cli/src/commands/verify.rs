@@ -9,11 +9,11 @@ use std::path::Path;
 
 use crate::errors::CliError;
 use crate::renderers::verify_renderer;
-use crate::services::verify_service;
+use crate::services::{boundary_service, convergence_service, verify_service};
 
 pub fn build() -> Command {
     Command::new("verify")
-        .about("完整性验证")
+        .about("完整性验证与遥测")
         .subcommand_required(true)
         .subcommand(
             Command::new("integrity")
@@ -31,13 +31,47 @@ pub fn build() -> Command {
                         .help("世界所在目录，默认当前工作目录"),
                 ),
         )
+        .subcommand(
+            Command::new("boundary")
+                .about("撞极检测：扫描绑定当前正文 hash 的 hard 约束违反")
+                .arg(
+                    Arg::new("json")
+                        .long("json")
+                        .action(ArgAction::SetTrue)
+                        .help("输出 JSON 报告"),
+                )
+                .arg(
+                    Arg::new("path")
+                        .long("path")
+                        .value_name("DIR")
+                        .help("世界所在目录，默认当前工作目录"),
+                ),
+        )
+        .subcommand(
+            Command::new("convergence")
+                .about("收束遥测：统计各卷朝主线目标的收敛进度")
+                .arg(
+                    Arg::new("json")
+                        .long("json")
+                        .action(ArgAction::SetTrue)
+                        .help("输出 JSON 报告"),
+                )
+                .arg(
+                    Arg::new("path")
+                        .long("path")
+                        .value_name("DIR")
+                        .help("世界所在目录，默认当前工作目录"),
+                ),
+        )
 }
 
 pub fn handle(matches: &ArgMatches) -> Result<(), CliError> {
     match matches.subcommand() {
         Some(("integrity", sub_matches)) => handle_integrity(sub_matches),
+        Some(("boundary", sub_matches)) => handle_boundary(sub_matches),
+        Some(("convergence", sub_matches)) => handle_convergence(sub_matches),
         _ => Err(CliError::usage(
-            "未知 verify 子命令。可用：integrity。运行 `novel verify --help` 查看用法。",
+            "未知 verify 子命令。可用：integrity、boundary、convergence。运行 `novel verify --help` 查看用法。",
         )),
     }
 }
@@ -120,4 +154,65 @@ fn exit_code_v2_for(code: i32) -> Option<crate::errors::ExitCode> {
         70 => Some(ExitCode::Storage),
         _ => None,
     }
+}
+
+/// `novel verify boundary`：撞极检测（只读）。撞极存在时 hard 违规（退出码 3，
+/// 错误码 `boundary_collision`），错误对象 `details` 承载完整报告；未检边界仅列入报告。
+fn handle_boundary(matches: &ArgMatches) -> Result<(), CliError> {
+    let json = matches.get_flag("json");
+    let path = matches
+        .get_one::<String>("path")
+        .map(|s| s.as_str())
+        .unwrap_or(".");
+
+    let target = Path::new(path);
+    let report = boundary_service::verify_boundary(target)?;
+
+    if report.passed {
+        if json {
+            let output = verify_renderer::render_boundary_json(&report)
+                .map_err(|e| CliError::storage(format!("JSON 序列化失败：{}", e)))?;
+            println!("{}", output);
+        } else {
+            let output = verify_renderer::render_boundary_human(&report);
+            print!("{}", output);
+        }
+        return Ok(());
+    }
+
+    // 撞极 hard 违规：不打印报告，构造 `boundary_collision` 错误返回，`details` 承载
+    // 完整报告（同成功路径结构，结构同 `verify-boundary.schema.json`）。
+    let report_json = verify_renderer::render_boundary_json(&report)
+        .map_err(|e| CliError::storage(format!("JSON 序列化失败：{}", e)))?;
+    let details: serde_json::Value = serde_json::from_str(&report_json)
+        .map_err(|e| CliError::storage(format!("报告 JSON 解析失败：{}", e)))?;
+
+    let message = format!("撞极检测未通过：{} 处撞极", report.collisions.len());
+    let suggestion = Some(
+        "检查撞极点对应的章节正文与 hard 约束，修复后重新执行 `novel constraint check --input` 写入通过检查结果。".to_string(),
+    );
+
+    Err(CliError::boundary_collision(message, suggestion, details))
+}
+
+/// `novel verify convergence`：收束遥测（只读，永远退出码 0）。
+fn handle_convergence(matches: &ArgMatches) -> Result<(), CliError> {
+    let json = matches.get_flag("json");
+    let path = matches
+        .get_one::<String>("path")
+        .map(|s| s.as_str())
+        .unwrap_or(".");
+
+    let target = Path::new(path);
+    let report = convergence_service::verify_convergence(target)?;
+
+    if json {
+        let output = verify_renderer::render_convergence_json(&report)
+            .map_err(|e| CliError::storage(format!("JSON 序列化失败：{}", e)))?;
+        println!("{}", output);
+    } else {
+        let output = verify_renderer::render_convergence_human(&report);
+        print!("{}", output);
+    }
+    Ok(())
 }

@@ -93,3 +93,78 @@ pub fn render_verify_integrity_human(report: &IntegrityReport) -> String {
 
     output
 }
+
+/// 渲染 `novel verify boundary` JSON（在报告值上补 schemaVersion）。
+pub fn render_boundary_json(
+    report: &crate::services::boundary_service::BoundaryReport,
+) -> Result<String, serde_json::Error> {
+    let mut value = serde_json::to_value(report)?;
+    value["schemaVersion"] = serde_json::json!(report.schema_version);
+    serde_json::to_string_pretty(&value)
+}
+
+/// 渲染 `novel verify boundary` 人读摘要。
+pub fn render_boundary_human(report: &crate::services::boundary_service::BoundaryReport) -> String {
+    let mut output = String::new();
+    output.push_str("=== 撞极检测报告 ===\n\n");
+    output.push_str(&format!(
+        "[{}] 撞极检测：{} 处撞极，{} 处未检四极边界\n",
+        if report.passed { "✓" } else { "✗" },
+        report.collisions.len(),
+        report.unchecked_boundaries.len()
+    ));
+    for c in &report.collisions {
+        output.push_str(&format!(
+            "  - 撞极：{} {} / {} / {}\n",
+            c.chapter_id, c.constraint_type, c.constraint_scope, c.constraint_name
+        ));
+    }
+    for u in &report.unchecked_boundaries {
+        output.push_str(&format!(
+            "  - 未检：{} / {} / {}\n",
+            u.constraint_type, u.constraint_scope, u.constraint_name
+        ));
+    }
+    output
+}
+
+/// 渲染 `novel verify convergence` JSON（在报告值上补 schemaVersion）。
+pub fn render_convergence_json(
+    report: &crate::services::convergence_service::ConvergenceReport,
+) -> Result<String, serde_json::Error> {
+    let mut value = serde_json::to_value(report)?;
+    value["schemaVersion"] = serde_json::json!(report.schema_version);
+    serde_json::to_string_pretty(&value)
+}
+
+/// 渲染 `novel verify convergence` 人读摘要。
+pub fn render_convergence_human(
+    report: &crate::services::convergence_service::ConvergenceReport,
+) -> String {
+    let mut output = String::new();
+    output.push_str("=== 收束遥测报告 ===\n\n");
+    if report.volumes.is_empty() {
+        output.push_str("（无卷）\n");
+        return output;
+    }
+    for v in &report.volumes {
+        output.push_str(&format!(
+            "卷 {}「{}」({}) 主线收敛比 {:.4}\n",
+            v.volume_id, v.name, v.status, v.convergence_ratio
+        ));
+        output.push_str(&format!(
+            "  主线节点 {}/{} · 必达目标 {}/{} · 章节 approved {}/{} · 线索 resolved {}/{}\n",
+            v.mainplot.achieved, v.mainplot.total,
+            v.mandatory_goals.achieved, v.mandatory_goals.total,
+            v.chapters.achieved, v.chapters.total,
+            v.threads.achieved, v.threads.total,
+        ));
+        output.push_str(&format!(
+            "  事件收束 {}/{} · 旁门收束 {}/{} · 涌现归档 {}/{}\n",
+            v.events.achieved, v.events.total,
+            v.sideplots.achieved, v.sideplots.total,
+            v.emergences.achieved, v.emergences.total,
+        ));
+    }
+    output
+}

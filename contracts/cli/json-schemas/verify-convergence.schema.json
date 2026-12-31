@@ -1,0 +1,101 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "TermProgressJson": {
+      "additionalProperties": false,
+      "description": "终态进度（总数与已收束/达成计数）。",
+      "properties": {
+        "achieved": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "total": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "achieved",
+        "total"
+      ],
+      "type": "object"
+    },
+    "VolumeConvergenceJson": {
+      "additionalProperties": false,
+      "description": "单卷收束遥测。",
+      "properties": {
+        "chapters": {
+          "$ref": "#/definitions/TermProgressJson"
+        },
+        "convergenceRatio": {
+          "type": "number"
+        },
+        "emergences": {
+          "$ref": "#/definitions/TermProgressJson"
+        },
+        "events": {
+          "$ref": "#/definitions/TermProgressJson"
+        },
+        "mainplot": {
+          "$ref": "#/definitions/TermProgressJson"
+        },
+        "mandatoryGoals": {
+          "$ref": "#/definitions/TermProgressJson"
+        },
+        "name": {
+          "type": "string"
+        },
+        "sideplots": {
+          "$ref": "#/definitions/TermProgressJson"
+        },
+        "status": {
+          "type": "string"
+        },
+        "threads": {
+          "$ref": "#/definitions/TermProgressJson"
+        },
+        "volumeId": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "chapters",
+        "convergenceRatio",
+        "emergences",
+        "events",
+        "mainplot",
+        "mandatoryGoals",
+        "name",
+        "sideplots",
+        "status",
+        "threads",
+        "volumeId"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "收束遥测 JSON 输出结构（verify convergence）。",
+  "properties": {
+    "schemaVersion": {
+      "type": "string"
+    },
+    "verifiedAt": {
+      "type": "string"
+    },
+    "volumes": {
+      "items": {
+        "$ref": "#/definitions/VolumeConvergenceJson"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "verifiedAt",
+    "volumes"
+  ],
+  "title": "ConvergenceReportJson",
+  "type": "object"
+}

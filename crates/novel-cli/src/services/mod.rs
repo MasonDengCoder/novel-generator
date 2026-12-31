@@ -6,11 +6,13 @@
 //
 // 当前实现：init（创建世界）、info（查询概况）两个用例。
 
+pub mod boundary_service;
 pub mod chapter_service;
 pub mod chapter_context_service;
 pub mod chapter_state_service;
 pub mod character_service;
 pub mod constraint_service;
+pub mod convergence_service;
 pub mod cycle_service;
 pub mod emergence_service;
 pub mod event_service;

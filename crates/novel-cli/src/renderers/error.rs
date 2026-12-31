@@ -97,7 +97,8 @@ fn render_error_inner(e: &CliError, matches: &ArgMatches, version: ErrorProtocol
 /// V2 信封的 `details`：把 V1 `ErrorObject` 承载的结构化详情等价映射到 envelope，使 V2 默认
 /// 不丢失机器可读信息。目前两类错误携带结构详情：
 /// - `ContextBudgetExceeded`：`budget`/`failures`/`partialPacket`（外部消费者需看到已装填内容）；
-/// - `VerifyIntegrity`：`details` 承载完整 `IntegrityReport`（与成功路径同构）。
+/// - `VerifyIntegrity`：`details` 承载完整 `IntegrityReport`（与成功路径同构）；
+/// - `VerifyBoundary`：`details` 承载完整 `BoundaryReport`（撞极清单 + 未检四极边界）。
 /// 其余错误无结构详情，返回 `None`（envelope 省略 `details`）。
 fn v2_details(e: &CliError) -> Option<serde_json::Value> {
     match e {
@@ -113,6 +114,7 @@ fn v2_details(e: &CliError) -> Option<serde_json::Value> {
             "partialPacket": partial_packet,
         })),
         CliError::VerifyIntegrity { details, .. } => Some(details.clone()),
+        CliError::VerifyBoundary { details, .. } => Some(details.clone()),
         _ => None,
     }
 }

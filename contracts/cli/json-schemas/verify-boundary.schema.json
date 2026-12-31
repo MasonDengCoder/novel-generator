@@ -1,0 +1,101 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "BoundaryCollisionJson": {
+      "additionalProperties": false,
+      "description": "撞极点：绑定当前正文 hash 的 hard 约束违反。",
+      "properties": {
+        "chapterId": {
+          "type": "string"
+        },
+        "constraintName": {
+          "type": "string"
+        },
+        "constraintScope": {
+          "type": "string"
+        },
+        "constraintType": {
+          "type": "string"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "location": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "chapterId",
+        "constraintName",
+        "constraintScope",
+        "constraintType"
+      ],
+      "type": "object"
+    },
+    "UncheckedBoundaryJson": {
+      "additionalProperties": false,
+      "description": "未检四极边界：尚无任何章节针对当前 hash 的检查结果。",
+      "properties": {
+        "constraintName": {
+          "type": "string"
+        },
+        "constraintScope": {
+          "type": "string"
+        },
+        "constraintType": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "constraintName",
+        "constraintScope",
+        "constraintType",
+        "content"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "撞极检测 JSON 输出结构（verify boundary）。",
+  "properties": {
+    "collisions": {
+      "items": {
+        "$ref": "#/definitions/BoundaryCollisionJson"
+      },
+      "type": "array"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "schemaVersion": {
+      "type": "string"
+    },
+    "uncheckedBoundaries": {
+      "items": {
+        "$ref": "#/definitions/UncheckedBoundaryJson"
+      },
+      "type": "array"
+    },
+    "verifiedAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "collisions",
+    "passed",
+    "schemaVersion",
+    "uncheckedBoundaries",
+    "verifiedAt"
+  ],
+  "title": "BoundaryReportJson",
+  "type": "object"
+}

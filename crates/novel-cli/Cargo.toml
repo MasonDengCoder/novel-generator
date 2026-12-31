@@ -172,6 +172,11 @@ name = "cycle_contract_test"
 path = "../../contracts/cli/contract-tests/cycle_contract_test.rs"
 harness = true
 
+[[test]]
+name = "verify_boundary_convergence_test"
+path = "../../contracts/cli/contract-tests/verify_boundary_convergence_test.rs"
+harness = true
+
 # 命运编织 引用完整性测试（FK 约束验证）
 [[test]]
 name = "referential_integrity_test"
