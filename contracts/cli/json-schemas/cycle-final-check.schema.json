@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "CycleCheckJson": {
+      "additionalProperties": false,
+      "description": "终检单项检查结果 JSON 结构。",
+      "properties": {
+        "checkType": {
+          "type": "string"
+        },
+        "details": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "message": {
+          "type": "string"
+        },
+        "passed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "checkType",
+        "details",
+        "message",
+        "passed"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "终检 JSON 输出结构（cycle final-check）。",
+  "properties": {
+    "checks": {
+      "items": {
+        "$ref": "#/definitions/CycleCheckJson"
+      },
+      "type": "array"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "phase": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "checks",
+    "passed",
+    "phase",
+    "schemaVersion"
+  ],
+  "title": "CycleFinalCheckJson",
+  "type": "object"
+}

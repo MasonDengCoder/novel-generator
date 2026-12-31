@@ -9,6 +9,7 @@
 pub mod chapter_context;
 pub mod character;
 pub mod constraint;
+pub mod cycle;
 pub mod emergence;
 pub mod event;
 pub mod info;
@@ -25,6 +26,7 @@ pub use chapter_context::{
 };
 pub use character::{Character, CharacterActiveStatus, SnapshotKind};
 pub use constraint::{Constraint, ConstraintSeverity, ConstraintType};
+pub use cycle::{CreationCycle, CyclePhase};
 pub use emergence::{Decision, Emergence, EmergenceStatus};
 pub use event::{Event, EventStatus};
 pub use info::WorldInfo;

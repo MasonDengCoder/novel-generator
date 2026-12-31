@@ -184,7 +184,7 @@ fn volume_seal_success() {
     assert!(actual.get("dryRun").is_some(), "缺字段 dryRun");
     assert!(actual.get("canSeal").is_some(), "缺字段 canSeal");
     assert!(actual.get("checkResults").is_some(), "缺字段 checkResults");
-    assert_eq!(actual["checkResults"].as_array().expect("字段 checkResults 应为数组").len(), 3);
+    assert_eq!(actual["checkResults"].as_array().expect("字段 checkResults 应为数组").len(), 6);
 }
 
 

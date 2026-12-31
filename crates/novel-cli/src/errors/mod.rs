@@ -150,6 +150,10 @@ pub enum ErrorCode {
     CharacterNotFound,
     #[strum(serialize = "sideplot_not_found")]
     SideplotNotFound,
+    #[strum(serialize = "cycle_gate_blocked")]
+    CycleGateBlocked,
+    #[strum(serialize = "final_check_not_in_phase")]
+    FinalCheckNotInPhase,
     #[strum(serialize = "context_budget_exceeded")]
     ContextBudgetExceeded,
     /// 状态冲突（退出码 5）：状态不一致或版本冲突。
@@ -533,6 +537,22 @@ impl CliError {
             message: msg.into(),
             suggestion: Some("使用 `novel sideplot list <volume-id>` 查看卷内所有旁门。".to_string()),
             code: ErrorCode::SideplotNotFound,
+        }
+    }
+
+    pub fn cycle_gate_blocked(msg: impl Into<String>) -> Self {
+        Self::PreconditionBlocked {
+            message: msg.into(),
+            suggestion: Some("请先补齐未通过的阶段门禁项，再执行 `novel cycle advance`。".to_string()),
+            code: ErrorCode::CycleGateBlocked,
+        }
+    }
+
+    pub fn final_check_not_in_phase(msg: impl Into<String>) -> Self {
+        Self::PreconditionBlocked {
+            message: msg.into(),
+            suggestion: Some("终检仅可在封典（finalization）阶段执行。请先完成所有卷归档并推进到封典阶段。".to_string()),
+            code: ErrorCode::FinalCheckNotInPhase,
         }
     }
 

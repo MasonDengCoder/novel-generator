@@ -90,6 +90,12 @@ pub fn can_transition(
     // 门禁 4：裁决与检查 stale 检测（存在绑定旧 hash 的裁决/检查）。
     results.push(check_not_stale(conn, &chapter.id, current_hash)?);
 
+    // 门禁 5：残余已写入或显式为空。
+    results.push(check_residue_written(conn, &chapter.id)?);
+
+    // 门禁 6：四相日志已写入（至少一条）。
+    results.push(check_phase_log_written(conn, &chapter.id)?);
+
     Ok(results)
 }
 
@@ -221,6 +227,36 @@ fn check_not_stale(
             "裁决或检查已 stale（正文已更新但旧结果仍绑定旧 hash）".to_string()
         },
         details,
+    })
+}
+
+/// 门禁：残余已写入或显式为空。
+fn check_residue_written(conn: &Connection, chapter_id: &str) -> Result<GuardCheckResult, CliError> {
+    let exists = crate::repositories::residue_repository::exists(conn, chapter_id)?;
+    Ok(GuardCheckResult {
+        check_type: "残余已写入或显式为空".to_string(),
+        passed: exists,
+        message: if exists {
+            "残余已写入或显式为空".to_string()
+        } else {
+            "残余未写入且未显式标记为空".to_string()
+        },
+        details: vec![],
+    })
+}
+
+/// 门禁：四相日志已写入（至少一条）。
+fn check_phase_log_written(conn: &Connection, chapter_id: &str) -> Result<GuardCheckResult, CliError> {
+    let exists = crate::repositories::phase_log_repository::exists(conn, chapter_id)?;
+    Ok(GuardCheckResult {
+        check_type: "四相日志已写入".to_string(),
+        passed: exists,
+        message: if exists {
+            "四相日志已写入".to_string()
+        } else {
+            "四相日志未写入".to_string()
+        },
+        details: vec![],
     })
 }
 
@@ -395,6 +431,18 @@ mod tests {
         write_passing_check(&conn, "chapter-001", "hash-001");
         // 写入已达成裁决
         upsert_verdict(&conn, "chapter-001", VERDICT_TYPE_MAINPLOT_LANDING, "mp-1-001", true, "hash-001", "2026-07-01T01:00:00Z").unwrap();
+        // 残余：显式标记为空（满足 review 门禁）。
+        conn.execute(
+            "INSERT INTO residues (chapter_id, content_hash, word_count, is_empty, created_at, updated_at) \
+             VALUES ('chapter-001', 'h', 0, 1, 't', 't')",
+            [],
+        ).unwrap();
+        // 四相日志：写入一条（满足 review 门禁）。
+        conn.execute(
+            "INSERT INTO phase_logs (id, chapter_id, phase, dimension, note, created_at) \
+             VALUES ('ph-1', 'chapter-001', 'dwell', 'mainplot', NULL, 't')",
+            [],
+        ).unwrap();
 
         crate::storage::chapters::update_status(&conn, "chapter-001", "drafting", "2026-07-01T01:00:00Z").unwrap();
         let row = crate::storage::chapters::get_chapter(&conn, "chapter-001").unwrap();

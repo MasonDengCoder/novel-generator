@@ -677,7 +677,7 @@ fn test_archived_volume_blocks_emergence_rate() {
 
     // 归档后尝试 rate 涌现应被拒（退出码 3，volume_already_archived）
     novel()
-        .args(["emergence", "rate", "em-1-1", "--rating", "5", "--reason", "评分", "--path"])
+        .args(["emergence", "rate", "em-1-1", "--impact", "5", "--coherence", "5", "--cost", "5", "--urgency", "5", "--rating", "5", "--reason", "评分", "--path"])
         .arg(dir.path())
         .assert()
         .failure()

@@ -82,6 +82,98 @@ pub fn ensure_emergence_volume_not_archived(
     ensure_volume_not_archived(conn, volume_id)
 }
 
+/// 通过事件 ID 检查其所属卷是否处于冻结态（archived）。
+///
+/// 用于事件级写操作（event update/status）。
+pub fn ensure_event_volume_not_archived(
+    conn: &Connection,
+    event_id: &str,
+) -> Result<(), CliError> {
+    let volume_id: i64 = conn
+        .query_row(
+            "SELECT volume_id FROM events WHERE id = ?1",
+            [event_id],
+            |row| row.get(0),
+        )
+        .map_err(|e| match e {
+            rusqlite::Error::QueryReturnedNoRows => {
+                CliError::event_not_found(format!("事件 '{}' 不存在", event_id))
+            }
+            _ => CliError::storage(format!("查询事件所属卷失败：{}", e)),
+        })?;
+
+    ensure_volume_not_archived(conn, volume_id)
+}
+
+/// 通过小节 ID 检查其所属事件所属卷是否处于冻结态（archived）。
+///
+/// 用于小节级写操作（当前无小节更新命令，预留一致性门禁）。
+pub fn ensure_section_volume_not_archived(
+    conn: &Connection,
+    section_id: &str,
+) -> Result<(), CliError> {
+    let volume_id: i64 = conn
+        .query_row(
+            "SELECT e.volume_id FROM sections s JOIN events e ON s.event_id = e.id WHERE s.id = ?1",
+            [section_id],
+            |row| row.get(0),
+        )
+        .map_err(|e| match e {
+            rusqlite::Error::QueryReturnedNoRows => {
+                CliError::section_not_found(format!("小节 '{}' 不存在", section_id))
+            }
+            _ => CliError::storage(format!("查询小节所属卷失败：{}", e)),
+        })?;
+
+    ensure_volume_not_archived(conn, volume_id)
+}
+
+/// 通过角色 ID 检查其所属卷是否处于冻结态（archived）。
+///
+/// 用于角色级写操作（character update/status/snapshot）。
+pub fn ensure_character_volume_not_archived(
+    conn: &Connection,
+    character_id: &str,
+) -> Result<(), CliError> {
+    let volume_id: i64 = conn
+        .query_row(
+            "SELECT volume_id FROM characters WHERE id = ?1",
+            [character_id],
+            |row| row.get(0),
+        )
+        .map_err(|e| match e {
+            rusqlite::Error::QueryReturnedNoRows => {
+                CliError::character_not_found(format!("角色 '{}' 不存在", character_id))
+            }
+            _ => CliError::storage(format!("查询角色所属卷失败：{}", e)),
+        })?;
+
+    ensure_volume_not_archived(conn, volume_id)
+}
+
+/// 通过旁门 ID 检查其所属卷是否处于冻结态（archived）。
+///
+/// 用于旁门级写操作（sideplot update/status）。
+pub fn ensure_sideplot_volume_not_archived(
+    conn: &Connection,
+    sideplot_id: &str,
+) -> Result<(), CliError> {
+    let volume_id: i64 = conn
+        .query_row(
+            "SELECT volume_id FROM sideplots WHERE id = ?1",
+            [sideplot_id],
+            |row| row.get(0),
+        )
+        .map_err(|e| match e {
+            rusqlite::Error::QueryReturnedNoRows => {
+                CliError::sideplot_not_found(format!("旁门 '{}' 不存在", sideplot_id))
+            }
+            _ => CliError::storage(format!("查询旁门所属卷失败：{}", e)),
+        })?;
+
+    ensure_volume_not_archived(conn, volume_id)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

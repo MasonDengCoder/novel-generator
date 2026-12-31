@@ -8,6 +8,7 @@
 
 pub mod chapter_validator;
 pub mod character_state_validator;
+pub mod cycle_validator;
 pub mod emergence_state_validator;
 pub mod event_state_validator;
 pub mod guards;

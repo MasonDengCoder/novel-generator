@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "创作周期状态 JSON 输出结构（cycle status / cycle advance 共用）。",
+  "properties": {
+    "phase": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "string"
+    },
+    "updatedAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "phase",
+    "schemaVersion",
+    "updatedAt"
+  ],
+  "title": "CycleStatusJson",
+  "type": "object"
+}

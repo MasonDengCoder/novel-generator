@@ -8,6 +8,7 @@ pub mod chapter_context_renderer;
 pub mod chapter_renderer;
 pub mod character_renderer;
 pub mod constraint_renderer;
+pub mod cycle_renderer;
 pub mod emergence_renderer;
 pub mod error;
 pub mod event_renderer;

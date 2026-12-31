@@ -311,6 +311,26 @@ impl ErrorCatalog {
             },
         },
         ErrorEntry {
+            id: "cycle_gate_blocked",
+            category: ErrorCategory::Precondition,
+            message_hint: "创作周期阶段推进门禁未满足。",
+            retryable: false,
+            details: &DetailSpec {
+                schema_name: "error-details-precondition",
+                fields: &["required_state", "actual_state"],
+            },
+        },
+        ErrorEntry {
+            id: "final_check_not_in_phase",
+            category: ErrorCategory::Precondition,
+            message_hint: "终检仅可在封典阶段执行。",
+            retryable: false,
+            details: &DetailSpec {
+                schema_name: "error-details-precondition",
+                fields: &["required_state", "actual_state"],
+            },
+        },
+        ErrorEntry {
             id: "context_budget_exceeded",
             category: ErrorCategory::Precondition,
             message_hint: "上下文预算超限，操作被阻断。",

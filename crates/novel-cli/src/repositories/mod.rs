@@ -5,6 +5,7 @@
 
 pub mod chapter_repository;
 pub mod character_repository;
+pub mod cycle_repository;
 pub mod emergence_repository;
 pub mod event_repository;
 pub mod export_repository;

@@ -19,6 +19,9 @@ pub struct SealCheckResult {
 /// 1. 卷内所有章节状态必须为 `approved`
 /// 2. 卷内所有涌现记录必须已处置（真实查询 `emergences` 表，状态须 `executed`/`archived`）
 /// 3. 卷的所有必达目标必须已达成（真实查询 `mainplot_nodes.achieved`，必达须 `1`）
+/// 4. 卷内所有事件必须已收束（真实查询 `events` 表，状态须终态）
+/// 5. 卷内所有 dormant 角色必须已登记重激活快照
+/// 6. 卷内所有旁门必须已收束（真实查询 `sideplots` 表，状态须终态 payoff/closed）
 ///
 /// 表查询异常返回 70（内部错误），不降级为 warn 通过（CLAUDE.md §10）。
 pub fn can_seal(conn: &Connection, volume_id: i64) -> Result<Vec<SealCheckResult>, CliError> {
@@ -35,6 +38,18 @@ pub fn can_seal(conn: &Connection, volume_id: i64) -> Result<Vec<SealCheckResult
     // 检查 3: 卷目标达成（真实检查，升级）
     let goal_check = check_goals_achieved(conn, volume_id)?;
     results.push(goal_check);
+
+    // 检查 4: 事件卷末终态（真实检查，升级）
+    let event_check = check_events_resolved(conn, volume_id)?;
+    results.push(event_check);
+
+    // 检查 5: dormant 角色重激活快照（真实检查，升级）
+    let character_check = check_dormant_characters_reactivation_snapshot(conn, volume_id)?;
+    results.push(character_check);
+
+    // 检查 6: 旁门卷末终态（真实检查，升级）
+    let sideplot_check = check_sideplots_terminal(conn, volume_id)?;
+    results.push(sideplot_check);
 
     Ok(results)
 }
@@ -152,6 +167,179 @@ fn check_emergences_handled(conn: &Connection, volume_id: i64) -> Result<SealChe
             passed: false,
             message: format!("{} 个涌现未处置（需推进到 executed 或 archived）", not_handled.len()),
             details: not_handled,
+        })
+    }
+}
+
+/// 检查卷内事件卷末终态（真实检查，升级）。
+///
+/// 查询 `events` 表，卷内事件状态须为终态（resolved/deferred/converted/failed）；
+/// `planned`/`active` 为未收束，必须阻断封卷。表查询异常返回 70（内部错误），
+/// **不**降级为 warn 通过（CLAUDE.md §10 hard 阻断原则）。
+fn check_events_resolved(conn: &Connection, volume_id: i64) -> Result<SealCheckResult, CliError> {
+    let mut stmt = conn
+        .prepare("SELECT id, status FROM events WHERE volume_id = ?1")
+        .map_err(|e| CliError::storage(format!("事件表查询失败，无法验证事件终态：{}", e)))?;
+
+    let events: Vec<(String, String)> = stmt
+        .query_map([volume_id], |row| Ok((row.get(0)?, row.get(1)?)))
+        .map_err(|e| CliError::storage(format!("事件表查询失败，无法验证事件终态：{}", e)))?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| CliError::storage(format!("事件表查询失败，无法验证事件终态：{}", e)))?;
+
+    if events.is_empty() {
+        return Ok(SealCheckResult {
+            check_type: "事件终态".to_string(),
+            passed: true,
+            message: "卷内无事件".to_string(),
+            details: vec![],
+        });
+    }
+
+    // 收集未收束的事件（状态非终态）。
+    let terminal = ["resolved", "deferred", "converted", "failed"];
+    let mut not_resolved = Vec::new();
+    for (event_id, status) in &events {
+        if !terminal.contains(&status.as_str()) {
+            not_resolved.push(format!("事件 {} 状态为 {}", event_id, status));
+        }
+    }
+
+    if not_resolved.is_empty() {
+        Ok(SealCheckResult {
+            check_type: "事件终态".to_string(),
+            passed: true,
+            message: format!("所有 {} 个事件已收束", events.len()),
+            details: vec![],
+        })
+    } else {
+        Ok(SealCheckResult {
+            check_type: "事件终态".to_string(),
+            passed: false,
+            message: format!("{} 个事件未收束（需推进到 resolved/deferred/converted/failed）", not_resolved.len()),
+            details: not_resolved,
+        })
+    }
+}
+
+/// 检查卷内 dormant 角色是否已登记重激活快照（真实检查，升级）。
+///
+/// 查询 `characters` 表，卷内 `active_status = 'dormant'` 的角色须已登记
+/// `reactivation_snapshot`（非空）；缺失则阻断封卷（「生成 dormant 角色的重激活快照」
+/// 是封卷前置之一，见 docs/需求说明书.md 大轮回阶段）。表查询异常返回 70（内部错误），
+/// **不**降级为 warn 通过（CLAUDE.md §10 hard 阻断原则）。
+fn check_dormant_characters_reactivation_snapshot(
+    conn: &Connection,
+    volume_id: i64,
+) -> Result<SealCheckResult, CliError> {
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, active_status, reactivation_snapshot FROM characters WHERE volume_id = ?1",
+        )
+        .map_err(|e| CliError::storage(format!("角色表查询失败，无法验证重激活快照：{}", e)))?;
+
+    let characters: Vec<(String, String, Option<String>)> = stmt
+        .query_map([volume_id], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+        .map_err(|e| CliError::storage(format!("角色表查询失败，无法验证重激活快照：{}", e)))?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| CliError::storage(format!("角色表查询失败，无法验证重激活快照：{}", e)))?;
+
+    // 仅检查 dormant 角色。
+    let dormant: Vec<&(String, String, Option<String>)> = characters
+        .iter()
+        .filter(|(_, status, _)| status == "dormant")
+        .collect();
+
+    if dormant.is_empty() {
+        return Ok(SealCheckResult {
+            check_type: "dormant 角色重激活快照".to_string(),
+            passed: true,
+            message: "卷内无 dormant 角色".to_string(),
+            details: vec![],
+        });
+    }
+
+    let mut missing = Vec::new();
+    for (id, _, reactivation_snapshot) in &dormant {
+        let empty = reactivation_snapshot
+            .as_deref()
+            .map(|s| s.trim().is_empty())
+            .unwrap_or(true);
+        if empty {
+            missing.push(format!("角色 {} 为 dormant 但未登记重激活快照", id));
+        }
+    }
+
+    if missing.is_empty() {
+        Ok(SealCheckResult {
+            check_type: "dormant 角色重激活快照".to_string(),
+            passed: true,
+            message: format!("所有 {} 个 dormant 角色已登记重激活快照", dormant.len()),
+            details: vec![],
+        })
+    } else {
+        Ok(SealCheckResult {
+            check_type: "dormant 角色重激活快照".to_string(),
+            passed: false,
+            message: format!(
+                "{} 个 dormant 角色未登记重激活快照（须 `novel character snapshot <id> --reactivation --content <text>`）",
+                missing.len()
+            ),
+            details: missing,
+        })
+    }
+}
+
+/// 检查卷内旁门是否已收束（真实检查，升级）。
+///
+/// 查询 `sideplots` 表，卷内旁门状态须为终态（payoff/closed）；
+/// `open`/`planted`/`advanced` 为未收束，必须阻断封卷（「卷内涉及支线必须生成卷末
+/// 状态快照」，见 docs/需求说明书.md 大轮回阶段）。表查询异常返回 70（内部错误），
+/// **不**降级为 warn 通过（CLAUDE.md §10 hard 阻断原则）。
+fn check_sideplots_terminal(conn: &Connection, volume_id: i64) -> Result<SealCheckResult, CliError> {
+    let mut stmt = conn
+        .prepare("SELECT id, status FROM sideplots WHERE volume_id = ?1")
+        .map_err(|e| CliError::storage(format!("旁门表查询失败，无法验证旁门终态：{}", e)))?;
+
+    let sideplots: Vec<(String, String)> = stmt
+        .query_map([volume_id], |row| Ok((row.get(0)?, row.get(1)?)))
+        .map_err(|e| CliError::storage(format!("旁门表查询失败，无法验证旁门终态：{}", e)))?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| CliError::storage(format!("旁门表查询失败，无法验证旁门终态：{}", e)))?;
+
+    if sideplots.is_empty() {
+        return Ok(SealCheckResult {
+            check_type: "旁门终态".to_string(),
+            passed: true,
+            message: "卷内无旁门".to_string(),
+            details: vec![],
+        });
+    }
+
+    // 收集未收束的旁门（状态非终态 payoff/closed）。
+    let mut not_terminal = Vec::new();
+    for (sideplot_id, status) in &sideplots {
+        if status != "payoff" && status != "closed" {
+            not_terminal.push(format!("旁门 {} 状态为 {}", sideplot_id, status));
+        }
+    }
+
+    if not_terminal.is_empty() {
+        Ok(SealCheckResult {
+            check_type: "旁门终态".to_string(),
+            passed: true,
+            message: format!("所有 {} 个旁门已收束", sideplots.len()),
+            details: vec![],
+        })
+    } else {
+        Ok(SealCheckResult {
+            check_type: "旁门终态".to_string(),
+            passed: false,
+            message: format!(
+                "{} 个旁门未收束（须 `novel sideplot status <id> --to payoff|closed`）",
+                not_terminal.len()
+            ),
+            details: not_terminal,
         })
     }
 }
@@ -423,6 +611,143 @@ mod tests {
         let result = check_emergences_handled(&conn, volume_id).unwrap();
         assert!(result.passed);
         assert!(result.message.contains("已处置"));
+    }
+
+    #[test]
+    fn test_check_events_resolved_no_records_passes() {
+        let (conn, _dir) = setup();
+
+        let volume_id = volume_repository::create_volume(&conn, "第一卷", None, 1).unwrap();
+
+        let result = check_events_resolved(&conn, volume_id).unwrap();
+        assert!(result.passed);
+        assert!(result.message.contains("无事件"));
+    }
+
+    #[test]
+    fn test_check_events_resolved_planned_blocks() {
+        let (conn, _dir) = setup();
+
+        let volume_id = volume_repository::create_volume(&conn, "第一卷", None, 1).unwrap();
+        conn.execute(
+            "INSERT INTO events (id, volume_id, title, status, created_at, updated_at) \
+             VALUES ('ev-001', ?1, '事件A', 'planned', '2026-07-01T00:00:00Z', '2026-07-01T00:00:00Z')",
+            [volume_id],
+        ).unwrap();
+
+        let result = check_events_resolved(&conn, volume_id).unwrap();
+        assert!(!result.passed);
+        assert!(result.message.contains("未收束"));
+        assert!(!result.details.is_empty());
+    }
+
+    #[test]
+    fn test_check_events_resolved_terminal_passes() {
+        let (conn, _dir) = setup();
+
+        let volume_id = volume_repository::create_volume(&conn, "第一卷", None, 1).unwrap();
+        conn.execute(
+            "INSERT INTO events (id, volume_id, title, status, created_at, updated_at) \
+             VALUES ('ev-001', ?1, '事件A', 'resolved', '2026-07-01T00:00:00Z', '2026-07-01T00:00:00Z')",
+            [volume_id],
+        ).unwrap();
+
+        let result = check_events_resolved(&conn, volume_id).unwrap();
+        assert!(result.passed);
+        assert!(result.message.contains("已收束"));
+    }
+
+    #[test]
+    fn test_check_dormant_characters_reactivation_snapshot_no_dormant_passes() {
+        let (conn, _dir) = setup();
+
+        let volume_id = volume_repository::create_volume(&conn, "第一卷", None, 1).unwrap();
+        conn.execute(
+            "INSERT INTO characters (id, volume_id, name, active_status, created_at, updated_at) \
+             VALUES ('ch-001', ?1, '角色A', 'active', '2026-07-01T00:00:00Z', '2026-07-01T00:00:00Z')",
+            [volume_id],
+        ).unwrap();
+
+        let result = check_dormant_characters_reactivation_snapshot(&conn, volume_id).unwrap();
+        assert!(result.passed);
+        assert!(result.message.contains("无 dormant"));
+    }
+
+    #[test]
+    fn test_check_dormant_characters_reactivation_snapshot_missing_blocks() {
+        let (conn, _dir) = setup();
+
+        let volume_id = volume_repository::create_volume(&conn, "第一卷", None, 1).unwrap();
+        conn.execute(
+            "INSERT INTO characters (id, volume_id, name, active_status, created_at, updated_at) \
+             VALUES ('ch-001', ?1, '角色A', 'dormant', '2026-07-01T00:00:00Z', '2026-07-01T00:00:00Z')",
+            [volume_id],
+        ).unwrap();
+
+        let result = check_dormant_characters_reactivation_snapshot(&conn, volume_id).unwrap();
+        assert!(!result.passed);
+        assert!(result.message.contains("未登记重激活快照"));
+        assert!(!result.details.is_empty());
+    }
+
+    #[test]
+    fn test_check_dormant_characters_reactivation_snapshot_present_passes() {
+        let (conn, _dir) = setup();
+
+        let volume_id = volume_repository::create_volume(&conn, "第一卷", None, 1).unwrap();
+        conn.execute(
+            "INSERT INTO characters (id, volume_id, name, active_status, reactivation_snapshot, reactivation_snapshot_at, created_at, updated_at) \
+             VALUES ('ch-001', ?1, '角色A', 'dormant', '沉眠于宗门闭关', '2026-07-01T00:00:00Z', '2026-07-01T00:00:00Z', '2026-07-01T00:00:00Z')",
+            [volume_id],
+        ).unwrap();
+
+        let result = check_dormant_characters_reactivation_snapshot(&conn, volume_id).unwrap();
+        assert!(result.passed);
+        assert!(result.message.contains("已登记重激活快照"));
+    }
+
+    #[test]
+    fn test_check_sideplots_terminal_no_records_passes() {
+        let (conn, _dir) = setup();
+
+        let volume_id = volume_repository::create_volume(&conn, "第一卷", None, 1).unwrap();
+
+        let result = check_sideplots_terminal(&conn, volume_id).unwrap();
+        assert!(result.passed);
+        assert!(result.message.contains("无旁门"));
+    }
+
+    #[test]
+    fn test_check_sideplots_terminal_open_blocks() {
+        let (conn, _dir) = setup();
+
+        let volume_id = volume_repository::create_volume(&conn, "第一卷", None, 1).unwrap();
+        conn.execute(
+            "INSERT INTO sideplots (id, volume_id, sequence_number, kind, title, summary, status, created_at, updated_at) \
+             VALUES ('sp-1-001', ?1, 1, 'subplot', '支线A', '', 'open', '2026-07-01T00:00:00Z', '2026-07-01T00:00:00Z')",
+            [volume_id],
+        ).unwrap();
+
+        let result = check_sideplots_terminal(&conn, volume_id).unwrap();
+        assert!(!result.passed);
+        assert!(result.message.contains("未收束"));
+        assert!(!result.details.is_empty());
+    }
+
+    #[test]
+    fn test_check_sideplots_terminal_payoff_passes() {
+        let (conn, _dir) = setup();
+
+        let volume_id = volume_repository::create_volume(&conn, "第一卷", None, 1).unwrap();
+        conn.execute(
+            "INSERT INTO sideplots (id, volume_id, sequence_number, kind, title, summary, status, created_at, updated_at) \
+             VALUES ('sp-1-001', ?1, 1, 'foreshadowing', '伏笔A', '', 'payoff', '2026-07-01T00:00:00Z', '2026-07-01T00:00:00Z')",
+            [volume_id],
+        ).unwrap();
+
+        let result = check_sideplots_terminal(&conn, volume_id).unwrap();
+        assert!(result.passed);
+        assert!(result.message.contains("已收束"));
     }
 }
 

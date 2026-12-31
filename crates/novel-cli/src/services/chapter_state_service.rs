@@ -178,6 +178,11 @@ mod tests {
         // 写入已达成裁决
         upsert_verdict(&conn, &chapter_id, VERDICT_TYPE_MAINPLOT_LANDING, "mp-1-001", true, &row.content_hash, "2026-07-01T01:00:00Z").unwrap();
 
+        // 残余：显式标记为空（满足 review 门禁）。
+        crate::repositories::residue_repository::mark_empty(&conn, &novel_dir, &chapter_id).unwrap();
+        // 四相日志：写入一条（满足 review 门禁）。
+        crate::repositories::phase_log_repository::add(&conn, &chapter_id, "dwell", "mainplot", "推进主线").unwrap();
+
         // 推进到 drafting
         chapters::update_status(&conn, &chapter_id, "drafting", "2026-07-01T01:00:00Z").unwrap();
 

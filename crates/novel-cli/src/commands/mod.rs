@@ -8,6 +8,7 @@
 pub mod chapter;
 pub mod character;
 pub mod constraint;
+pub mod cycle;
 pub mod emergence;
 pub mod event;
 pub mod export;
@@ -36,6 +37,7 @@ pub fn build_cli() -> Command {
         .subcommand(info::build())
         .subcommand(setting::build())
         .subcommand(constraint::build())
+        .subcommand(cycle::build())
         .subcommand(chapter::build())
         .subcommand(verdict::build())
         .subcommand(volume::build())
@@ -59,6 +61,7 @@ pub fn dispatch(matches: &ArgMatches) -> Result<(), crate::errors::CliError> {
         Some(("info", sub)) => info::run(sub),
         Some(("setting", sub)) => setting::run(sub),
         Some(("constraint", sub)) => constraint::run(sub),
+        Some(("cycle", sub)) => cycle::handle(sub),
         Some(("chapter", sub)) => chapter::run(sub),
         Some(("verdict", sub)) => verdict::run(sub),
         Some(("volume", sub)) => volume::run(sub),
@@ -76,7 +79,7 @@ pub fn dispatch(matches: &ArgMatches) -> Result<(), crate::errors::CliError> {
         _ => {
             // 未提供子命令：视为用法错误。
             Err(crate::errors::CliError::usage(
-                "请指定子命令。可用：init, info, setting, constraint, chapter, verdict, volume, mainplot, thread, emergence, residue, phase-log, event, section, character, sideplot, export, verify。运行 `novel --help` 查看用法。",
+                "请指定子命令。可用：init, info, setting, constraint, cycle, chapter, verdict, volume, mainplot, thread, emergence, residue, phase-log, event, section, character, sideplot, export, verify。运行 `novel --help` 查看用法。",
             ))
         }
     }
